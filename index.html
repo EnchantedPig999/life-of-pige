@@ -237,7 +237,7 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div class="card" id="eform" hidden>
 <div class="lab" id="eftl">New event</div>
 <input id="eft" placeholder="Title (e.g. Dentist)" style="width:100%">
-<div class="row" style="margin-top:8px"><input id="efd" type="date"><label class="sm"><input type="checkbox" id="efa"> All day</label></div>
+<div class="row" style="margin-top:8px"><span class="sm mut" id="efdl">Date</span><input id="efd" type="date"><label class="sm"><input type="checkbox" id="efa"> All day</label></div>
 <div class="row" id="eftimes" style="margin-top:8px"><span class="sm mut">Start</span><input id="efs" type="time"><span class="sm mut">End</span><input id="efe" type="time"></div>
 <div class="row" style="margin-top:8px"><select id="efr"><option value="">Doesn't repeat</option><option value="weekly">Weekly</option><option value="biweekly">Every 2 weeks</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select><select id="efc"><option>Personal</option><option>Work</option><option>Social</option><option>Health</option><option>Family</option><option>Other</option></select></div>
 <input id="efl" placeholder="Location (optional)" style="width:100%;margin-top:8px">
@@ -322,7 +322,7 @@ let VIEW="today",PR=[],PF="all",RV="week",RO=0,AC=[],BAL=[],GL=[],FE=false,FH=tr
 let G=[],A=[],L=new Map(),SL={},WT=[],CF=[],D=today(),EDIT=false,OPEN=null,ARM=null,PER="week",seen={},seeded=false,C={},tt;
 // Storage collection names (internal key -> stored name). Used for backup/restore.
 const PATH={grp:"grp",act:"act",log:"log",cfg:"cfg",sl:"sleep",wt:"weight",pr:"pr",acct:"acct",bal:"bal",goal:"goal",mood:"mood",bill:"bill",paid:"paid",ev:"ev"},RAW={};
-let EV=[],EM=null,ESEL=null,EFORM=null;const ECATS=["Personal", "Work", "Social", "Health", "Family", "Other"];
+let EV=[],EM=null,ESEL=null,EFORM=null,EVFIX=0;const ECATS=["Personal", "Work", "Social", "Health", "Family", "Other"];
 let BL=[],PAIDL=[],PAIDS=new Set(),BE=false,PAYX=null;
 let MD={},GSEL=null,CM=null,CD=null,PRF="run";const PAL=["#a9d6c9","#ffb3cc","#f6dc8d","#cdbdf0","#ffc9a8","#a8d4f0"];const FACES=["😫","😕","😐","🙂","😄"];
 const done=(a,d)=>a.auto==="sleep"?(SL[d]!=null&&SL[d]>=GOAL):L.has(d+"_"+a.id);
@@ -556,13 +556,13 @@ if(!es.length&&D===T){d=addD(T,1);es=evsOn(d);lab="Tomorrow"}
 $("tev").hidden=!es.length;if(es.length)$("tev").innerHTML=`<div class="row" style="justify-content:space-between"><div class="lab" style="margin:0">📅 ${lab}</div><button class="x sm" data-view="calv" data-eday="${d}">Calendar ›</button></div>`+es.map(e=>evRow(e,d)).join("")}
 function eopen(e,d){EFORM=e?e.id:"new";$("eform").hidden=false;$("eftl").textContent=e?"Edit event":"New event";$("efdel").hidden=!e;$("efdel").textContent="Delete";
 $("eft").value=e?e.title:"";$("efd").value=e?e.date:(d||ESEL||today());$("efa").checked=e?!!e.allDay:false;$("efs").value=e?e.start||"":"";$("efe").value=e?e.end||"":"";
-$("efr").value=e?e.rep||"":"";$("efc").value=e?e.cat||"Personal":"Personal";$("efl").value=e?e.loc||"":"";$("efn").value=e?e.note||"":"";$("eftimes").hidden=$("efa").checked;
+$("efr").value=e?e.rep||"":"";$("efc").value=e?e.cat||"Personal":"Personal";$("efl").value=e?e.loc||"":"";$("efn").value=e?e.note||"":"";$("eftimes").hidden=$("efa").checked;$("efdl").textContent=$("efr").value?"Starts":"Date";
 $("eform").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>$("eft").focus(),150)}
 function esave(){const title=$("eft").value.trim(),date=$("efd").value,allDay=$("efa").checked,start=$("efs").value,end=$("efe").value;
 if(!title||!date)return toast("Enter a title and date");if(!allDay&&!start)return toast("Pick a start time or check All day");if(!allDay&&end&&end<start)return toast("End time is before the start");
 const o={title,date,allDay,rep:$("efr").value,cat:$("efc").value,...(allDay?{}:{start,...(end?{end}:{})}),...($("efl").value.trim()?{loc:$("efl").value.trim()}:{}),...($("efn").value.trim()?{note:$("efn").value.trim()}:{})};
 const id=EFORM==="new"?"e"+uid():EFORM,old=EV.find(x=>x.id===id);o.o=old&&old.o||Date.now();
-wr(async()=>{await C.ev.doc(id).set(o);EFORM=null;$("eform").hidden=true;ESEL=date;EM=date.slice(0,7);toast("Event saved");render()})}
+wr(async()=>{await C.ev.doc(id).set(o);EFORM=null;$("eform").hidden=true;if(!(ESEL&&evOn(o,ESEL))){ESEL=o.rep&&date<today()?today():date}EM=ESEL.slice(0,7);toast("Event saved");render()})}
 // ---- Import: .ics (calendar events with repeats) and .vcf (contact birthdays). Parsed in the browser; only the event fields are saved ----
 let EIMP=null;
 const icsUnfold=t=>t.replace(/\r\n/g,"\n").replace(/\n[ \t]/g,""),icsText=v=>(v||"").replace(/\\n/gi," ").replace(/\\([,;\\])/g,"$1").trim();
@@ -585,7 +585,7 @@ if(bd.length>1||(bd.length===1&&bd[0]!==pd(st.date).getDay()))bd.forEach(w=>{con
 return{items:out,skipped}}
 // vCard: keep only the name and birthday (BDAY: 1990-05-04, 19900504, --0504, --05-04; Apple's 1604 = no year)
 function parseVCF(txt){const out=[];for(const c of icsUnfold(txt).split(/BEGIN:VCARD/i).slice(1)){const fn=(c.match(/^FN[^:\n]*:(.*)$/mi)||[])[1],bd=(c.match(/^BDAY[^:\n]*:(.*)$/mi)||[])[1];if(!fn||!bd)continue;
-const m=bd.trim().match(/^(?:(\d{4})|--)-?(\d{2})-?(\d{2})/);if(!m)continue;const y=m[1]&&+m[1]>1900&&m[1]!=="1604"?m[1]:"2000";
+const m=bd.trim().match(/^(?:(\d{4})|--)-?(\d{2})-?(\d{2})/);if(!m)continue;const y=m[2]+m[3]==="0229"?"2024":today().slice(0,4);   // birth year not kept: birthdays start this year
 out.push({title:"🎂 "+icsText(fn).slice(0,80)+"'s birthday",date:`${y}-${m[2]}-${m[3]}`,allDay:true,rep:"yearly",cat:"Family"})}return{items:out,skipped:{}}}
 async function eimpFiles(files){let items=[],sk={daily:0,other:0,past:0};
 for(const f of files){const t=await f.text(),r=/BEGIN:VCALENDAR/i.test(t)?parseICS(t):/BEGIN:VCARD/i.test(t)?parseVCF(t):{items:[],skipped:{}};items=items.concat(r.items);for(const k in r.skipped)sk[k]+=r.skipped[k]}
@@ -692,7 +692,7 @@ else if(d.eday&&d.view){VIEW="calv";ESEL=d.eday;EM=d.eday.slice(0,7);render();wi
 else if(d.eday){ESEL=d.eday;render()}
 else if(d.em){if(d.em==="0"){ESEL=today();EM=ESEL.slice(0,7)}else{EM=addM(EM,+d.em)}render()}
 else if(d.eadd){if(VIEW!=="calv"){VIEW="calv";render()}eopen(null,ESEL)}
-else if(d.eedit){const e=EV.find(x=>x.id===d.eedit);if(e){if(VIEW!=="calv"){VIEW="calv";ESEL=d.ed;EM=d.ed.slice(0,7);render()}eopen(e)}}
+else if(d.eedit){const e=EV.find(x=>x.id===d.eedit);if(e){VIEW="calv";ESEL=d.ed;EM=d.ed.slice(0,7);render();eopen(e)}}
 else if(d.esave)esave()
 else if(t.id==="eimpb")$("eimpf").click()
 else if(d.iall){EIMP.items.forEach(x=>x.on=d.iall==="1");renderImp()}
@@ -770,6 +770,7 @@ else if(d.bmon)wr(()=>C.bill.doc(d.bmon).update({month:+t.value}))
 else if(d.bcat)wr(()=>C.bill.doc(d.bcat).update({cat:t.value}))
 else if(d.bauto)wr(()=>C.bill.doc(d.bauto).update({auto:t.checked}))
 else if(t.id==="efa")$("eftimes").hidden=t.checked
+else if(t.id==="efr")$("efdl").textContent=t.value?"Starts":"Date"
 else if(t.id==="eimpf"){const fs=[...t.files];t.value="";if(fs.length)eimpFiles(fs)}
 else if(d.ii){EIMP.items[+d.ii].on=t.checked;const b=document.querySelector("[data-ido]"),n=EIMP.items.filter(x=>x.on).length;if(b){b.textContent="Import "+n+" event"+(n===1?"":"s");b.disabled=!n}}
 else if(t.id==="remh"){if(PUSH&&PUSH.on)wr(async()=>{await C.push.doc("main").update({hour:+t.value});toast("Reminder time saved")})}
@@ -798,7 +799,7 @@ $("msg").hidden=true;$("auth").hidden=true;$("app").hidden=false;$("bnav").hidde
 sub("grp",x=>G=x.sort(by));sub("act",x=>A=x.sort(by));sub("cfg",x=>CF=x);
 sub("log",x=>L=new Map(x.map(y=>[y.id,y])));
 sub("sl",x=>{SL={};x.forEach(y=>SL[y.id]=y.hours)});
-sub("wt",x=>WT=x.sort((a,b)=>a.id<b.id?-1:1));sub("pr",x=>PR=x);sub("acct",x=>AC=x.sort(by));sub("bal",x=>BAL=x);sub("goal",x=>GL=x.sort(by));sub("mood",x=>{MD={};x.forEach(y=>MD[y.id]=y)});sub("bill",x=>BL=x.sort(by));sub("ev",x=>EV=x.sort(by));sub("paid",x=>{PAIDL=x;PAIDS=new Set(x.map(y=>y.id))});
+sub("wt",x=>WT=x.sort((a,b)=>a.id<b.id?-1:1));sub("pr",x=>PR=x);sub("acct",x=>AC=x.sort(by));sub("bal",x=>BAL=x);sub("goal",x=>GL=x.sort(by));sub("mood",x=>{MD={};x.forEach(y=>MD[y.id]=y)});sub("bill",x=>BL=x.sort(by));sub("ev",x=>{EV=x.sort(by);if(!EVFIX){EVFIX=1;const Y=today().slice(0,4);EV.filter(e=>e.src==="import"&&e.rep==="yearly"&&/birthday/i.test(e.title)&&e.date.slice(0,4)<Y&&!(/-02-29$/.test(e.date)&&e.date.slice(0,4)>="2024")).forEach(e=>C.ev.doc(e.id).update({date:/-02-29$/.test(e.date)?"2024-02-29":Y+e.date.slice(4)}))}});sub("paid",x=>{PAIDL=x;PAIDS=new Set(x.map(y=>y.id))});
 C.sync=col("sync");C.sync.onSnapshot(s=>{const d=s.docs.find(y=>y.id==="ynab");YSYNC=d?d.data():null;renderY()});
 if(YTOK){VIEW="fin";FH=false;let tries=0;const go=()=>{if(seen.acct&&seen.bal)ysync();else if(++tries<40)setTimeout(go,250)};go()}
 C.push=col("push");C.push.onSnapshot(s=>{const d=s.docs.find(y=>y.id==="main");PUSH=d?d.data():null;remUI()});
