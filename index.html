@@ -267,6 +267,7 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div class="row" style="justify-content:space-between"><div class="pg">NETWORTH</div><button class="ghost" id="fhide" hidden>🔒 Hide</button></div>
 <div class="card" id="flock" style="text-align:center;padding:26px 12px"><div style="font-size:30px">🔒</div><div class="mut" style="margin:6px 0 14px">Networth is hidden</div><button class="go" id="funhide">Unhide</button></div>
 <div id="fbody" hidden>
+<div class="card" id="ycard"></div>
 <div class="cols"><div class="col"><div id="fnw"></div></div><div class="col">
 <div class="hd"><h3>📅 Monthly checkpoint</h3><button class="ghost" id="fedit">Edit accounts &amp; goals</button></div>
 <div class="card" id="fchk"></div>
@@ -370,7 +371,7 @@ $("fnw").innerHTML=h;
 $("fedit").textContent=FE?"Done":"Edit accounts & goals";
 const ae=document.activeElement;
 if(!($("fchk").contains(ae)&&ae.tagName==="INPUT")){
-const sec=(k,t)=>{const l=AC.filter(a=>a.kind===k);return l.length?`<div class="lab" style="margin-top:10px">${t}</div>`+l.map(a=>FE?`<div class="fr"><input class="an" data-racc="${a.id}" value="${esc(a.name)}"><select data-kacc="${a.id}"><option value="asset"${k==="asset"?" selected":""}>Asset</option><option value="debt"${k==="debt"?" selected":""}>Debt</option></select><button class="x" data-delacc="${a.id}">${ARM==="c"+a.id?"Tap again":"✕"}</button></div>`:`<div class="fr"><label>${esc(a.name)}</label><input type="number" step="0.01" data-bal="${a.id}" value="${(x=>x?x.amt:"")(BAL.find(b=>b.m===FM&&b.acct===a.id))}" placeholder="${(x=>x==null?"0":x)(bal(a.id,addM(FM,-1)))}"></div>`).join(""):""};
+const sec=(k,t)=>{const l=AC.filter(a=>a.kind===k);return l.length?`<div class="lab" style="margin-top:10px">${t}</div>`+l.map(a=>FE?`<div class="fr"><input class="an" data-racc="${a.id}" value="${esc(a.name)}"><select data-kacc="${a.id}"><option value="asset"${k==="asset"?" selected":""}>Asset</option><option value="debt"${k==="debt"?" selected":""}>Debt</option></select><button class="x" data-delacc="${a.id}">${ARM==="c"+a.id?"Tap again":"✕"}</button></div>`:`<div class="fr"><label>${esc(a.name)}${a.ynab?' <span class="btag" style="font-size:11px;padding:0 6px">YNAB</span>':""}</label><input type="number" step="0.01" data-bal="${a.id}" value="${(x=>x?x.amt:"")(BAL.find(b=>b.m===FM&&b.acct===a.id))}" placeholder="${(x=>x==null?"0":x)(bal(a.id,addM(FM,-1)))}"></div>`).join(""):""};
 let c=`<div class="row"><input type="month" id="fm" value="${FM}"></div>`+sec("asset","Assets")+sec("debt","Debts");
 if(!AC.length&&!FE)c+=`<div class="mut sm" style="margin-top:8px">Tap Edit accounts &amp; goals to add your accounts, then enter each month's balances here.</div>`;
 if(AC.length&&!FE)c+=`<button class="go" id="fsave" style="margin-top:12px">Save month</button><div class="mut sm" style="margin-top:6px">Grayed numbers show last month's balance. Leave a box empty to keep it.</div>`;
@@ -527,10 +528,38 @@ document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("on",b.da
 tiles();ring();moodCard();cal();
 $("edit").textContent=EDIT?"Done":"Edit lists";list();sw();trends();prs();
 $("frun").hidden=PRF!=="run";$("flift").hidden=PRF!=="lift";document.querySelectorAll("[data-prf]").forEach(b=>b.classList.toggle("on",b.dataset.prf===PRF));
-if(VIEW==="recap")recap();if(VIEW==="bills")bills();$("flock").hidden=!FH;$("fbody").hidden=FH;$("fhide").hidden=FH;if(VIEW==="fin"&&!FH)fin();
+if(VIEW==="recap")recap();if(VIEW==="bills")bills();$("flock").hidden=!FH;$("fbody").hidden=FH;$("fhide").hidden=FH;if(VIEW==="fin"&&!FH){fin();renderY()}
 $("rsb").textContent=ARM==="restore"?"Tap again: replaces ALL data":"Restore"}
 async function seed(){await wr(async()=>{let o=0;for(let gi=0;gi<DEF.length;gi++){await C.grp.doc("g"+gi).set({name:DEF[gi][0],o:++o});for(let ai=0;ai<DEF[gi][1].length;ai++){const nm=DEF[gi][1][ai],x={name:nm,g:"g"+gi,o:++o};if(nm==="Hit sleep goal")x.auto="sleep";if(nm==="Creatine"||nm==="Water goal")x.nt=true;await C.act.doc("a"+gi+"_"+ai).set(x)}}await C.cfg.doc("seeded").set({v:1})})}
 const uid=()=>Date.now()+""+Math.floor(Math.random()*1000);
+// ---- YNAB sync (read-only, browser only). OAuth implicit grant: the 2-hour token lives only in memory and is never saved ----
+const YNAB_CLIENT_ID="";   // public OAuth app id from app.ynab.com/settings/developer (not a secret)
+const YAPI="https://api.ynab.com/v1",YREDIR=location.origin+location.pathname,YASSET=["checking","savings","cash","otherAsset"];
+let YTOK=null,YSYNC=null,YBUSY=false;
+(()=>{const h=new URLSearchParams(location.hash.slice(1)),tk=h.get("access_token");if(!tk)return;
+let ok=false;try{const st=sessionStorage.getItem("ystate");ok=!!st&&(!h.get("state")||h.get("state")===st);sessionStorage.removeItem("ystate")}catch(e){}
+history.replaceState(null,"",location.pathname+location.search);if(ok)YTOK=tk})();
+function yconnect(){if(!YNAB_CLIENT_ID)return toast("YNAB isn't set up yet");const st=uid()+Math.random().toString(36).slice(2);
+try{sessionStorage.setItem("ystate",st)}catch(e){}
+location.href="https://app.ynab.com/oauth/authorize?"+new URLSearchParams({client_id:YNAB_CLIENT_ID,redirect_uri:YREDIR,response_type:"token",scope:"read-only",state:st})}
+async function yget(path){const r=await fetch(YAPI+path,{headers:{Authorization:"Bearer "+YTOK}});
+if(r.status===401){YTOK=null;throw new Error("YNAB sign-in expired. Tap Sync YNAB again.")}if(r.status===429)throw new Error("YNAB rate limit reached. Try again in an hour.");
+if(!r.ok)throw new Error("YNAB error "+r.status);return(await r.json()).data}
+// Copy every YNAB account balance into this month's Networth checkpoint (assets as-is, debts as positive amounts owed)
+async function ysync(){if(!YTOK||YBUSY)return;YBUSY=true;renderY();try{
+const pd0=await yget("/plans"),plans=pd0.plans||pd0.budgets||[];if(!plans.length)throw new Error("No YNAB plans found");
+const plan=pd0.default_plan||pd0.default_budget||[...plans].sort((a,b)=>(b.last_modified_on||"")<(a.last_modified_on||"")?-1:1)[0];
+const accts=((await yget("/plans/"+plan.id+"/accounts")).accounts||[]).filter(a=>!a.deleted);
+const M=today().slice(0,7),seenIds=new Set();let n=0,o=Date.now();
+for(const a of accts){const id="y"+a.id,have=AC.find(x=>x.id===id);if(a.closed&&!a.balance&&!have)continue;
+const debt=!YASSET.includes(a.type),amt=Math.round((debt?-a.balance:a.balance)/10)/100;seenIds.add(id);n++;
+await C.acct.doc(id).set({name:a.name,kind:debt?"debt":"asset",ynab:true,o:have&&have.o||o++});
+await C.bal.doc(M+"_"+id).set({m:M,acct:id,amt})}
+for(const x of AC.filter(x=>x.ynab&&!seenIds.has(x.id)))await C.bal.doc(M+"_"+x.id).set({m:M,acct:x.id,amt:0});
+await C.sync.doc("ynab").set({at:Date.now(),plan:plan.name||"",n});toast("YNAB synced · "+n+" account"+(n===1?"":"s"))}
+catch(e){toast(e.message||"YNAB sync failed")}finally{YBUSY=false;renderY()}}
+function renderY(){const c=$("ycard");if(!c)return;const last=YSYNC&&YSYNC.at?new Date(YSYNC.at).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):null;
+c.innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><b>🔗 YNAB</b><div class="sm mut">${!YNAB_CLIENT_ID?"Not set up yet":last?"Last synced "+last+(YSYNC.plan?" · "+esc(YSYNC.plan):"")+" · "+YSYNC.n+" accounts":"Never synced"}</div></div><button class="go" id="ysb"${YBUSY||!YNAB_CLIENT_ID?" disabled":""}>${YBUSY?"Syncing…":"Sync YNAB"}</button></div>`}
 // ---- Streak reminders (Web Push). Sending happens in reminders/send.mjs on GitHub Actions ----
 const VAPID="BP4w0zttNnycXq95KCeWumhKqqUWrvvKiHYxTYZqjZVdY6m7ceo4FCs8dbzVdaoZIvRp7R84PPxIVbbwqQDA460";let PUSH=null;
 const b64u=s=>{const p="=".repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
@@ -557,6 +586,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,[data-day
 if(t.id!=="rsb"&&ARM==="restore"){ARM=null;render()}
 if(t.id==="edit"){EDIT=!EDIT;ARM=null;OPEN=null;render()}
 else if(t.id==="bk")backup()
+else if(t.id==="ysb"){YTOK?ysync():yconnect()}
 else if(t.id==="bedit"){BE=!BE;ARM=null;render()}
 else if(d.bpay){const b=BL.find(x=>x.id===d.bpay);if(!b)return;
 if(+b.extra>0&&!d.ok){PAYX=PAYX===b.id?null:b.id;render();return}
@@ -651,6 +681,8 @@ sub("grp",x=>G=x.sort(by));sub("act",x=>A=x.sort(by));sub("cfg",x=>CF=x);
 sub("log",x=>L=new Map(x.map(y=>[y.id,y])));
 sub("sl",x=>{SL={};x.forEach(y=>SL[y.id]=y.hours)});
 sub("wt",x=>WT=x.sort((a,b)=>a.id<b.id?-1:1));sub("pr",x=>PR=x);sub("acct",x=>AC=x.sort(by));sub("bal",x=>BAL=x);sub("goal",x=>GL=x.sort(by));sub("mood",x=>{MD={};x.forEach(y=>MD[y.id]=y)});sub("bill",x=>BL=x.sort(by));sub("paid",x=>{PAIDL=x;PAIDS=new Set(x.map(y=>y.id))});
+C.sync=col("sync");C.sync.onSnapshot(s=>{const d=s.docs.find(y=>y.id==="ynab");YSYNC=d?d.data():null;renderY()});
+if(YTOK){VIEW="fin";FH=false;let tries=0;const go=()=>{if(seen.acct&&seen.bal)ysync();else if(++tries<40)setTimeout(go,250)};go()}
 C.push=col("push");C.push.onSnapshot(s=>{const d=s.docs.find(y=>y.id==="main");PUSH=d?d.data():null;remUI()});
 render()}
 </script>

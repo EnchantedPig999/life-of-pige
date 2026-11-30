@@ -35,7 +35,7 @@ Firebase JS SDK (v10.12.2, loaded from gstatic) in the module script at the bott
 | `sleep` | `<date>` | `hours` |
 | `weight` | `<date>` | `lbs` |
 | `pr` | `p<uid>` | run: `type:"run", date, dist (mi), secs, ts`. lift: `type:"lift", date, name, w (lbs), reps, ts` |
-| `acct` | `c<uid>` | `name`, `kind:"asset"|"debt"`, `o` |
+| `acct` | `c<uid>` manual, `y<ynabAccountId>` from YNAB | `name`, `kind:"asset"|"debt"`, `o`, `ynab:true` on YNAB-linked accounts |
 | `bal` | `<YYYY-MM>_<acctId>` | `m`, `acct`, `amt` |
 | `goal` | `q<uid>` | `name`, `target`, `acct` ("" = manual), `manual`, `o` |
 | `mood` | `<date>` | optional `m` (1–5), optional `note` (doc deleted when both empty) |
@@ -90,6 +90,7 @@ The "LIFE OF PIGE" header shows only on Today; other tabs have a page title (`.p
 - "Yearly cost" grouped by category, sorted by yearly total: each category has a big name + yearly total and ONE bar = its share of all yearly bills (with %, "<1%" for tiny ones); its bills are listed indented underneath in smaller, lighter text with no bars (name, how the yearly number is made, e.g. "$80/mo × 12", and amount). Big grand total at the bottom, plus planned extra principal. "Paid history" (last 20, ✕ to undo, two taps)
 
 **Networth** (tab labeled "Networth", internal view id still `fin`; hidden behind a 🔒 Unhide button by default; re-locks when leaving the tab or reloading. This is not real security, no passcode)
+- **YNAB sync** (card at the top of the unlocked view): "Sync YNAB" uses YNAB's OAuth implicit grant, read-only scope, with a random `state` kept in sessionStorage. YNAB redirects back with `#access_token` (2-hour token), which is kept only in memory (`YTOK`) and stripped from the URL, never saved. A token is accepted only if this browser started the sign-in. Sync reads `/v1/plans` (default plan, else most recently modified) and `/plans/{id}/accounts`, then writes each account as `acct/y<id>` (checking/savings/cash/otherAsset = asset, everything else = debt; balances are milliunits, debts stored as positive amounts owed) and this month's `bal` doc. Linked accounts missing from YNAB (deleted) get 0 for the month; closed zero-balance accounts are skipped. Manual accounts are never touched. Last sync info in `users/<uid>/sync/ynab` (`at`, `plan`, `n`; not backed up). `YNAB_CLIENT_ID` in `index.html` is the public OAuth app id (app.ynab.com/settings/developer, redirect URI = the site URL); empty = card shows "Not set up yet". YNAB-linked rows show a "YNAB" chip in the checkpoint
 - Accounts are Assets or Debts. Monthly checkpoint: enter each account's balance for a chosen month; empty boxes keep the previous value (carry-forward)
 - Net worth tile (big), Assets and Debts tiles, line graph by month. 🔒 Hide button in the page header; the Networth tab icon shows 🔒/🔓. Savings goals link to an asset account or a manual amount, with progress bars (gold at 100%). Amounts are always shown once unhidden
 
