@@ -41,28 +41,35 @@ Firebase JS SDK (v10.12.2, loaded from gstatic) in the module script at the bott
 | `goal` | `q<uid>` | `name`, `target`, `acct` ("" = manual), `manual`, `o` |
 | `mood` | `<date>` | optional `m` (1–5), optional `note` (doc deleted when both empty) |
 | `bill` | `b<uid>` | `name`, `amt` (for "twice": the monthly total), `freq:"monthly"|"twice"|"every"|"yearly"`, `day` (1–31, clamped to short months), `day2` (twice only), `every` (2–11) + `start` ("YYYY-MM" first due month) for "every", `month` (1–12, yearly only), `cat`, `auto` (autopay), optional `extra` (planned extra principal per payment), optional loan fields `lbal` (balance left as of `lasof`, ms timestamp), `lstart` (largest balance entered, for % paid), `apr` (interest rate %), `since` (date added), `o` |
+| `ev` | `e<uid>` | `title`, `date` (start date), `allDay`, `start`/`end` ("HH:MM", timed only), `rep` (""/"weekly"/"biweekly"/"monthly"/"yearly"), `cat` (Personal/Work/Social/Health/Family/Other), optional `loc`, `note`, `o` |
 | `paid` | `<billId>_<dueDate>` | `bill`, `name`, `due`, `amt` (base payment), optional `extra` (extra principal paid), `at` (date marked paid), `ts` (ms timestamp) |
 
 Old `events` collection from the XP version is unused. The app seeds defaults once, when `grp`, `act`, `cfg` are all empty: Fitness (Run, Lift), Practice (Drums, Songwriting, Intentional Game), Learning (Reading), Vitality (Creatine, Water goal, Hit sleep goal), Work (empty). "Hit sleep goal" has `auto:"sleep"`. Creatine and Water goal have `nt:true`.
 
 ## Streak reminders (Web Push, no paid plan)
 - App: "🔔 Streak reminders" card at the bottom of the Today tab (after the calendar). Turn on asks for notification permission (iPhone needs iOS 16.4+ and the app opened from the home-screen icon), subscribes with the public VAPID key and saves `users/<uid>/push/main` = `{on, sub (JSON string), tz, hour, lastSent}`. `push` is not part of Back up/Restore
-- GitHub Actions runs `reminders/send.mjs` hourly (minute 7). It reads Firestore with a service account, works out the local date/hour from `tz`, and once the hour is reached sends up to two notifications (tags `streak` and `bill`): streaks at risk (same rules as the app) and bills that are unpaid, not autopay, and due within 3 days or overdue (same due-date rules as the app; keep both copies in sync). Then it sets `lastSent`. Expired subscriptions (404/410) set `on:false`
+- GitHub Actions runs `reminders/send.mjs` hourly (minute 7). It reads Firestore with a service account, works out the local date/hour from `tz`, and runs two daily checks. Morning (`evHour`, default 7, tracked by `lastEv`): one "📅" summary of today's calendar events (tag `events`; same repeat rules as the app's `evOn`, keep in sync). Evening (`hour`, tracked by `lastSent`): up to two notifications (tags `streak` and `bill`): streaks at risk (same rules as the app) and bills that are unpaid, not autopay, and due within 3 days or overdue (same due-date rules as the app; keep both copies in sync). Then it sets `lastSent`. Expired subscriptions (404/410) set `on:false`
 - Secrets in GitHub (Settings → Secrets → Actions): `FIREBASE_SA` (service account JSON), `VAPID_PRIVATE`. Public VAPID key and owner UID are in the workflow file and `index.html`
 - Manual test: Actions → Streak reminders → Run workflow (force = sends a test notification even if nothing is at risk)
 - A keep-alive step re-enables the workflow each run so GitHub doesn't pause it after 60 days
 
-## Views (bottom tab bar `#bnav`: Today | Trends | PRs | Recap | Bills | Networth; `VIEW` holds the current one)
+## Views (bottom tab bar `#bnav`: Today | Calendar | Trends | PRs | Recap | Bills | Networth (7 tabs; phone buttons share the width, 11px labels); `VIEW` holds the current one)
 The "LIFE OF PIGE" header shows only on Today; other tabs have a page title (`.pg`). Footer (signed in as, Back up, Restore, Sign out) sits under every tab.
 
 **Today**
 - "Today's progress" card: half-gauge (share of all tasks done on the open date, gold at 100%) with the day's mood face in the middle, tasks done and time logged under it. Date navigator in the card header (‹ date ›; tapping the date opens a date picker); "Back to today" when on another day
+- "📅 Today's events" card (`tev`, right after the progress card): events on the open date; on today with nothing scheduled it shows tomorrow's; hidden when empty. Tapping an event or "Calendar ›" opens the Calendar tab on that day
 - "How's today?" mood card: 5 emoji faces (😫😕😐🙂😄, tap again to clear) plus an optional note (saves on blur; skips re-render while the note is focused)
 - Red "last day to save your streak" box
 - Group tiles (pastel, one per group): done/total, top current streak in that group, progress bar, ⚠️ when a task in it is at risk. Tapping a tile selects it (`GSEL`) and the checklist shows only that group. "Edit lists" shows all groups for editing
 - Checklist: tap the box to mark done; "+ time" opens Hrs/Min. Edit lists: add, rename, move, delete groups and tasks (delete needs two taps), toggle ⏱ time per task. Per-task streak badge with warning
 - Sleep and weight: two small cards with input + Save
 - Month calendar (replaced the 17-week heatmap): `CM` = shown month, follows the open date; ‹ › change month; tap a day to open it. Small dot under days with a bill due (sky = unpaid, mint = paid/autopay)
+
+**Calendar** (view id `calv`)
+- Month grid (`#ecg`, `EM` = shown month, `ESEL` = selected day) with up to 3 category-colored dots per day; ‹ Today › navigation; tap a day to list its events below with "+ Add on this day". Right column (desktop) / below (phone): "Upcoming · next 14 days" grouped by day
+- Events: title, date, all-day or start/end time, repeats (none, weekly, every 2 weeks, monthly (same day, clamped to short months), yearly), category color (`ECATS` mapped onto `PAL`), location, note. Add/edit form (`EFORM`) opens from "+ Add event" or by tapping an event; Delete needs two taps. Editing or deleting a repeating event changes the whole series
+- Occurrences are computed (`evOn`), not stored
 
 **Trends**
 - Week/Month switch. Tiles: days active and time logged vs the same number of days last week/month

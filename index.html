@@ -79,7 +79,7 @@ textarea{width:100%;margin-top:10px;font-family:inherit;font-weight:600;font-siz
 .wrap{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 /* Bottom tab bar */
 #bnav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:calc(100% - 24px);max-width:520px;background:rgba(29,16,26,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,160,200,.2);border-radius:22px;display:flex;justify-content:space-around;padding:8px 4px;z-index:8;box-shadow:0 10px 30px rgba(0,0,0,.5)}#bnav[hidden]{display:none}
-#bnav button{background:none;border:0;color:var(--mut);font-family:inherit;font-weight:600;font-size:12px;min-width:56px;padding:2px 0;cursor:pointer}
+#bnav button{background:none;border:0;color:var(--mut);font-family:inherit;font-weight:600;font-size:11px;flex:1;min-width:0;padding:2px 0;cursor:pointer;white-space:nowrap}
 #bnav button i{display:block;font-style:normal;font-size:20px;filter:grayscale(1);opacity:.7;margin-bottom:2px}
 #bnav button.on{color:var(--ac)}#bnav button.on i{filter:none;opacity:1}#bnav button.on::after{content:"";display:block;width:18px;height:3px;border-radius:2px;background:var(--ac);margin:3px auto 0}
 .pg{font-family:Sora,Outfit,Arial,sans-serif;font-size:20px;letter-spacing:3px;margin:8px 0 14px}
@@ -120,6 +120,15 @@ textarea{width:100%;margin-top:10px;font-family:inherit;font-weight:600;font-siz
 .bdl{display:block;font-size:14px;font-weight:600;color:#d9c3cd;margin-top:2px}
 .btags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.btag{font-size:13px;color:#f1e2e9;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.10);border-radius:10px;padding:2px 9px;white-space:nowrap}.bl.ed{flex-wrap:wrap}.ar.cg{grid-template-columns:1fr auto;padding-top:14px}.ar.cg:first-child{padding-top:0;border-top:0}.bl.ed input[type=number]{width:86px}.go.sm4{padding:7px 12px;font-size:14px}
 .due-o{color:#ff9aa8}.due-s{color:#ffb454}
+/* Events */
+.ev{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}.ev:first-child{border-top:0}
+.ev .es{flex:0 0 4px;align-self:stretch;border-radius:2px}.ev .etm{flex:0 0 72px;font-family:Sora,Outfit,Arial,sans-serif;font-size:13px;font-weight:600;color:#ffd1e1;padding-top:2px}
+.ev .eb{flex:1;min-width:0}.ev .eb b{font-size:16px;font-weight:600}.ev .eb small{display:block;font-size:13px;color:var(--mut)}
+.edh{font-family:Sora,Outfit,Arial,sans-serif;font-size:13px;font-weight:600;letter-spacing:1px;color:var(--mut);padding:12px 0 2px;text-transform:uppercase}.edh:first-child{padding-top:0}
+#ecg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}#ecg .w{font-size:11px;color:var(--mut);padding-bottom:4px}
+#ecg .ed{border:0;background:rgba(255,255,255,.03);border-radius:10px;color:var(--tx);font-family:inherit;font-weight:600;font-size:14px;padding:6px 0 4px;min-height:44px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+#ecg .ed.out{opacity:.35}#ecg .ed.now{box-shadow:inset 0 0 0 1.5px var(--ac)}#ecg .ed.sel{background:linear-gradient(135deg,#ff92b8,#e0477e);color:#1a0610}
+#ecg .dots{display:flex;gap:2px;height:5px}#ecg .dots i{width:5px;height:5px;border-radius:50%}
 /* Month calendar */
 #cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 2px;text-align:center}#cal .w{font-size:11px;color:var(--mut)}
 #cal .d{position:relative;width:36px;height:36px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;border:0;background:none;color:var(--tx);font-family:inherit;font-weight:600;padding:0;cursor:pointer}
@@ -149,7 +158,7 @@ body:has(#today:not([hidden])) .wrap{margin-right:400px}
 /* Sidebar: full height on the left edge */
 #bnav{left:0;top:0;bottom:0;transform:none;width:240px;max-width:none;flex-direction:column;justify-content:flex-start;gap:6px;padding:30px 16px;border-radius:0;border:0;border-right:1px solid var(--line);background:linear-gradient(180deg,#1c0e19,#120a11);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 #bnav::before{content:"LIFE OF PIGE";font-family:Sora,Outfit,Arial,sans-serif;font-weight:700;letter-spacing:3px;font-size:15px;padding:2px 14px 26px;background:linear-gradient(90deg,#ff8ab3,#ffb07c 50%,#c48bff);-webkit-background-clip:text;background-clip:text;color:transparent}
-#bnav button{display:flex;align-items:center;gap:12px;text-align:left;font-size:16px;padding:10px 12px;border-radius:12px;min-width:0}
+#bnav button{display:flex;flex:0 0 auto;align-items:center;gap:12px;text-align:left;font-size:16px;padding:10px 12px;border-radius:12px;min-width:0}
 #bnav button i{display:inline;margin:0;font-size:18px}#bnav button.on{background:linear-gradient(90deg,rgba(255,111,159,.24),rgba(196,139,255,.10))}#bnav button.on::after{display:none}#bnav button:hover{color:var(--tx)}
 body:has(#bnav:not([hidden])) #brand{display:none}
 /* Columns */
@@ -200,6 +209,7 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div id="dhead" class="dsk"><div><h1 id="dhi"></h1><div id="dsub"></div></div><div id="dchip"></div></div>
 <div class="col">
 <div class="card"><div class="gh2"><span>Today's progress</span><span class="dnav"><button class="ic sm2" id="prev">‹</button><label class="dl"><span id="dtl"></span><input type="date" id="dt" aria-label="Pick a date"></label><button class="ic sm2" id="next">›</button></span></div><div id="ring"></div><div style="text-align:center"><button class="ghost" id="tdy" hidden style="margin-top:8px">Back to today</button></div></div>
+<div class="card" id="tev" hidden></div>
 <div class="card" id="mood"></div>
 <div id="streaks"></div>
 </div><div class="col">
@@ -213,10 +223,29 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div class="hd"><h3 id="cml">Month</h3><div class="row"><button class="ic sm2" data-cm="-1">‹</button><button class="ic sm2" data-cm="1">›</button></div></div>
 <div class="card"><div id="cal"></div><div class="row sm mut" style="justify-content:center;margin-top:12px;gap:10px;white-space:nowrap"><span><span class="lgb" style="background:rgba(255,111,159,.15)"></span> &lt;20%</span><span><span class="lgb" style="background:rgba(255,111,159,.35)"></span> ≤40%</span><span><span class="lgb" style="background:#ff6f9f"></span> ≤60%</span><span><span class="lgb" style="background:#ffd45e"></span> &gt;60%</span><span><span class="lgb" style="background:#a8d4f0;border-radius:50%;width:8px;height:8px"></span> bill</span></div></div>
 <div class="card" id="remp" style="margin-top:10px"><div class="row" style="justify-content:space-between"><div class="lab" style="margin:0">🔔 Streak reminders</div><span id="rems" class="sm mut"></span></div>
-<div class="sm mut" style="margin:6px 0 10px">A notification at this time, only on days a streak is about to end or a bill is due within 3 days.</div>
+<div class="sm mut" style="margin:6px 0 10px">A notification at this time, only on days a streak is about to end or a bill is due within 3 days. Plus a 7 AM summary on days you have calendar events.</div>
 <div class="row"><select id="remh"></select><button class="go" id="remon">Turn on</button><button class="ghost" id="remoff" hidden>Turn off</button></div>
 <div id="remmsg" class="sm mut" style="margin-top:8px"></div></div>
 </div>
+</div>
+<div id="calv" hidden>
+<div class="row" style="justify-content:space-between"><div class="pg">CALENDAR</div><button class="go" data-eadd="1">+ Add event</button></div>
+<div class="cols"><div class="col">
+<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><b id="eml" style="font-family:Sora,Outfit,Arial,sans-serif;font-size:17px"></b><div class="row"><button class="ic sm2" data-em="-1">‹</button><button class="ic sm2" data-em="0">Today</button><button class="ic sm2" data-em="1">›</button></div></div><div id="ecg"></div></div>
+<div class="card" id="eform" hidden>
+<div class="lab" id="eftl">New event</div>
+<input id="eft" placeholder="Title (e.g. Dentist)" style="width:100%">
+<div class="row" style="margin-top:8px"><input id="efd" type="date"><label class="sm"><input type="checkbox" id="efa"> All day</label></div>
+<div class="row" id="eftimes" style="margin-top:8px"><span class="sm mut">Start</span><input id="efs" type="time"><span class="sm mut">End</span><input id="efe" type="time"></div>
+<div class="row" style="margin-top:8px"><select id="efr"><option value="">Doesn't repeat</option><option value="weekly">Weekly</option><option value="biweekly">Every 2 weeks</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select><select id="efc"><option>Personal</option><option>Work</option><option>Social</option><option>Health</option><option>Family</option><option>Other</option></select></div>
+<input id="efl" placeholder="Location (optional)" style="width:100%;margin-top:8px">
+<textarea id="efn" rows="2" placeholder="Note (optional)"></textarea>
+<div class="row" style="margin-top:10px;justify-content:space-between"><button class="x" id="efdel" data-edel="1" hidden>Delete</button><div class="row" style="margin-left:auto"><button class="ghost" data-ecancel="1">Cancel</button><button class="go" data-esave="1">Save</button></div></div>
+</div>
+<div class="hd"><h3 id="edl">Day</h3></div><div class="card" id="eday"></div>
+</div><div class="col">
+<div class="hd"><h3>Upcoming · next 14 days</h3></div><div class="card" id="eup"></div>
+</div></div>
 </div>
 <div id="trends" hidden>
 <div class="pg">TRENDS</div>
@@ -274,7 +303,7 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div class="hd"><h3>🎯 Savings goals</h3></div><div id="fgoals"></div></div></div></div></div>
 <div class="foot sm mut"><span id="who"></span><br><button class="x" id="bk">Back up</button> · <button class="x" id="rsb">Restore</button> · <button class="x" id="so">Sign out</button><input type="file" id="rsf" accept="application/json,.json" hidden></div>
 </div></div>
-<nav id="bnav" hidden><button data-view="today"><i>🏠</i>Today</button><button data-view="trends"><i>📈</i>Trends</button><button data-view="prs"><i>🏆</i>PRs</button><button data-view="recap"><i>🗓️</i>Recap</button><button data-view="bills"><i>💵</i>Bills</button><button data-view="fin"><i id="fico">🔒</i>Networth</button></nav>
+<nav id="bnav" hidden><button data-view="today"><i>🏠</i>Today</button><button data-view="calv"><i>📅</i>Calendar</button><button data-view="trends"><i>📈</i>Trends</button><button data-view="prs"><i>🏆</i>PRs</button><button data-view="recap"><i>📊</i>Recap</button><button data-view="bills"><i>💵</i>Bills</button><button data-view="fin"><i id="fico">🔒</i>Networth</button></nav>
 <div id="toast"></div>
 <script>
 const GOAL=8;
@@ -290,7 +319,8 @@ const fmt=m=>m>=60?Math.floor(m/60)+"h"+(m%60?" "+m%60+"m":""):m+"m";
 let VIEW="today",PR=[],PF="all",RV="week",RO=0,AC=[],BAL=[],GL=[],FE=false,FH=true,FM=today().slice(0,7);
 let G=[],A=[],L=new Map(),SL={},WT=[],CF=[],D=today(),EDIT=false,OPEN=null,ARM=null,PER="week",seen={},seeded=false,C={},tt;
 // Storage collection names (internal key -> stored name). Used for backup/restore.
-const PATH={grp:"grp",act:"act",log:"log",cfg:"cfg",sl:"sleep",wt:"weight",pr:"pr",acct:"acct",bal:"bal",goal:"goal",mood:"mood",bill:"bill",paid:"paid"},RAW={};
+const PATH={grp:"grp",act:"act",log:"log",cfg:"cfg",sl:"sleep",wt:"weight",pr:"pr",acct:"acct",bal:"bal",goal:"goal",mood:"mood",bill:"bill",paid:"paid",ev:"ev"},RAW={};
+let EV=[],EM=null,ESEL=null,EFORM=null;const ECATS=["Personal", "Work", "Social", "Health", "Family", "Other"];
 let BL=[],PAIDL=[],PAIDS=new Set(),BE=false,PAYX=null;
 let MD={},GSEL=null,CM=null,CD=null,PRF="run";const PAL=["#a9d6c9","#ffb3cc","#f6dc8d","#cdbdf0","#ffc9a8","#a8d4f0"];const FACES=["😫","😕","😐","🙂","😄"];
 const done=(a,d)=>a.auto==="sleep"?(SL[d]!=null&&SL[d]>=GOAL):L.has(d+"_"+a.id);
@@ -498,6 +528,39 @@ $("bxw").hidden=!xb.length&&!PAIDL.some(p=>+p.extra>0);
 $("bext").innerHTML=`<div class="tg" style="margin-bottom:6px"><div class="t" style="background:${PAL[0]}"><span class="tl2">Paid in ${Y}</span><b>${usd2(xsum(p=>(p.at||p.due).startsWith(Y)))}</b><small>extra principal</small></div><div class="t" style="background:${PAL[3]}"><span class="tl2">All-time</span><b>${usd2(xsum(()=>true))}</b><small>extra principal</small></div></div>`+xb.map(b=>`<div class="ar" style="grid-template-columns:1fr auto"><div>${esc(b.name)}<small>${+b.extra>0?usd2(b.extra)+" extra per payment · "+usd2((+b.extra)*bper(b))+"/yr planned":"no extra planned"}</small></div><div class="tv xp">${usd2(xsum(p=>p.bill===b.id))}</div></div>`).join("");
 const hs=[...PAIDL].sort((a,b)=>(b.at||"")<(a.at||"")?-1:(b.at||"")>(a.at||"")?1:(b.due<a.due?-1:1)).slice(0,20);
 $("bhist").innerHTML=hs.length?hs.map(p=>`<div class="le"><div>✓ ${esc(p.name||"Bill")} · ${usd2(p.amt)}${+p.extra>0?` <span class="xp">+ ${usd2(p.extra)} extra principal</span>`:""}<div class="d">due ${fd(p.due)} · paid ${fd(p.at||p.due)}</div></div><button class="x" data-delpaid="${p.id}">${ARM==="y"+p.id?"Tap again":"✕"}</button></div>`).join(""):"<div class='mut sm'>Bills you mark paid show up here.</div>"}
+// ---- Calendar events. Repeat rules are mirrored in reminders/send.mjs ----
+const ecol=c=>PAL[Math.max(0,ECATS.indexOf(c))%PAL.length];
+// Does event e happen on date d? (weekly / every 2 weeks from its start date; monthly on the same day, clamped to short months; yearly same month+day)
+function evOn(e,d){if(!e.date||d<e.date)return false;const n=Math.round((pd(d)-pd(e.date))/864e5),[y,m,dd]=d.split("-").map(Number),[,em,ed]=e.date.split("-").map(Number);
+return e.rep==="weekly"?n%7===0:e.rep==="biweekly"?n%14===0:e.rep==="monthly"?dd===Math.min(ed,dim(y,m)):e.rep==="yearly"?m===em&&dd===Math.min(ed,dim(y,m)):n===0}
+const evsOn=d=>EV.filter(e=>evOn(e,d)).sort((a,b)=>(a.allDay?"":a.start||"")<(b.allDay?"":b.start||"")?-1:1);
+const t12=t=>{if(!t)return"";const[h,m]=t.split(":").map(Number);return(h%12||12)+":"+z(m)+(h<12?" AM":" PM")};
+const REPL={weekly:"Weekly",biweekly:"Every 2 weeks",monthly:"Monthly",yearly:"Yearly"};
+const evRow=(e,d)=>`<div class="ev" data-eedit="${e.id}" data-ed="${d}"><span class="es" style="background:${ecol(e.cat)}"></span><span class="etm">${e.allDay||!e.start?"All day":t12(e.start)+(e.end?`<br><span class="mut" style="font-weight:500">${t12(e.end)}</span>`:"")}</span><span class="eb"><b>${esc(e.title)}</b><small>${[e.loc?"📍 "+esc(e.loc):"",e.rep?"🔁 "+REPL[e.rep]:"",esc(e.cat||"")].filter(Boolean).join(" · ")}</small>${e.note?`<small>${esc(e.note)}</small>`:""}</span></div>`;
+const dlong=d=>pd(d).toLocaleString("en-US",{weekday:"long",month:"short",day:"numeric"});
+function calTab(){const T=today();if(!ESEL)ESEL=T;if(!EM)EM=ESEL.slice(0,7);const[y,mo]=EM.split("-").map(Number),first=new Date(y,mo-1,1),off=(first.getDay()+6)%7,days=dim(y,mo);
+$("eml").textContent=first.toLocaleString("en-US",{month:"long",year:"numeric"});
+let h=["M","T","W","T","F","S","S"].map(x=>`<div class="w">${x}</div>`).join("");
+const start=addD(EM+"-01",-off),cells=Math.ceil((off+days)/7)*7;
+for(let i=0;i<cells;i++){const d=addD(start,i),es=evsOn(d);h+=`<button class="ed${d.slice(0,7)!==EM?" out":""}${d===T?" now":""}${d===ESEL?" sel":""}" data-eday="${d}">${+d.slice(8)}<span class="dots">${es.slice(0,3).map(e=>`<i style="background:${ecol(e.cat)}"></i>`).join("")}</span></button>`}
+$("ecg").innerHTML=h;
+$("edl").textContent=dlong(ESEL)+(ESEL===T?" · Today":"");
+const ds=evsOn(ESEL);$("eday").innerHTML=(ds.length?ds.map(e=>evRow(e,ESEL)).join(""):"<div class='mut sm'>Nothing planned.</div>")+`<button class="ghost" data-eadd="1" style="margin-top:10px">+ Add on this day</button>`;
+let u="";for(let i=0;i<14;i++){const d=addD(T,i),es=evsOn(d);if(es.length)u+=`<div class="edh">${i===0?"Today":i===1?"Tomorrow":dlong(d)}</div>`+es.map(e=>evRow(e,d)).join("")}
+$("eup").innerHTML=u||"<div class='mut sm'>No events in the next 14 days.</div>"}
+// Today tab card: events on the open date; on today with none left, tomorrow's
+function tev(){const T=today();let d=D,es=evsOn(d),lab=d===T?"Today's events":"Events · "+fd(d);
+if(!es.length&&D===T){d=addD(T,1);es=evsOn(d);lab="Tomorrow"}
+$("tev").hidden=!es.length;if(es.length)$("tev").innerHTML=`<div class="row" style="justify-content:space-between"><div class="lab" style="margin:0">📅 ${lab}</div><button class="x sm" data-view="calv" data-eday="${d}">Calendar ›</button></div>`+es.map(e=>evRow(e,d)).join("")}
+function eopen(e,d){EFORM=e?e.id:"new";$("eform").hidden=false;$("eftl").textContent=e?"Edit event":"New event";$("efdel").hidden=!e;$("efdel").textContent="Delete";
+$("eft").value=e?e.title:"";$("efd").value=e?e.date:(d||ESEL||today());$("efa").checked=e?!!e.allDay:false;$("efs").value=e?e.start||"":"";$("efe").value=e?e.end||"":"";
+$("efr").value=e?e.rep||"":"";$("efc").value=e?e.cat||"Personal":"Personal";$("efl").value=e?e.loc||"":"";$("efn").value=e?e.note||"":"";$("eftimes").hidden=$("efa").checked;
+$("eform").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>$("eft").focus(),150)}
+function esave(){const title=$("eft").value.trim(),date=$("efd").value,allDay=$("efa").checked,start=$("efs").value,end=$("efe").value;
+if(!title||!date)return toast("Enter a title and date");if(!allDay&&!start)return toast("Pick a start time or check All day");if(!allDay&&end&&end<start)return toast("End time is before the start");
+const o={title,date,allDay,rep:$("efr").value,cat:$("efc").value,...(allDay?{}:{start,...(end?{end}:{})}),...($("efl").value.trim()?{loc:$("efl").value.trim()}:{}),...($("efn").value.trim()?{note:$("efn").value.trim()}:{})};
+const id=EFORM==="new"?"e"+uid():EFORM,old=EV.find(x=>x.id===id);o.o=old&&old.o||Date.now();
+wr(async()=>{await C.ev.doc(id).set(o);EFORM=null;$("eform").hidden=true;ESEL=date;EM=date.slice(0,7);toast("Event saved");render()})}
 // Desktop-only greeting header (hidden on phones)
 function dhead(){const h=new Date().getHours(),n=A.filter(a=>done(a,D)).length,best=Math.max(0,...A.map(streak)),rk=A.filter(risk).length;
 $("dhi").textContent=(h<12?"Good morning":h<17?"Good afternoon":"Good evening")+", Cameron 👋";
@@ -523,9 +586,9 @@ $("mood").innerHTML=`<div class="lab">How's today?</div><div class="row" style="
 // Save mood/note for the open date; removes the doc when both are empty
 const saveMood=(m,note)=>{const o={};if(m)o.m=m;if(note)o.note=note;wr(()=>Object.keys(o).length?C.mood.doc(D).set(o):(MD[D]?C.mood.doc(D).delete():null))};
 function render(){if(!seen.ready)return;$("dt").value=D;
-["today","trends","prs","recap","bills","fin"].forEach(v=>$(v).hidden=VIEW!==v);$("brand").hidden=VIEW!=="today";
+["today","calv","trends","prs","recap","bills","fin"].forEach(v=>$(v).hidden=VIEW!==v);$("brand").hidden=VIEW!=="today";
 document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===VIEW));$("fico").textContent=FH?"🔒":"🔓";
-tiles();ring();moodCard();cal();
+tiles();ring();moodCard();cal();tev();if(VIEW==="calv")calTab();
 $("edit").textContent=EDIT?"Done":"Edit lists";list();sw();trends();prs();
 $("frun").hidden=PRF!=="run";$("flift").hidden=PRF!=="lift";document.querySelectorAll("[data-prf]").forEach(b=>b.classList.toggle("on",b.dataset.prf===PRF));
 if(VIEW==="recap")recap();if(VIEW==="bills")bills();$("flock").hidden=!FH;$("fbody").hidden=FH;$("fhide").hidden=FH;if(VIEW==="fin"&&!FH){fin();renderY()}
@@ -582,10 +645,18 @@ const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="li
 async function restore(file){try{const j=JSON.parse(await file.text());if(!j||!j.data||typeof j.data!=="object")throw 0;
 const cur={};Object.keys(PATH).forEach(k=>cur[PATH[k]]=(RAW[k]||[]).map(x=>x.id));
 toast("Restoring…");const n=await window.FB.replaceAll(j.data,cur);toast("Restored "+n+" items")}catch(e){toast("That file isn’t a valid backup")}}
-document.addEventListener("click",e=>{const t=e.target.closest("button,[data-day]");if(!t)return;const d=t.dataset;
+document.addEventListener("click",e=>{const t=e.target.closest("button,[data-day],[data-eedit]");if(!t)return;const d=t.dataset;
 if(t.id!=="rsb"&&ARM==="restore"){ARM=null;render()}
 if(t.id==="edit"){EDIT=!EDIT;ARM=null;OPEN=null;render()}
 else if(t.id==="bk")backup()
+else if(d.eday&&d.view){VIEW="calv";ESEL=d.eday;EM=d.eday.slice(0,7);render();window.scrollTo(0,0)}
+else if(d.eday){ESEL=d.eday;render()}
+else if(d.em){if(d.em==="0"){ESEL=today();EM=ESEL.slice(0,7)}else{EM=addM(EM,+d.em)}render()}
+else if(d.eadd){if(VIEW!=="calv"){VIEW="calv";render()}eopen(null,ESEL)}
+else if(d.eedit){const e=EV.find(x=>x.id===d.eedit);if(e){if(VIEW!=="calv"){VIEW="calv";ESEL=d.ed;EM=d.ed.slice(0,7);render()}eopen(e)}}
+else if(d.esave)esave()
+else if(d.ecancel){EFORM=null;$("eform").hidden=true;ARM=null}
+else if(d.edel){if(ARM!=="e"+EFORM){ARM="e"+EFORM;t.textContent="Tap again to delete";return}const id=EFORM;ARM=null;EFORM=null;$("eform").hidden=true;wr(async()=>{await C.ev.doc(id).delete();toast("Event deleted")})}
 else if(t.id==="ysb"){YTOK?ysync():yconnect()}
 else if(t.id==="bedit"){BE=!BE;ARM=null;render()}
 else if(d.bpay){const b=BL.find(x=>x.id===d.bpay);if(!b)return;
@@ -654,6 +725,7 @@ else if(d.bfreq){const b=BL.find(x=>x.id===d.bfreq)||{};wr(()=>C.bill.doc(d.bfre
 else if(d.bmon)wr(()=>C.bill.doc(d.bmon).update({month:+t.value}))
 else if(d.bcat)wr(()=>C.bill.doc(d.bcat).update({cat:t.value}))
 else if(d.bauto)wr(()=>C.bill.doc(d.bauto).update({auto:t.checked}))
+else if(t.id==="efa")$("eftimes").hidden=t.checked
 else if(t.id==="remh"){if(PUSH&&PUSH.on)wr(async()=>{await C.push.doc("main").update({hour:+t.value});toast("Reminder time saved")})}
 else if(t.id==="rsf"){const f=t.files&&t.files[0];t.value="";if(f)restore(f)}
 else if(d.ren){const v=t.value.trim();if(v)wr(()=>C.act.doc(d.ren).update({name:v}))}
@@ -680,7 +752,7 @@ $("msg").hidden=true;$("auth").hidden=true;$("app").hidden=false;$("bnav").hidde
 sub("grp",x=>G=x.sort(by));sub("act",x=>A=x.sort(by));sub("cfg",x=>CF=x);
 sub("log",x=>L=new Map(x.map(y=>[y.id,y])));
 sub("sl",x=>{SL={};x.forEach(y=>SL[y.id]=y.hours)});
-sub("wt",x=>WT=x.sort((a,b)=>a.id<b.id?-1:1));sub("pr",x=>PR=x);sub("acct",x=>AC=x.sort(by));sub("bal",x=>BAL=x);sub("goal",x=>GL=x.sort(by));sub("mood",x=>{MD={};x.forEach(y=>MD[y.id]=y)});sub("bill",x=>BL=x.sort(by));sub("paid",x=>{PAIDL=x;PAIDS=new Set(x.map(y=>y.id))});
+sub("wt",x=>WT=x.sort((a,b)=>a.id<b.id?-1:1));sub("pr",x=>PR=x);sub("acct",x=>AC=x.sort(by));sub("bal",x=>BAL=x);sub("goal",x=>GL=x.sort(by));sub("mood",x=>{MD={};x.forEach(y=>MD[y.id]=y)});sub("bill",x=>BL=x.sort(by));sub("ev",x=>EV=x.sort(by));sub("paid",x=>{PAIDL=x;PAIDS=new Set(x.map(y=>y.id))});
 C.sync=col("sync");C.sync.onSnapshot(s=>{const d=s.docs.find(y=>y.id==="ynab");YSYNC=d?d.data():null;renderY()});
 if(YTOK){VIEW="fin";FH=false;let tries=0;const go=()=>{if(seen.acct&&seen.bal)ysync();else if(++tries<40)setTimeout(go,250)};go()}
 C.push=col("push");C.push.onSnapshot(s=>{const d=s.docs.find(y=>y.id==="main");PUSH=d?d.data():null;remUI()});

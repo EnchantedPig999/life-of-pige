@@ -59,8 +59,12 @@ if (!push || !push.on || !push.sub) { console.log("Reminders are off."); process
 const tz = push.tz || "America/New_York";
 const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map(p => [p.type, p.value]));
 const TODAY = `${parts.year}-${parts.month}-${parts.day}`, HOUR = Number(parts.hour), WANT = push.hour ?? 19;
-console.log(`Local ${TODAY} ${HOUR}:00 (${tz}); reminder hour ${WANT}; last sent ${push.lastSent || "never"}`);
-if (!FORCE && (HOUR < WANT || push.lastSent === TODAY)) { console.log("Not time yet, or already sent today."); process.exit(0); }
+// Two daily checks: morning events summary (EVH, default 7 AM) and the evening streak/bill check (WANT)
+const EVH = push.evHour ?? 7;
+const EVE = FORCE || (HOUR >= WANT && push.lastSent !== TODAY), MORN = FORCE || (HOUR >= EVH && push.lastEv !== TODAY);
+console.log(`Local ${TODAY} ${HOUR}:00 (${tz}); evening hour ${WANT} (last ${push.lastSent || "never"}); events hour ${EVH} (last ${push.lastEv || "never"})`);
+if (!EVE && !MORN) { console.log("Nothing due this hour."); process.exit(0); }
+const marks = FORCE ? {} : { ...(EVE ? { lastSent: TODAY } : {}), ...(MORN ? { lastEv: TODAY } : {}) };
 
 // ---- Streaks (same rules as the app) ----
 const addD = (s, n) => { const d = new Date(s + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -101,14 +105,26 @@ const bpay = b => b.freq === "twice" ? (+b.amt || 0) / 2 : +b.amt || 0;
 const usd = n => "$" + (+n || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
 const when = d => { const n = diff(d, TODAY); return n === 0 ? "today" : n === 1 ? "tomorrow" : new Date(d + "T12:00:00Z").toLocaleString("en-US", { weekday: "long", timeZone: "UTC" }) };
 const msgs = [];
+// ---- Today's events (same repeat rules as the app's evOn; keep in sync) ----
+if (MORN) {
+  const evs = await list("ev"), dd = TODAY.slice(8) * 1, mm = TODAY.slice(5, 7) * 1, yy = TODAY.slice(0, 4) * 1;
+  const evOn = e => { if (!e.date || TODAY < e.date) return false; const n = diff(TODAY, e.date), ed = e.date.slice(8) * 1, em = e.date.slice(5, 7) * 1;
+    return e.rep === "weekly" ? n % 7 === 0 : e.rep === "biweekly" ? n % 14 === 0 : e.rep === "monthly" ? dd === Math.min(ed, dim(yy, mm)) : e.rep === "yearly" ? mm === em && dd === Math.min(ed, dim(yy, mm)) : n === 0; };
+  const t12 = t => { const [h, m] = t.split(":").map(Number); return (h % 12 || 12) + ":" + String(m).padStart(2, "0") + (h < 12 ? " AM" : " PM") };
+  const today = evs.filter(evOn).sort((a, b) => (a.allDay ? "" : a.start || "") < (b.allDay ? "" : b.start || "") ? -1 : 1);
+  const lab = e => (e.allDay || !e.start ? "" : t12(e.start) + " ") + e.title;
+  if (today.length === 1) { const e = today[0]; msgs.push({ title: `📅 ${e.title}${e.allDay || !e.start ? " today" : " at " + t12(e.start)}`, body: e.loc ? e.loc : "Tap to see your day.", url: SITE, tag: "events" }); }
+  else if (today.length) msgs.push({ title: `📅 ${today.length} events today`, body: two(today.map(lab)) + ".", url: SITE, tag: "events" });
+}
 const names = risk.map(x => x.a.name);
+if (!EVE) risk.length = 0, due.length = 0;
 if (risk.length === 1) msgs.push({ title: `🔥 ${names[0]} streak ends today`, body: "Tap to keep it going.", url: SITE, tag: "streak" });
 else if (risk.length) msgs.push({ title: `🔥 ${risk.length} streaks end today`, body: two(names) + ". Tap to keep them going.", url: SITE, tag: "streak" });
 const over = due.filter(x => x.d < TODAY);
 if (due.length === 1) { const { b, d } = due[0]; msgs.push(d < TODAY ? { title: `⚠️ ${b.name} is overdue`, body: `${usd(bpay(b))}${+b.extra > 0 ? ` + ${usd(b.extra)} extra` : ""} · Tap to mark it paid.`, url: SITE, tag: "bill" } : { title: `💵 ${b.name} due ${when(d)}`, body: `${usd(bpay(b))}${+b.extra > 0 ? ` + ${usd(b.extra)} extra` : ""} · Tap to mark it paid.`, url: SITE, tag: "bill" }); }
 else if (due.length) msgs.push({ title: over.length ? `⚠️ ${due.length} bills need paying` : `💵 ${due.length} bills due soon`, body: two(due.map(x => x.b.name)) + ".", url: SITE, tag: "bill" });
 if (!msgs.length && FORCE) msgs.push({ title: "🐷 Reminders are working", body: "This is a test. You'll get these when a streak is about to end or a bill is due.", url: SITE, tag: "test" });
-if (!msgs.length) { console.log("No streaks at risk and no bills due."); await patch("push", "main", { lastSent: TODAY }); process.exit(0); }
+if (!msgs.length) { console.log("Nothing to send."); if (Object.keys(marks).length) await patch("push", "main", marks); process.exit(0); }
 
 // ---- Send ----
 msgs.forEach(m => console.log("Message:", m.title, "-", m.body));
@@ -119,7 +135,7 @@ if (VPRIV.length !== 43) { console.error(`VAPID_PRIVATE looks wrong (${VPRIV.len
 webpush.setVapidDetails(SITE, clean(process.env.VAPID_PUBLIC), VPRIV);
 try {
   for (const m of msgs) { await webpush.sendNotification(JSON.parse(push.sub), JSON.stringify(m), { TTL: 6 * 3600 }); console.log("Sent:", m.title); }
-  await patch("push", "main", { lastSent: TODAY });
+  if (Object.keys(marks).length) await patch("push", "main", marks);
 } catch (e) {
   console.error("Push failed:", e.statusCode, e.body || e.message);
   if (e.statusCode === 404 || e.statusCode === 410) { await patch("push", "main", { on: false }); console.log("Subscription expired; turned reminders off. Turn them on again in the app."); }
