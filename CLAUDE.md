@@ -43,7 +43,7 @@ Firebase JS SDK (v10.12.2, loaded from gstatic) in the module script at the bott
 | `bill` | `b<uid>` | `name`, `amt` (for "twice": the monthly total), `freq:"monthly"|"twice"|"every"|"yearly"`, `day` (1–31, clamped to short months), `day2` (twice only), `every` (2–11) + `start` ("YYYY-MM" first due month) for "every", `month` (1–12, yearly only), `cat`, `auto` (autopay), optional `extra` (planned extra principal per payment), optional loan fields `lbal` (balance left as of `lasof`, ms timestamp), `lstart` (largest balance entered, for % paid), `apr` (interest rate %), `since` (date added), `o` |
 | `ev` | `e<uid>` | `title`, `date` (start date), `allDay`, `start`/`end` ("HH:MM", timed only), `rep` (""/"weekly"/"biweekly"/"monthly"/"yearly"), `cat` (Personal/Work/Social/Health/Family/Other), optional `loc`, `note`, `src:"import"` on imported events, `o` |
 | `paid` | `<billId>_<dueDate>` | `bill`, `name`, `due`, `amt` (base payment), optional `extra` (extra principal paid), `at` (date marked paid), `ts` (ms timestamp) |
-| `book` | `k<uid>` | `title`, `author`, `pages`, `cover` (URL), `status:"want"|"reading"|"read"`, `started`, `prog` (page or %), `mode:"page"|"pct"`, `dateRead`, `rating` (1–5), optional `review`, `src` ("ol" Open Library / "gr" Goodreads / manual), `o` |
+| `book` | `k<uid>` | `title`, `author`, `pages`, `cover` (URL), `status:"want"|"reading"|"read"`, `started`, `prog` (page or %), `mode:"page"|"pct"`, `dateRead`, `rating` (1–5), optional `review`, `cvk:1` (cover checked), `src` ("ol" Open Library / "gr" Goodreads / manual), `o` |
 | `rlog` | `r<uid>` | `book`, `date`, `pages` (delta), `mins`, `ts` (reading progress entries) |
 | `quote` | `u<uid>` | `text`, `book` (id, "" = other), `title`, optional `page`, `o` |
 | `review` | `<monday>` | `wk`, `good`, `slip`, `next`, `focus` (act ids), `at` |
@@ -83,10 +83,11 @@ The "LIFE OF PIGE" header shows only on Today; other tabs have a page title (`.p
 - Tiles: read this year, pages this year, pages/day (30d), reading now. Currently reading (cover, progress bar, Log progress / + Quote / Finished 🎉 with stars + review), Want to read, Read (by year), Favorite quotes, This year by month
 - + Add book: Open Library search (covers from covers.openlibrary.org) or manual. Logging progress writes `rlog` and adds the minutes to the "Reading" habit for today (`logTime`)
 - ⇩ Goodreads: import the Goodreads CSV export (My Books → Import and export → Export library), preview with checkboxes, saved via `FB.batchSet`
+- Missing covers fill themselves (`coverFix`, runs after the `book` snapshot): books with no cover or an ISBN cover that fails to load get an Open Library search (title+author, then shorter title); marks `cvk:1` so each book is checked once. Favorite quotes card (`#bkq`) scrolls inside (max 440px)
 
 **Drums** (view id `drums`)
 - Practice session timer with editable blocks (`cfg/prefs.blocks`, default `BLK0`), start/pause/next/end; state kept in localStorage `pige_sess`; saving writes `sess` and adds minutes to the Drums habit
-- Rudiment of the day (`rodIdx`: least-practiced, counting logs before today), log clean BPM; all 40 PAS rudiments in 4 groups with 👑 best BPM and history. Songs grouped by status with notes
+- Rudiment of the day (`rodIdx`: least-practiced, counting logs before today), log clean BPM; all 40 PAS rudiments in 4 groups with 👑 best BPM and history. Songs grouped by status with notes. Session history (`#dhw`) sits under Songs on desktop and under Rudiments on phones (moved by `dhPlace` with a matchMedia check)
 
 **Calendar** (view id `calv`)
 - Month grid (`#ecg`, `EM` = shown month, `ESEL` = selected day) with up to 3 category-colored dots per day; ‹ Today › navigation; tap a day to list its events below with "+ Add on this day". Right column (desktop) / below (phone): "Upcoming · next 14 days" grouped by day

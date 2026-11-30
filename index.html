@@ -130,7 +130,7 @@ textarea{width:100%;margin-top:10px;font-family:inherit;font-weight:600;font-siz
 .bcw{position:relative;flex:0 0 auto;width:44px;height:66px;border-radius:6px;background:linear-gradient(135deg,#3a1e33,#24121f);display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.4)}.bcw img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.bcw.lg{width:64px;height:96px;font-size:26px}.bcw.sm{width:32px;height:48px;font-size:14px}
 .bk{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.bk:first-child{border-top:0}.bk .bn{flex:1;min-width:0}.bk .bn b{display:block;font-size:16px;font-weight:600}.bk .bn small{display:block;font-size:13px;color:var(--mut)}
 .stars{color:#ffd45e;letter-spacing:1px;font-size:13px}.rv{font-size:13px;color:#d9c3cd;margin-top:4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.qt{padding:12px 0;border-top:1px solid var(--line)}.qt:first-child{border-top:0}.qt p{margin:0;font-size:16px;font-style:italic;line-height:1.5}.qt small{display:block;color:var(--mut);margin-top:4px}
+#bkq{max-height:440px;overflow-y:auto;overscroll-behavior:contain}#bkq::-webkit-scrollbar{width:6px}#bkq::-webkit-scrollbar-thumb{background:rgba(255,111,159,.45);border-radius:3px}.qt{padding:12px 0;border-top:1px solid var(--line)}.qt:first-child{border-top:0}.qt p{margin:0;font-size:16px;font-style:italic;line-height:1.5}.qt small{display:block;color:var(--mut);margin-top:4px}
 .rate button{background:none;border:0;font-size:26px;color:#5a4651;cursor:pointer;padding:0 2px}.rate button.on{color:#ffd45e}
 /* Accountability */
 .fo{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.fo:first-of-type{border-top:0}.fo .nm2{flex:1;font-size:16px}.fdots{display:flex;gap:4px}.fdots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.08);display:block}.fdots i.on{background:linear-gradient(135deg,#ff92b8,#e0477e)}.fdots i.td{box-shadow:0 0 0 1.5px var(--tx)}
@@ -312,10 +312,10 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div class="row" style="margin-top:8px"><select id="sgs"><option value="learning">Learning</option><option value="solid">Solid</option><option value="ready">Performance-ready</option></select></div>
 <textarea id="sgn" rows="2" placeholder="Notes / tricky parts (e.g. fill at 2:14)"></textarea>
 <div class="row" style="justify-content:space-between;margin-top:10px"><button class="x" id="sgdel" hidden>Delete</button><div class="row" style="margin-left:auto"><button class="ghost" id="sgcancel">Cancel</button><button class="go" id="sgsave">Save</button></div></div></div>
-<div id="dsongs"></div>
-</div><div class="col">
+<div id="dsongs"></div><div id="dhl"></div>
+</div><div class="col" id="dcr">
 <div class="hd"><h3>🥁 Rudiments</h3><span class="sm mut">PAS 40</span></div><div class="card" id="druds"></div>
-<div class="hd"><h3>📜 Session history</h3></div><div class="card" id="dhist"></div>
+<div id="dhw"><div class="hd"><h3>📜 Session history</h3></div><div class="card" id="dhist"></div></div>
 </div></div></div>
 <div id="trends" hidden>
 <div class="pg">TRENDS</div>
@@ -699,6 +699,15 @@ const tileOf=()=>{let ti=0;return(l,v,sm)=>`<div class="t" style="background:${P
 // ---------------- Books ----------------
 let BKLOG=null,BKFIN=null,BKRATE=0,BKRES=[],BKIMP=null,BKALL=false;
 const stars=n=>"★".repeat(n||0)+"☆".repeat(5-(n||0));
+let CVRUN=false;const CVTRY=new Set();
+const imgOk=u=>new Promise(r=>{const i=new Image(),t=setTimeout(()=>r(false),8000);i.onload=()=>{clearTimeout(t);r(i.naturalWidth>1)};i.onerror=()=>{clearTimeout(t);r(false)};i.src=u});
+async function olCover(b){const f="cover_i",tries=[{title:b.title,author:b.author||""},{title:b.title.replace(/\s*\(.*?\)\s*$/,"").replace(/:.*$/,"")},{q:b.title}];
+for(const t of tries){const ps={...t,limit:"3",fields:f};Object.keys(ps).forEach(k=>{if(ps[k]==="")delete ps[k]});
+try{const j=await(await fetch("https://openlibrary.org/search.json?"+new URLSearchParams(ps))).json();const d=(j.docs||[]).find(x=>x.cover_i);if(d)return`https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg`}catch(e){}await new Promise(r=>setTimeout(r,300))}return""}
+async function coverFix(){if(CVRUN||!navigator.onLine)return;const todo=BK.filter(b=>!b.cvk&&!CVTRY.has(b.id)&&(!b.cover||/\/b\/isbn\//.test(b.cover)));if(!todo.length)return;CVRUN=true;let n=0;
+try{for(const b of todo){CVTRY.add(b.id);if(b.cover&&await imgOk(b.cover)){C.book.doc(b.id).update({cvk:1});continue}
+const u=await olCover(b);if(u){n++;C.book.doc(b.id).update({cover:u,cvk:1})}else C.book.doc(b.id).update({cover:"",cvk:1});await new Promise(r=>setTimeout(r,300))}}finally{CVRUN=false}
+if(n)toast("Found "+n+" book cover"+(n===1?"":"s")+" 📚")}
 const bkCover=(b,c="")=>`<span class="bcw ${c}">📕${b.cover?`<img src="${esc(b.cover)}" alt="" loading="lazy" onerror="this.remove()">`:""}</span>`;
 const bkPct=b=>b.mode==="pct"?Math.min(100,+b.pct||0):+b.pages?Math.min(100,(+b.prog||0)/b.pages*100):0;
 function bkPace(b){const T=today(),days=Math.max(1,Math.round((pd(T)-pd(b.started||T))/864e5)+1),p=bkPct(b),per=p/days;return{ppd:+b.pages?Math.round(p/100*b.pages/days):null,eta:per>0&&p<100?addD(T,Math.ceil((100-p)/per)):null}}
@@ -805,7 +814,8 @@ function sessNext(auto){SESS.spent[SESS.i]=auto?SESS.blocks[SESS.i].m*60000:bEl(
 function sessTick(){if(!SESS||SESS.paused||SESS.over)return;const b=SESS.blocks[SESS.i],e=bEl();if(e>=b.m*60000)return sessNext(true);const el=$("stime");if(el)el.textContent=mmss(b.m*60000-e)}
 function sessDone(){const tot=SESS.spent.reduce((s,x)=>s+(x||0),0),m=Math.max(1,Math.round(tot/60000)),note=(($("snote")||{}).value||"").trim(),bl=SESS.blocks.map((b,i)=>({n:b.n,m:b.m,spent:Math.round((SESS.spent[i]||0)/60000)}));
 wr(async()=>{await C.sess.doc("x"+uid()).set({date:today(),mins:m,blocks:bl,...(note?{note}:{}),ts:Date.now()});const a=await logTime(/drum/i,m);SESS=null;sessKeep();toast("🥁 "+m+" min saved"+(a?" · "+a.name+" ✓":""));render()})}
-function drums(){const tile=tileOf();
+const DMQ=matchMedia("(min-width:1000px)");function dhPlace(){const w=$("dhw"),t=DMQ.matches?$("dhl"):$("dcr");if(w&&t&&w.parentNode!==t)t.appendChild(w)}DMQ.addEventListener("change",dhPlace);
+function drums(){dhPlace();const tile=tileOf();
 // session card
 const c=$("dsess");$("sedit").hidden=!!SESS;
 if(SEDIT){c.innerHTML=BLKE.map((b,i)=>`<div class="row" style="margin-bottom:8px;flex-wrap:nowrap"><input data-blkn="${i}" value="${esc(b.n)}" style="flex:1;min-width:0"><input data-blkm="${i}" type="number" min="1" value="${b.m}" style="width:70px"><span class="sm mut">min</span><button class="x" data-blkdel="${i}">✕</button></div>`).join("")+`<div class="row" style="justify-content:space-between"><button class="ghost" data-blkadd="1">+ Block</button><button class="go" data-blkdone="1">Done</button></div>`}
@@ -1078,7 +1088,7 @@ $("msg").hidden=true;$("auth").hidden=true;$("app").hidden=false;$("bnav").hidde
 sub("grp",x=>G=x.sort(by));sub("act",x=>A=x.sort(by));sub("cfg",x=>CF=x);
 sub("log",x=>L=new Map(x.map(y=>[y.id,y])));
 sub("sl",x=>{SL={};x.forEach(y=>SL[y.id]=y.hours)});
-sub("wt",x=>WT=x.sort((a,b)=>a.id<b.id?-1:1));sub("pr",x=>PR=x);sub("acct",x=>AC=x.sort(by));sub("bal",x=>BAL=x);sub("goal",x=>GL=x.sort(by));sub("mood",x=>{MD={};x.forEach(y=>MD[y.id]=y)});sub("bill",x=>BL=x.sort(by));sub("book",x=>BK=x.sort(by));sub("rlog",x=>RLG=x);sub("quote",x=>QT=x.sort(by));sub("review",x=>REVS=x);sub("focus",x=>FO=x);sub("rudl",x=>RUD=x);sub("song",x=>SONGS=x.sort(by));sub("sess",x=>SESSL=x);
+sub("wt",x=>WT=x.sort((a,b)=>a.id<b.id?-1:1));sub("pr",x=>PR=x);sub("acct",x=>AC=x.sort(by));sub("bal",x=>BAL=x);sub("goal",x=>GL=x.sort(by));sub("mood",x=>{MD={};x.forEach(y=>MD[y.id]=y)});sub("bill",x=>BL=x.sort(by));sub("book",x=>{BK=x.sort(by);setTimeout(coverFix,1500)});sub("rlog",x=>RLG=x);sub("quote",x=>QT=x.sort(by));sub("review",x=>REVS=x);sub("focus",x=>FO=x);sub("rudl",x=>RUD=x);sub("song",x=>SONGS=x.sort(by));sub("sess",x=>SESSL=x);
 sub("ev",x=>{EV=x.sort(by);if(!EVFIX){EVFIX=1;const Y=today().slice(0,4);EV.filter(e=>e.src==="import"&&e.rep==="yearly"&&/birthday/i.test(e.title)&&e.date.slice(0,4)<Y&&!(/-02-29$/.test(e.date)&&e.date.slice(0,4)>="2024")).forEach(e=>C.ev.doc(e.id).update({date:/-02-29$/.test(e.date)?"2024-02-29":Y+e.date.slice(4)}))}});sub("paid",x=>{PAIDL=x;PAIDS=new Set(x.map(y=>y.id))});
 C.sync=col("sync");C.sync.onSnapshot(s=>{const d=s.docs.find(y=>y.id==="ynab");YSYNC=d?d.data():null;renderY()});
 if(YTOK){VIEW="fin";FH=false;let tries=0;const go=()=>{if(seen.acct&&seen.bal)ysync();else if(++tries<40)setTimeout(go,250)};go()}
