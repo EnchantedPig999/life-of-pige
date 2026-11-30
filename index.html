@@ -310,7 +310,8 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div class="hd"><h3>✅ Read</h3></div><div class="card" id="bkread"></div>
 </div></div></div>
 <div id="film" hidden>
-<div class="row" style="justify-content:space-between"><div class="pg">FILM &amp; TV</div><button class="go" id="fmadd">+ Add</button></div>
+<div class="row" style="justify-content:space-between"><div class="pg">FILM &amp; TV</div><div class="row"><button class="ghost" id="fmpst">⇩ Paste list</button><button class="go" id="fmadd">+ Add</button></div></div>
+<div class="card" id="fmpaste" hidden><div class="lab">Paste your list</div><div class="mut sm" style="margin-bottom:6px">One per line, score at the end. Examples:<br>Inception 9<br>The Godfather (1972) - 10/10<br>Breaking Bad [TV] 10<br>Dune Part Two  ← no score = watchlist</div><textarea id="fmpt" rows="8" placeholder="Paste here"></textarea><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="ghost" id="fpclose">Close</button><button class="go" id="fmpgo">Look up</button></div><div id="fmprev"></div></div>
 <div class="card" id="fmform" hidden><div class="lab">Add a movie or show</div>
 <div class="row" style="flex-wrap:nowrap"><input id="fms" placeholder="Search a movie or TV show" style="flex:1"><button class="go" id="fmsb">Search</button></div>
 <div class="mut sm" style="margin-top:6px">Movies come from Wikipedia, shows from TVMaze (free, only your search words are sent).</div>
@@ -839,11 +840,39 @@ const gClean=l=>{l=(l||"").toLowerCase().replace(/\b(feature )?(film|movie|cinem
 async function wdGenres(q){try{const W="https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbgetentities&";const e=await(await fetch(W+new URLSearchParams({ids:q,props:"claims"}))).json();
 const ids=((((e.entities||{})[q]||{}).claims||{}).P136||[]).map(c=>(((c.mainsnak||{}).datavalue||{}).value||{}).id).filter(Boolean).slice(0,8);if(!ids.length)return[];
 const l=await(await fetch(W+new URLSearchParams({ids:ids.join("|"),props:"labels",languages:"en"}))).json();return[...new Set(ids.map(i=>gClean((((l.entities||{})[i]||{}).labels||{}).en&&l.entities[i].labels.en.value)).filter(Boolean))].slice(0,4)}catch(e){return[]}}
+const wikiFind=(q,n=6)=>fetch("https://en.wikipedia.org/w/api.php?"+new URLSearchParams({action:"query",generator:"search",gsrsearch:q,gsrlimit:"12",prop:"pageimages|description|pageprops",ppprop:"wikibase_item",piprop:"thumbnail",pithumbsize:"300",pilicense:"any",format:"json",origin:"*"})).then(r=>r.json()).then(j=>Object.values((j.query||{}).pages||{}).sort((a,b)=>a.index-b.index).filter(p=>/\bfilm\b/i.test(p.description||"")&&!/(director|actor|actress|producer|studio|festival|company|critic|series|franchise|character|soundtrack|award)/i.test(p.description||"")).slice(0,n).map(p=>({kind:"movie",title:p.title.replace(/\s*\((\d{4} )?(American |British )?film\)$/i,""),year:+(((p.description||"").match(/\b(18|19|20)\d\d\b/)||[])[0])||0,poster:(p.thumbnail||{}).source||"",genres:[],wd:(p.pageprops||{}).wikibase_item||"",src:"wiki",desc:p.description||""}))).catch(()=>null);
+const tvFind=(q,n=6)=>fetch("https://api.tvmaze.com/search/shows?"+new URLSearchParams({q})).then(r=>r.json()).then(j=>(j||[]).slice(0,n).map(x=>x.show).map(x=>({kind:"tv",title:x.name,year:+((x.premiered||"").slice(0,4))||0,poster:((x.image||{}).medium||"").replace(/^http:/,"https:"),genres:(x.genres||[]).slice(0,4),src:"tvmaze",desc:[x.network&&x.network.name||x.webChannel&&x.webChannel.name,x.status==="Ended"?"ended":""].filter(Boolean).join(" · ")}))).catch(()=>null);
 async function fmSearch(){const q=$("fms").value.trim();if(!q)return;$("fmres").innerHTML="<div class='mut sm' style='margin-top:10px'>Searching…</div>";
-const wiki=fetch("https://en.wikipedia.org/w/api.php?"+new URLSearchParams({action:"query",generator:"search",gsrsearch:q,gsrlimit:"12",prop:"pageimages|description|pageprops",ppprop:"wikibase_item",piprop:"thumbnail",pithumbsize:"300",pilicense:"any",format:"json",origin:"*"})).then(r=>r.json()).then(j=>Object.values((j.query||{}).pages||{}).sort((a,b)=>a.index-b.index).filter(p=>/\bfilm\b/i.test(p.description||"")&&!/(director|actor|actress|producer|studio|festival|company|critic|series|franchise|character|soundtrack|award)/i.test(p.description||"")).slice(0,6).map(p=>({kind:"movie",title:p.title.replace(/\s*\((\d{4} )?(American |British )?film\)$/i,""),year:+(((p.description||"").match(/\b(18|19|20)\d\d\b/)||[])[0])||0,poster:(p.thumbnail||{}).source||"",genres:[],wd:(p.pageprops||{}).wikibase_item||"",src:"wiki",desc:p.description||""}))).catch(()=>null);
-const tv=fetch("https://api.tvmaze.com/search/shows?"+new URLSearchParams({q})).then(r=>r.json()).then(j=>(j||[]).slice(0,6).map(x=>x.show).map(x=>({kind:"tv",title:x.name,year:+((x.premiered||"").slice(0,4))||0,poster:((x.image||{}).medium||"").replace(/^http:/,"https:"),genres:(x.genres||[]).slice(0,4),src:"tvmaze",desc:[x.network&&x.network.name||x.webChannel&&x.webChannel.name,x.status==="Ended"?"ended":""].filter(Boolean).join(" · ")}))).catch(()=>null);
-const[a,b]=await Promise.all([wiki,tv]);FMRES=[...(a||[]),...(b||[])];
+const[a,b]=await Promise.all([wikiFind(q),tvFind(q)]);FMRES=[...(a||[]),...(b||[])];
 $("fmres").innerHTML=FMRES.length?FMRES.map((f,i)=>`<div class="bk"><span style="flex:0 0 54px;width:54px">${fPost(f)}</span><div class="bn"><b>${esc(f.title)}</b><small>${esc([fSub(f),f.genres.join(", ")||f.desc].filter(Boolean).join(" · "))}</small><div class="row" style="margin-top:6px"><button class="go sm4" data-fpick="${i}" data-st="seen">Seen it</button><button class="ghost" data-fpick="${i}" data-st="want">Want to watch</button></div></div></div>`).join(""):`<div class='mut sm' style='margin-top:10px'>${a===null&&b===null?"Couldn’t reach the search. Check your connection, or type it in below.":"No matches. Try different words, or type it in below."}</div>`}
+// ---- Paste list: one title per line, score at the end (e.g. "Inception (2010) 9/10", "Breaking Bad [TV] - 10")
+let FPI=null;
+const nrm=t=>(t||"").toLowerCase().replace(/^the\s+/,"").replace(/&/g,"and").replace(/[^a-z0-9]/g,"");
+function fpParse(txt){return txt.split(/\r?\n/).map(l=>l.replace(/^\s*(\d+[.)]|[-*•])\s+/,"").trim()).filter(l=>l&&!/^(title|movie|name)\b.*\b(rating|score)/i.test(l)).map(l=>{let tv=false,score=0,year=0,t=l;
+const m=t.match(/^(.*?)[\s,:\t\-–|]+(10|[0-9](?:\.\d+)?)\s*(?:\/\s*10|★|stars?|pts?)?\s*$/i);if(m&&m[1].trim()){t=m[1];score=Math.min(10,Math.max(1,Math.round(+m[2])))}
+if(/[\[(]\s*(tv|tv show|show|series)\s*[\])]/i.test(t)){tv=true;t=t.replace(/[\[(]\s*(tv|tv show|show|series)\s*[\])]/ig," ")}
+if(/[-–|,]\s*(tv|tv show|show|series)\s*$/i.test(t)){tv=true;t=t.replace(/[-–|,]\s*(tv|tv show|show|series)\s*$/i,"")}
+const y=t.match(/[\[(]\s*((?:18|19|20)\d\d)\s*[\])]/)||t.match(/[\s,\-–]+((?:19|20)\d\d)\s*$/);if(y&&+y[1]<=new Date().getFullYear()+2){year=+y[1];t=t.replace(y[0]," ")}
+t=t.replace(/[\s,:\t\-–|]+$/,"").replace(/\s+/g," ").trim();return t?{q:t,tv,score,year}:null}).filter(Boolean)}
+const fpBest=(rs,q,y)=>{if(!rs||!rs.length)return null;const n=nrm(q),ex=rs.filter(r=>nrm(r.title)===n);const pool=ex.length?ex:[];if(y){const yy=pool.find(r=>r.year===y)||rs.find(r=>r.year===y&&nrm(r.title).includes(n));if(yy)return yy}return pool[0]||null};
+async function fpRun(){const rows=fpParse($("fmpt").value);if(!rows.length){toast("Paste at least one title");return}
+FPI={rows:rows.map(r=>({...r,m:null,on:true,done:false})),busy:true};fpRender();
+for(let i=0;i<FPI.rows.length;i++){if(!FPI)return;const r=FPI.rows[i];let m=null;
+if(!r.tv){m=fpBest(await wikiFind(r.q+(r.year?" "+r.year:"")+" film",8),r.q,r.year)}
+if(!m){const tvr=await tvFind(r.q,5);m=fpBest(tvr,r.q,r.year);if(!m&&r.tv&&tvr&&tvr.length)m=tvr[0]}
+if(!m&&!r.tv){m=fpBest(await wikiFind(r.q+" film",8),r.q,0)}
+r.m=m;r.done=true;fpRender();await new Promise(z=>setTimeout(z,250))}
+if(FPI){FPI.busy=false;fpRender()}}
+const fpItem=r=>{const b=r.m||{title:r.q,kind:r.tv?"tv":"movie",year:r.year,poster:"",genres:[],src:"manual"};return{...b,year:b.year||r.year||0}};
+function fpRender(){const c=$("fmprev");if(!FPI){c.innerHTML="";return}const R=FPI.rows,k=x=>(x.title+"|"+(x.year||"")+"|"+x.kind).toLowerCase(),have=new Set(FLM.map(k));
+const dn=R.filter(r=>r.done).length,n=R.filter(r=>r.on&&r.done&&!have.has(k(fpItem(r)))).length;
+c.innerHTML=`<div class="lab" style="margin-top:12px">${FPI.busy?`Looking up ${dn} / ${R.length}…`:`${R.length} found · ${R.filter(r=>r.m).length} matched`}</div>`+R.map((r,i)=>{const f=fpItem(r),dup=r.done&&have.has(k(f));return`<label class="bk" style="cursor:pointer;align-items:center"><input type="checkbox" data-fpo="${i}"${r.on&&!dup?" checked":""}${!r.done||dup?" disabled":""}><span style="flex:0 0 40px;width:40px">${fPost({...f,score:0})}</span><span class="bn"><b>${esc(f.title)}</b><small>${!r.done?"looking up…":dup?"already in your list":esc([fSub(f),r.m?f.genres.join(", "):"no match, added as typed"].filter(Boolean).join(" · "))}${r.m&&nrm(r.q)!==nrm(f.title)?" · you typed “"+esc(r.q)+"”":""}</small></span><b style="font:700 15px Sora;flex:0 0 auto">${r.score?r.score+"/10":"🔖"}</b></label>`}).join("")+
+`<div class="mut sm" style="margin-top:8px">Lines without a score go to your watchlist (🔖).</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" id="fpcancel">Cancel</button><button class="go" id="fpadd"${FPI.busy||!n?" disabled":""}>Add ${n}</button></div>`}
+async function fpAdd(){const k=x=>(x.title+"|"+(x.year||"")+"|"+x.kind).toLowerCase(),have=new Set(FLM.map(k)),T=today(),seenK=new Set(),rows=[];
+FPI.rows.forEach((r,i)=>{if(!r.on||!r.done)return;const f=fpItem(r),kk=k(f);if(have.has(kk)||seenK.has(kk))return;seenK.add(kk);
+rows.push({id:"f"+uid()+i,title:f.title,kind:f.kind,year:f.year||0,poster:f.poster||"",genres:f.genres||[],status:r.score?"seen":"want",...(r.score?{score:r.score,seen:T}:{}),added:T,src:f.src||"manual",...(f.wd?{wd:f.wd}:{}),o:Date.now()+i})});
+await wr(async()=>{await window.FB.batchSet("film",rows);FPI=null;$("fmpaste").hidden=true;$("fmpt").value="";fpRender();toast("Added "+rows.length+" 🎞️")});
+for(const r of rows)if(r.wd&&!r.genres.length){const g=await wdGenres(r.wd);if(g.length)C.film.doc(r.id).update({genres:g}).catch(()=>{});await new Promise(z=>setTimeout(z,200))}}
 async function fmAdd(f,st){const k=x=>(x.title+"|"+(x.year||"")+"|"+x.kind).toLowerCase(),dup=FLM.find(x=>k(x)===k(f));if(dup){toast("Already in your list");$("fmform").hidden=true;$("fmres").innerHTML="";fmOpen(dup.id);return}
 const id="f"+uid(),o={title:f.title,kind:f.kind,year:f.year||0,poster:f.poster||"",genres:f.genres||[],status:st,added:today(),src:f.src||"manual",...(f.wd?{wd:f.wd}:{}),o:Date.now()};
 await wr(async()=>{await C.film.doc(id).set(o);$("fmform").hidden=true;$("fmres").innerHTML="";FMRES=[];toast(st==="want"?"Added to watchlist 🔖":"Added 🎞️ Give it a score")});
@@ -982,6 +1011,10 @@ else if(d.medit){MEDIT=d.medit==="1";navUI()}
 else if(t.id==="bkadd"){$("bkform").hidden=false;$("bks").focus()}
 else if(t.id==="bkclose"){$("bkform").hidden=true;$("bkres").innerHTML="";BKRES=[]}
 else if(t.id==="bksb")bkSearch()
+else if(t.id==="fmpst"){$("fmpaste").hidden=false;$("fmform").hidden=true;$("fmpt").focus()}
+else if(t.id==="fmpgo"){if(!FPI||!FPI.busy)fpRun()}
+else if(t.id==="fpclose"||t.id==="fpcancel"){FPI=null;fpRender();$("fmpaste").hidden=true}
+else if(t.id==="fpadd")fpAdd()
 else if(t.id==="fmadd"){$("fmform").hidden=false;$("fms").focus()}
 else if(t.id==="fmclose"){$("fmform").hidden=true;$("fmres").innerHTML="";FMRES=[]}
 else if(t.id==="fmsb")fmSearch()
@@ -1104,6 +1137,7 @@ if(d.delact)wr(()=>C.act.doc(d.delact).delete());else wr(async()=>{for(const a o
 document.addEventListener("change",e=>{const t=e.target,d=t.dataset;
 if(t.id==="dt"){if(t.value){D=t.value;render()}}
 else if(t.id==="fmg"){FG=t.value;render()}
+else if(d.fpo){if(FPI)FPI.rows[+d.fpo].on=t.checked;fpRender()}
 else if(t.id==="fmsort"){FSORT=t.value;render()}
 else if(t.id==="mnote"){const x=MD[D]||{},v=t.value.trim();if(v!==(x.note||""))saveMood(x.m||0,v)}
 else if(t.id==="nbf"){$("nbm").hidden=t.value!=="yearly"&&t.value!=="every";$("nbe").hidden=t.value!=="every";$("nbm").title=t.value==="every"?"Next due month":"";$("nbd2").hidden=t.value!=="twice";$("nba").placeholder=t.value==="twice"?"$ Per month":"$ Amount";$("nbd").placeholder=t.value==="twice"?"1st day":"Due day"}
