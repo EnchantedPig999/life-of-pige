@@ -12,6 +12,7 @@ Personal daily-activity tracker for Cameron, built phone-first. Single self-cont
 - `icon-180.png`, `icon-512.png`: home-screen icons (pig snout on pink gradient); `manifest.webmanifest` makes it open full-screen from the home screen
 - `sw.js`: service worker, only shows push notifications (no caching)
 - `reminders/send.mjs` + `.github/workflows/reminders.yml`: streak reminders (see below)
+- `privacy.html`: privacy policy page (required by YNAB for the OAuth app)
 - `firestore.rules`: database security rules, locked to the owner's UID only (paste into Firebase console → Firestore → Rules after any change)
 
 ## Look and feel
