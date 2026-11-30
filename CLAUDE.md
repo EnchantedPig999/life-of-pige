@@ -51,6 +51,7 @@ Firebase JS SDK (v10.12.2, loaded from gstatic) in the module script at the bott
 | `rudl` | `d<uid>` | `rud` (index in `RUDS`, PAS 40), `bpm`, `date`, `ts` |
 | `song` | `s<uid>` | `title`, `artist`, `status` (learning/solid/…; `SGNEXT` cycles), `notes`, `o` |
 | `sess` | `x<uid>` | `date`, `mins`, `blocks`, optional `note`, `ts` (drum practice sessions) |
+| `film` | `f<uid>` | `title`, `kind:"movie"|"tv"`, `year`, `poster` (URL), `genres` (array), `status:"seen"|"want"`, `score` (1–10), `review`, `added`, `seen` (date scored), `src` ("wiki"/"tvmaze"/"manual"), optional `wd` (Wikidata id), `o` |
 | `cfg` | `prefs` | `pin` (4 pinned phone tabs), `hol` (show US holidays), `blocks` (drum session blocks) |
 
 Old `events` collection from the XP version is unused. The app seeds defaults once, when `grp`, `act`, `cfg` are all empty: Fitness (Run, Lift), Practice (Drums, Songwriting, Intentional Game), Learning (Reading), Vitality (Creatine, Water goal, Hit sleep goal), Work (empty). "Hit sleep goal" has `auto:"sleep"`. Creatine and Water goal have `nt:true`.
@@ -62,7 +63,7 @@ Old `events` collection from the XP version is unused. The app seeds defaults on
 - Manual test: Actions → Streak reminders → Run workflow (force = sends a test notification even if nothing is at risk)
 - A keep-alive step re-enables the workflow each run so GitHub doesn't pause it after 60 days
 
-## Views (`#bnav`: Today, Calendar, Books, Drums, Trends, PRs, Bills, Networth; `VIEW` holds the current one)
+## Views (`#bnav`: Today, Calendar, Books, Film & TV, Drums, Trends, PRs, Bills, Networth; `VIEW` holds the current one)
 Phone tab bar = 4 pinned tabs (`cfg/prefs.pin`, default `PIN0` Today/Calendar/Bills/Books) + "••• More" (`#bmore`) opening a sheet (`#msheet`) with the rest; "Edit" in the sheet picks pins (max 4). Unpinned buttons get `.unp` (hidden on phones). Desktop sidebar shows all tabs.
 The "LIFE OF PIGE" header shows only on Today; other tabs have a page title (`.pg`). Footer (signed in as, Back up, Restore, Sign out) sits under every tab.
 
@@ -84,6 +85,11 @@ The "LIFE OF PIGE" header shows only on Today; other tabs have a page title (`.p
 - + Add book: Open Library search (covers from covers.openlibrary.org) or manual. Logging progress writes `rlog` and adds the minutes to the "Reading" habit for today (`logTime`)
 - ⇩ Goodreads: import the Goodreads CSV export (My Books → Import and export → Export library), preview with checkboxes, saved via `FB.batchSet`
 - Missing covers fill themselves (`coverFix`, runs after the `book` snapshot): books with no cover or an ISBN cover that fails to load get an Open Library search (title+author, then shorter title); marks `cvk:1` so each book is checked once. Favorite quotes card (`#bkq`) scrolls inside (max 440px)
+
+**Film & TV** (view id `film`, 🎞️, under More on phones by default)
+- + Add: one search box. Movies from Wikipedia (search API, `pilicense=any` thumbnails for posters, results kept only when the description says "film" and isn't a person/soundtrack/etc.), shows from TVMaze (posters, genres). Movie genres are fetched after adding from Wikidata P136 (`wdGenres`, cleaned by `gClean`: "science fiction film" → "Sci-fi"). Or type it in (title, year, movie/TV, seen/want). Duplicates (title+year+kind) open the existing entry
+- Detail card (`#fmdet`, `FSEL`): editable genres, 1–10 score buttons (`FSC`), short review, Move to watchlist, Delete (two taps). Saving a score marks it seen
+- 🏆 Top 10 strip (by score), "Watched" poster grid with score badges (gold 9–10, mint 7–8, yellow 5–6, pink below), All/Movies/TV filter (`FF`), genre filter (`FG`), sort by score/date added/title (`FSORT`). 🔖 Watchlist with "Watched it · Rate"
 
 **Drums** (view id `drums`)
 - Practice session timer with editable blocks (`cfg/prefs.blocks`, default `BLK0`), start/pause/next/end; state kept in localStorage `pige_sess`; saving writes `sess` and adds minutes to the Drums habit

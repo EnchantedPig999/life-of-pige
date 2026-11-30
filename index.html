@@ -128,6 +128,12 @@ textarea{width:100%;margin-top:10px;font-family:inherit;font-weight:600;font-siz
 .mg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.mg button{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:16px;padding:14px 4px;color:var(--tx);font-family:inherit;font-weight:600;font-size:13px;cursor:pointer}.mg button i{display:block;font-style:normal;font-size:24px;margin-bottom:4px}.mg button.on{border-color:var(--ac);background:rgba(255,111,159,.14)}
 /* Books */
 .bcw{position:relative;flex:0 0 auto;width:44px;height:66px;border-radius:6px;background:linear-gradient(135deg,#3a1e33,#24121f);display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.4)}.bcw img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.bcw.lg{width:64px;height:96px;font-size:26px}.bcw.sm{width:32px;height:48px;font-size:14px}
+.fpo{position:relative;display:block;width:100%;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:linear-gradient(160deg,#3a1e33,#1c0f1a);box-shadow:0 6px 14px rgba(0,0,0,.45)}.fpo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.fpo .fpt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;text-align:center;font-size:12px;color:var(--mut);gap:6px}.fpo .fpt i{font-style:normal;font-size:26px}
+.fsc{position:absolute;top:6px;right:6px;min-width:30px;padding:2px 7px;border-radius:999px;font:700 14px Sora,sans-serif;color:#1a0d16;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}.fit{all:unset;cursor:pointer;display:block;min-width:0}.fit .fnm{display:block;margin-top:6px;font-size:13px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fit .fsub{display:block;font-size:11px;color:var(--mut)}
+.ftop{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory}.ftop .fit{flex:0 0 96px;scroll-snap-align:start}.frk{position:absolute;left:6px;bottom:4px;font:800 30px Sora,sans-serif;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.scb{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:6px 0 4px}.scb button{padding:8px 0;min-width:0;border-radius:8px;font:600 14px Sora,sans-serif}.scb button.on{background:linear-gradient(135deg,#ff6f9f,#c86bff);color:#fff;border-color:transparent}
+.fctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}.fctl select{flex:1;min-width:120px}.fdt{display:flex;gap:14px;align-items:flex-start}.fdt .fpo{flex:0 0 96px;width:96px}
 .bk{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.bk:first-child{border-top:0}.bk .bn{flex:1;min-width:0}.bk .bn b{display:block;font-size:16px;font-weight:600}.bk .bn small{display:block;font-size:13px;color:var(--mut)}
 .stars{color:#ffd45e;letter-spacing:1px;font-size:13px}.rv{font-size:13px;color:#d9c3cd;margin-top:4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 #bkq{max-height:440px;overflow-y:auto;overscroll-behavior:contain}#bkq::-webkit-scrollbar{width:6px}#bkq::-webkit-scrollbar-thumb{background:rgba(255,111,159,.45);border-radius:3px}.qt{padding:12px 0;border-top:1px solid var(--line)}.qt:first-child{border-top:0}.qt p{margin:0;font-size:16px;font-style:italic;line-height:1.5}.qt small{display:block;color:var(--mut);margin-top:4px}
@@ -217,6 +223,7 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 #cal .d{width:34px;height:34px}
 }
 @media (min-width:1000px){#trends>.nav{justify-content:flex-start}}
+@media (min-width:1000px){#film .fgrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}#film .ftop .fit{flex-basis:120px}}
 </style></head><body><div class="wrap">
 <div id="brand"><div class="title">LIFE OF PIGE</div><div class="tag">// DAILY TRACKER</div></div>
 <div id="msg">Loading…</div>
@@ -302,6 +309,25 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div class="hd"><h3>🔖 Want to read</h3></div><div class="card" id="bkwant"></div>
 <div class="hd"><h3>✅ Read</h3></div><div class="card" id="bkread"></div>
 </div></div></div>
+<div id="film" hidden>
+<div class="row" style="justify-content:space-between"><div class="pg">FILM &amp; TV</div><button class="go" id="fmadd">+ Add</button></div>
+<div class="card" id="fmform" hidden><div class="lab">Add a movie or show</div>
+<div class="row" style="flex-wrap:nowrap"><input id="fms" placeholder="Search a movie or TV show" style="flex:1"><button class="go" id="fmsb">Search</button></div>
+<div class="mut sm" style="margin-top:6px">Movies come from Wikipedia, shows from TVMaze (free, only your search words are sent).</div>
+<div id="fmres"></div>
+<details style="margin-top:10px"><summary class="sm mut" style="cursor:pointer">Or type it in</summary>
+<div class="row" style="margin-top:8px"><input id="fmt" placeholder="Title" style="flex:1;min-width:150px"><input id="fmy" type="number" min="1880" max="2100" placeholder="Year" style="width:90px"></div>
+<div class="row" style="margin-top:8px"><select id="fmk"><option value="movie">Movie</option><option value="tv">TV show</option></select><select id="fmst"><option value="seen">Seen it</option><option value="want">Want to watch</option></select><button class="go" id="fmman">Add</button></div></details>
+<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" id="fmclose">Close</button></div></div>
+<div class="card" id="fmdet" hidden></div>
+<div id="fmtopw"><div class="hd"><h3>🏆 Top 10</h3></div><div class="ftop" id="fmtop"></div></div>
+<div class="cols"><div class="col">
+<div class="hd"><h3>🎞️ Watched</h3><span class="sm mut" id="fmcnt"></span></div>
+<div class="fctl"><div class="seg" style="margin:0;flex:1;min-width:200px"><button class="tb" data-ff="all">All</button><button class="tb" data-ff="movie">Movies</button><button class="tb" data-ff="tv">TV</button></div><select id="fmg"></select><select id="fmsort"><option value="score">Sort: Score</option><option value="date">Sort: Date added</option><option value="title">Sort: Title</option></select></div>
+<div class="card"><div class="fgrid" id="fmgrid"></div></div>
+</div><div class="col">
+<div class="hd"><h3>🔖 Watchlist</h3></div><div class="card" id="fmwant"></div>
+</div></div></div>
 <div id="drums" hidden>
 <div class="pg">DRUMS</div>
 <div class="cols"><div class="col">
@@ -372,7 +398,7 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div class="hd"><h3>🎯 Savings goals</h3></div><div id="fgoals"></div></div></div></div></div>
 <div class="foot sm mut"><span id="who"></span><br><button class="x" id="bk">Back up</button> · <button class="x" id="rsb">Restore</button> · <button class="x" id="so">Sign out</button><input type="file" id="rsf" accept="application/json,.json" hidden></div>
 </div></div>
-<nav id="bnav" hidden><button data-view="today"><i>🏠</i>Today</button><button data-view="calv"><i>📅</i>Calendar</button><button data-view="books"><i>📚</i>Books</button><button data-view="drums"><i>🥁</i>Drums</button><button data-view="trends"><i>📈</i>Trends</button><button data-view="prs"><i>🏆</i>PRs</button><button data-view="bills"><i>💵</i>Bills</button><button data-view="fin"><i id="fico">🔒</i>Networth</button><button id="bmore"><i>•••</i>More</button></nav>
+<nav id="bnav" hidden><button data-view="today"><i>🏠</i>Today</button><button data-view="calv"><i>📅</i>Calendar</button><button data-view="books"><i>📚</i>Books</button><button data-view="film"><i>🎞️</i>Film &amp; TV</button><button data-view="drums"><i>🥁</i>Drums</button><button data-view="trends"><i>📈</i>Trends</button><button data-view="prs"><i>🏆</i>PRs</button><button data-view="bills"><i>💵</i>Bills</button><button data-view="fin"><i id="fico">🔒</i>Networth</button><button id="bmore"><i>•••</i>More</button></nav>
 <div id="msheet" hidden><button class="msb" data-mclose="1" aria-label="Close"></button><div class="mss" id="mlist"></div></div>
 <div id="toast"></div>
 <script>
@@ -389,7 +415,7 @@ const fmt=m=>m>=60?Math.floor(m/60)+"h"+(m%60?" "+m%60+"m":""):m+"m";
 let VIEW="today",PR=[],PF="all",RO=0,AC=[],BAL=[],GL=[],FE=false,FH=true,FM=today().slice(0,7);
 let G=[],A=[],L=new Map(),SL={},WT=[],CF=[],D=today(),EDIT=false,OPEN=null,ARM=null,PER="week",seen={},seeded=false,C={},tt;
 // Storage collection names (internal key -> stored name). Used for backup/restore.
-const PATH={grp:"grp",act:"act",log:"log",cfg:"cfg",sl:"sleep",wt:"weight",pr:"pr",acct:"acct",bal:"bal",goal:"goal",mood:"mood",bill:"bill",paid:"paid",ev:"ev",book:"book",rlog:"rlog",quote:"quote",review:"review",focus:"focus",rudl:"rudl",song:"song",sess:"sess"},RAW={};
+const PATH={grp:"grp",act:"act",log:"log",cfg:"cfg",sl:"sleep",wt:"weight",pr:"pr",acct:"acct",bal:"bal",goal:"goal",mood:"mood",bill:"bill",paid:"paid",ev:"ev",book:"book",rlog:"rlog",quote:"quote",review:"review",focus:"focus",rudl:"rudl",song:"song",sess:"sess",film:"film"},RAW={};
 let BK=[],RLG=[],QT=[],REVS=[],FO=[],RUD=[],SONGS=[],SESSL=[],MORE=false,MEDIT=false;
 let EV=[],EM=null,ESEL=null,EFORM=null,EVFIX=0;const ECATS=["Personal", "Work", "Social", "Health", "Family", "Other"];
 let BL=[],PAIDL=[],PAIDS=new Set(),BE=false,PAYX=null;
@@ -672,7 +698,7 @@ await wr(async()=>{for(const e of sel){const{dup,on,...rec}=e;await C.ev.doc("e"
 // ---- Settings (cfg/prefs): pinned phone tabs, holiday toggle, drum session blocks ----
 const prefs=()=>CF.find(x=>x.id==="prefs")||{};
 const setPref=o=>{const{id,...p}=prefs();return wr(()=>C.cfg.doc("prefs").set({...p,...o}))};
-const VIEWS=[["today","🏠","Today"],["calv","📅","Calendar"],["books","📚","Books"],["drums","🥁","Drums"],["trends","📈","Trends"],["prs","🏆","PRs"],["bills","💵","Bills"],["fin","🔒","Networth"]],PIN0=["today","calv","bills","books"];
+const VIEWS=[["today","🏠","Today"],["calv","📅","Calendar"],["books","📚","Books"],["film","🎞️","Film & TV"],["drums","🥁","Drums"],["trends","📈","Trends"],["prs","🏆","PRs"],["bills","💵","Bills"],["fin","🔒","Networth"]],PIN0=["today","calv","bills","books"];
 const pins=()=>{const p=prefs().pin;return Array.isArray(p)&&p.length?[...new Set(p.map(v=>v==="recap"?"trends":v))]:PIN0};
 // Phone tab bar: only pinned tabs show; the rest live in the ••• More sheet (desktop sidebar shows all)
 function navUI(){const P=pins();document.querySelectorAll("#bnav [data-view]").forEach(b=>b.classList.toggle("unp",!P.includes(b.dataset.view)));$("bmore").classList.toggle("on",!P.includes(VIEW));
@@ -803,6 +829,48 @@ function sessNext(auto){SESS.spent[SESS.i]=auto?SESS.blocks[SESS.i].m*60000:bEl(
 function sessTick(){if(!SESS||SESS.paused||SESS.over)return;const b=SESS.blocks[SESS.i],e=bEl();if(e>=b.m*60000)return sessNext(true);const el=$("stime");if(el)el.textContent=mmss(b.m*60000-e)}
 function sessDone(){const tot=SESS.spent.reduce((s,x)=>s+(x||0),0),m=Math.max(1,Math.round(tot/60000)),note=(($("snote")||{}).value||"").trim(),bl=SESS.blocks.map((b,i)=>({n:b.n,m:b.m,spent:Math.round((SESS.spent[i]||0)/60000)}));
 wr(async()=>{await C.sess.doc("x"+uid()).set({date:today(),mins:m,blocks:bl,...(note?{note}:{}),ts:Date.now()});const a=await logTime(/drum/i,m);SESS=null;sessKeep();toast("🥁 "+m+" min saved"+(a?" · "+a.name+" ✓":""));render()})}
+// ---- Film & TV: Wikipedia (movies, genres via Wikidata) + TVMaze (shows); scores 1-10
+let FLM=[],FMRES=[],FSEL=null,FSC=0,FF="all",FG="",FSORT="score";
+const fCol=n=>n>=9?"#ffd45e":n>=7?PAL[0]:n>=5?PAL[2]:PAL[1];
+const fPost=(f,extra="")=>`<span class="fpo"><span class="fpt"><i>${f.kind==="tv"?"📺":"🎞️"}</i>${esc(f.title)}</span>${f.poster?`<img src="${esc(f.poster)}" alt="" loading="lazy" onerror="this.remove()">`:""}${f.score?`<span class="fsc" style="background:${fCol(f.score)}">${f.score}</span>`:""}${extra}</span>`;
+const fSub=f=>[f.year,f.kind==="tv"?"TV":"Movie"].filter(Boolean).join(" · ");
+const GMAP={"science fiction":"Sci-fi","romantic comedy":"Rom-com","comedy drama":"Comedy-drama","comedy-drama":"Comedy-drama","speculative fiction":"Sci-fi","superhero":"Superhero","animated":"Animation","animation":"Animation"};
+const gClean=l=>{l=(l||"").toLowerCase().replace(/\b(feature )?(film|movie|cinema|television series|tv series)s?\b/g,"").replace(/\s+/g," ").trim();if(!l||l.length>24)return"";return GMAP[l]||l[0].toUpperCase()+l.slice(1)};
+async function wdGenres(q){try{const W="https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbgetentities&";const e=await(await fetch(W+new URLSearchParams({ids:q,props:"claims"}))).json();
+const ids=((((e.entities||{})[q]||{}).claims||{}).P136||[]).map(c=>(((c.mainsnak||{}).datavalue||{}).value||{}).id).filter(Boolean).slice(0,8);if(!ids.length)return[];
+const l=await(await fetch(W+new URLSearchParams({ids:ids.join("|"),props:"labels",languages:"en"}))).json();return[...new Set(ids.map(i=>gClean((((l.entities||{})[i]||{}).labels||{}).en&&l.entities[i].labels.en.value)).filter(Boolean))].slice(0,4)}catch(e){return[]}}
+async function fmSearch(){const q=$("fms").value.trim();if(!q)return;$("fmres").innerHTML="<div class='mut sm' style='margin-top:10px'>Searching…</div>";
+const wiki=fetch("https://en.wikipedia.org/w/api.php?"+new URLSearchParams({action:"query",generator:"search",gsrsearch:q,gsrlimit:"12",prop:"pageimages|description|pageprops",ppprop:"wikibase_item",piprop:"thumbnail",pithumbsize:"300",pilicense:"any",format:"json",origin:"*"})).then(r=>r.json()).then(j=>Object.values((j.query||{}).pages||{}).sort((a,b)=>a.index-b.index).filter(p=>/\bfilm\b/i.test(p.description||"")&&!/(director|actor|actress|producer|studio|festival|company|critic|series|franchise|character|soundtrack|award)/i.test(p.description||"")).slice(0,6).map(p=>({kind:"movie",title:p.title.replace(/\s*\((\d{4} )?(American |British )?film\)$/i,""),year:+(((p.description||"").match(/\b(18|19|20)\d\d\b/)||[])[0])||0,poster:(p.thumbnail||{}).source||"",genres:[],wd:(p.pageprops||{}).wikibase_item||"",src:"wiki",desc:p.description||""}))).catch(()=>null);
+const tv=fetch("https://api.tvmaze.com/search/shows?"+new URLSearchParams({q})).then(r=>r.json()).then(j=>(j||[]).slice(0,6).map(x=>x.show).map(x=>({kind:"tv",title:x.name,year:+((x.premiered||"").slice(0,4))||0,poster:((x.image||{}).medium||"").replace(/^http:/,"https:"),genres:(x.genres||[]).slice(0,4),src:"tvmaze",desc:[x.network&&x.network.name||x.webChannel&&x.webChannel.name,x.status==="Ended"?"ended":""].filter(Boolean).join(" · ")}))).catch(()=>null);
+const[a,b]=await Promise.all([wiki,tv]);FMRES=[...(a||[]),...(b||[])];
+$("fmres").innerHTML=FMRES.length?FMRES.map((f,i)=>`<div class="bk"><span style="flex:0 0 54px;width:54px">${fPost(f)}</span><div class="bn"><b>${esc(f.title)}</b><small>${esc([fSub(f),f.genres.join(", ")||f.desc].filter(Boolean).join(" · "))}</small><div class="row" style="margin-top:6px"><button class="go sm4" data-fpick="${i}" data-st="seen">Seen it</button><button class="ghost" data-fpick="${i}" data-st="want">Want to watch</button></div></div></div>`).join(""):`<div class='mut sm' style='margin-top:10px'>${a===null&&b===null?"Couldn’t reach the search. Check your connection, or type it in below.":"No matches. Try different words, or type it in below."}</div>`}
+async function fmAdd(f,st){const k=x=>(x.title+"|"+(x.year||"")+"|"+x.kind).toLowerCase(),dup=FLM.find(x=>k(x)===k(f));if(dup){toast("Already in your list");$("fmform").hidden=true;$("fmres").innerHTML="";fmOpen(dup.id);return}
+const id="f"+uid(),o={title:f.title,kind:f.kind,year:f.year||0,poster:f.poster||"",genres:f.genres||[],status:st,added:today(),src:f.src||"manual",...(f.wd?{wd:f.wd}:{}),o:Date.now()};
+await wr(async()=>{await C.film.doc(id).set(o);$("fmform").hidden=true;$("fmres").innerHTML="";FMRES=[];toast(st==="want"?"Added to watchlist 🔖":"Added 🎞️ Give it a score")});
+if(st==="seen")fmOpen(id,o);
+if(f.wd&&!(f.genres||[]).length){const g=await wdGenres(f.wd);if(g.length)wr(()=>C.film.doc(id).update({genres:g}))}}
+function fmOpen(id,o){FSEL=id;const f=o||FLM.find(x=>x.id===id)||{};FSC=f.score||0;fmDet(o?{id,...o}:null);$("fmdet").scrollIntoView({behavior:"smooth",block:"center"})}
+function fmDet(fo){const c=$("fmdet"),f=fo||FLM.find(x=>x.id===FSEL);c.hidden=!f;if(!f){FSEL=null;return}
+c.innerHTML=`<div class="fdt">${fPost({...f,score:0})}<div style="flex:1;min-width:0"><b style="font-size:18px">${esc(f.title)}</b><div class="sm mut">${esc(fSub(f))}${f.status==="want"?" · 🔖 on your watchlist":""}</div>
+<input id="fdg" value="${esc((f.genres||[]).join(", "))}" placeholder="Genres (comma separated)" style="width:100%;margin-top:8px"></div></div>
+<div class="lab" style="margin-top:12px">Your score</div><div class="scb">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="ghost${FSC===n?" on":""}" data-fsc="${n}">${n}</button>`).join("")}</div>
+<textarea id="fdr" rows="3" placeholder="Short review (optional)">${esc(f.review||"")}</textarea>
+<div class="row" style="justify-content:space-between;margin-top:10px"><button class="x" data-fdel="${f.id}">${ARM==="f"+f.id?"Tap again":"Delete"}</button><div class="row" style="margin-left:auto">${f.status==="seen"?`<button class="ghost" data-fwant="${f.id}">Move to watchlist</button>`:""}<button class="ghost" id="fdclose">Close</button><button class="go" id="fdsave">Save</button></div></div>`}
+function fmSave(){const f=FLM.find(x=>x.id===FSEL);if(!f)return;const g=[...new Set($("fdg").value.split(",").map(x=>x.trim()).filter(Boolean))].slice(0,6),rv=$("fdr").value.trim();
+if(f.status==="want"&&!FSC){wr(()=>C.film.doc(f.id).update({genres:g,review:rv}));FSEL=null;render();toast("Saved");return}
+if(!FSC){toast("Pick a score 1–10");return}
+wr(async()=>{await C.film.doc(f.id).update({genres:g,review:rv,score:FSC,status:"seen",...(f.status!=="seen"||!f.seen?{seen:today()}:{})});FSEL=null;render();toast(FSC===10?"🔥 10/10 saved":"Saved "+FSC+"/10")})}
+function film(){const seen=FLM.filter(f=>f.status==="seen"),want=FLM.filter(f=>f.status==="want").sort((a,b)=>(b.o||0)-(a.o||0));
+fmDet();
+const top=seen.filter(f=>f.score).sort((a,b)=>b.score-a.score||((b.seen||"")>(a.seen||"")?1:-1)).slice(0,10);
+$("fmtopw").hidden=!top.length;$("fmtop").innerHTML=top.map((f,i)=>`<button class="fit" data-fopen="${f.id}">${fPost(f,`<span class="frk">${i+1}</span>`)}<span class="fnm">${esc(f.title)}</span><span class="fsub">${esc(fSub(f))}</span></button>`).join("");
+const gs=[...new Set(seen.filter(f=>FF==="all"||f.kind===FF).flatMap(f=>f.genres||[]))].sort();if(FG&&!gs.includes(FG))FG="";
+$("fmg").innerHTML=`<option value="">All genres</option>`+gs.map(g=>`<option${g===FG?" selected":""}>${esc(g)}</option>`).join("");$("fmsort").value=FSORT;
+document.querySelectorAll("[data-ff]").forEach(b=>b.classList.toggle("on",b.dataset.ff===FF));
+const L2=seen.filter(f=>(FF==="all"||f.kind===FF)&&(!FG||(f.genres||[]).includes(FG))).sort(FSORT==="title"?(a,b)=>a.title.localeCompare(b.title):FSORT==="date"?(a,b)=>(b.o||0)-(a.o||0):(a,b)=>(b.score||0)-(a.score||0)||a.title.localeCompare(b.title));
+$("fmcnt").textContent=L2.length?L2.length+(L2.length===1?" title":" titles"):"";
+$("fmgrid").innerHTML=L2.length?L2.map(f=>`<button class="fit" data-fopen="${f.id}">${fPost(f)}<span class="fnm">${esc(f.title)}</span><span class="fsub">${esc(fSub(f))}</span></button>`).join(""):`<div class="mut sm" style="grid-column:1/-1">${seen.length?"Nothing matches this filter.":"Tap + Add to rate your first movie or show."}</div>`;
+$("fmwant").innerHTML=want.length?want.map(f=>`<div class="bk"><span style="flex:0 0 54px;width:54px">${fPost(f)}</span><div class="bn"><b>${esc(f.title)}</b><small>${esc([fSub(f),(f.genres||[]).join(", ")].filter(Boolean).join(" · "))}</small><div class="row" style="margin-top:6px"><button class="go sm4" data-fopen="${f.id}">Watched it · Rate</button></div></div></div>`).join(""):"<div class='mut sm'>Nothing here yet. Add with + Add → Want to watch.</div>"}
 const DMQ=matchMedia("(min-width:1000px)");function dhPlace(){const w=$("dhw"),t=DMQ.matches?$("dhl"):$("dcr");if(w&&t&&w.parentNode!==t)t.appendChild(w)}DMQ.addEventListener("change",dhPlace);
 function drums(){dhPlace();const tile=tileOf();
 // session card
@@ -845,9 +913,9 @@ $("mood").innerHTML=`<div class="lab">How's today?</div><div class="row" style="
 // Save mood/note for the open date; removes the doc when both are empty
 const saveMood=(m,note)=>{const o={};if(m)o.m=m;if(note)o.note=note;wr(()=>Object.keys(o).length?C.mood.doc(D).set(o):(MD[D]?C.mood.doc(D).delete():null))};
 function render(){if(!seen.ready)return;$("dt").value=D;
-["today","calv","books","drums","trends","prs","bills","fin"].forEach(v=>$(v).hidden=VIEW!==v);$("brand").hidden=VIEW!=="today";
+["today","calv","books","film","drums","trends","prs","bills","fin"].forEach(v=>$(v).hidden=VIEW!==v);$("brand").hidden=VIEW!=="today";
 document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===VIEW));$("fico").textContent=FH?"🔒":"🔓";
-tiles();ring();moodCard();cal();tev();trev();tfocus();tread();tquote();navUI();if(VIEW==="calv")calTab();if(VIEW==="books"&&!guard($("books")))books();if(VIEW==="drums"&&!guard($("drums")))drums();if(VIEW==="trends")revHist();
+tiles();ring();moodCard();cal();tev();trev();tfocus();tread();tquote();navUI();if(VIEW==="calv")calTab();if(VIEW==="books"&&!guard($("books")))books();if(VIEW==="drums"&&!guard($("drums")))drums();if(VIEW==="film"&&!guard($("film")))film();if(VIEW==="trends")revHist();
 $("edit").textContent=EDIT?"Done":"Edit lists";list();sw();trends();prs();
 $("frun").hidden=PRF!=="run";$("flift").hidden=PRF!=="lift";document.querySelectorAll("[data-prf]").forEach(b=>b.classList.toggle("on",b.dataset.prf===PRF));
 if(VIEW==="bills")bills();$("flock").hidden=!FH;$("fbody").hidden=FH;$("fhide").hidden=FH;if(VIEW==="fin"&&!FH){fin();renderY()}
@@ -914,6 +982,18 @@ else if(d.medit){MEDIT=d.medit==="1";navUI()}
 else if(t.id==="bkadd"){$("bkform").hidden=false;$("bks").focus()}
 else if(t.id==="bkclose"){$("bkform").hidden=true;$("bkres").innerHTML="";BKRES=[]}
 else if(t.id==="bksb")bkSearch()
+else if(t.id==="fmadd"){$("fmform").hidden=false;$("fms").focus()}
+else if(t.id==="fmclose"){$("fmform").hidden=true;$("fmres").innerHTML="";FMRES=[]}
+else if(t.id==="fmsb")fmSearch()
+else if(d.fpick){const r=FMRES[+d.fpick];if(r)fmAdd(r,d.st)}
+else if(t.id==="fmman"){const ti=$("fmt").value.trim();if(!ti){toast("Add a title");return}fmAdd({title:ti,year:+$("fmy").value||0,kind:$("fmk").value,src:"manual"},$("fmst").value);$("fmt").value="";$("fmy").value=""}
+else if(d.fopen)fmOpen(d.fopen)
+else if(d.fsc){FSC=+d.fsc;document.querySelectorAll("[data-fsc]").forEach(b=>b.classList.toggle("on",+b.dataset.fsc===FSC))}
+else if(t.id==="fdsave")fmSave()
+else if(t.id==="fdclose"){FSEL=null;ARM=null;render()}
+else if(d.fwant)wr(async()=>{await C.film.doc(d.fwant).update({status:"want"});FSEL=null;render()})
+else if(d.fdel){const k="f"+d.fdel;if(ARM!==k){ARM=k;fmDet();return}ARM=null;FSEL=null;wr(()=>C.film.doc(d.fdel).delete())}
+else if(d.ff){FF=d.ff;render()}
 else if(d.bkpick){const r=BKRES[+d.bkpick];if(r)bkAdd(r,d.sh,"ol")}
 else if(t.id==="bkman"){const title=$("bkt").value.trim();if(!title)return toast("Enter a title");bkAdd({title,author:$("bka").value.trim(),pages:parseInt($("bkp").value)||0},$("bksh").value,"manual");$("bkt").value=$("bka").value=$("bkp").value=""}
 else if(d.bklog){BKLOG=d.bklog+d.w;BKFIN=null;render();setTimeout(()=>{const x=$("lgv"+d.w+d.bklog);if(x)x.focus()},50)}
@@ -1023,6 +1103,8 @@ else if(d.delact||d.delgrp){const k=d.delact?"a"+d.delact:"g"+d.delgrp;if(ARM!==
 if(d.delact)wr(()=>C.act.doc(d.delact).delete());else wr(async()=>{for(const a of A.filter(a=>a.g===d.delgrp))await C.act.doc(a.id).delete();await C.grp.doc(d.delgrp).delete()})}});
 document.addEventListener("change",e=>{const t=e.target,d=t.dataset;
 if(t.id==="dt"){if(t.value){D=t.value;render()}}
+else if(t.id==="fmg"){FG=t.value;render()}
+else if(t.id==="fmsort"){FSORT=t.value;render()}
 else if(t.id==="mnote"){const x=MD[D]||{},v=t.value.trim();if(v!==(x.note||""))saveMood(x.m||0,v)}
 else if(t.id==="nbf"){$("nbm").hidden=t.value!=="yearly"&&t.value!=="every";$("nbe").hidden=t.value!=="every";$("nbm").title=t.value==="every"?"Next due month":"";$("nbd2").hidden=t.value!=="twice";$("nba").placeholder=t.value==="twice"?"$ Per month":"$ Amount";$("nbd").placeholder=t.value==="twice"?"1st day":"Due day"}
 else if(d.bname){const v=t.value.trim();if(v)wr(()=>C.bill.doc(d.bname).update({name:v}))}
@@ -1064,7 +1146,7 @@ else if(d.mgoal)wr(()=>C.goal.doc(d.mgoal).update({manual:parseFloat(t.value)||0
 // Called by the storage module once signed in. col(name) returns an object with
 // .doc(id).set/update/delete and .onSnapshot(cb); cb gets {docs:[{id,data()}], fresh}.
 // `fresh` is false while showing cached data that hasn't been confirmed by the server yet.
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="bks"){e.preventDefault();bkSearch()}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="bks"){e.preventDefault();bkSearch()}if(e.key==="Enter"&&e.target.id==="fms"){e.preventDefault();fmSearch()}});
 function startApp(col,email){
 $("who").textContent=email?"Signed in as "+email:"";
 Object.keys(PATH).forEach(k=>C[k]=col(PATH[k]));
@@ -1076,7 +1158,7 @@ $("msg").hidden=true;$("auth").hidden=true;$("app").hidden=false;$("bnav").hidde
 sub("grp",x=>G=x.sort(by));sub("act",x=>A=x.sort(by));sub("cfg",x=>CF=x);
 sub("log",x=>L=new Map(x.map(y=>[y.id,y])));
 sub("sl",x=>{SL={};x.forEach(y=>SL[y.id]=y.hours)});
-sub("wt",x=>WT=x.sort((a,b)=>a.id<b.id?-1:1));sub("pr",x=>PR=x);sub("acct",x=>AC=x.sort(by));sub("bal",x=>BAL=x);sub("goal",x=>GL=x.sort(by));sub("mood",x=>{MD={};x.forEach(y=>MD[y.id]=y)});sub("bill",x=>BL=x.sort(by));sub("book",x=>{BK=x.sort(by);setTimeout(coverFix,1500)});sub("rlog",x=>RLG=x);sub("quote",x=>QT=x.sort(by));sub("review",x=>REVS=x);sub("focus",x=>FO=x);sub("rudl",x=>RUD=x);sub("song",x=>SONGS=x.sort(by));sub("sess",x=>SESSL=x);
+sub("wt",x=>WT=x.sort((a,b)=>a.id<b.id?-1:1));sub("pr",x=>PR=x);sub("acct",x=>AC=x.sort(by));sub("bal",x=>BAL=x);sub("goal",x=>GL=x.sort(by));sub("mood",x=>{MD={};x.forEach(y=>MD[y.id]=y)});sub("bill",x=>BL=x.sort(by));sub("film",x=>FLM=x);sub("book",x=>{BK=x.sort(by);setTimeout(coverFix,1500)});sub("rlog",x=>RLG=x);sub("quote",x=>QT=x.sort(by));sub("review",x=>REVS=x);sub("focus",x=>FO=x);sub("rudl",x=>RUD=x);sub("song",x=>SONGS=x.sort(by));sub("sess",x=>SESSL=x);
 sub("ev",x=>{EV=x.sort(by);if(!EVFIX){EVFIX=1;const Y=today().slice(0,4);EV.filter(e=>e.src==="import"&&e.rep==="yearly"&&/birthday/i.test(e.title)&&e.date.slice(0,4)<Y&&!(/-02-29$/.test(e.date)&&e.date.slice(0,4)>="2024")).forEach(e=>C.ev.doc(e.id).update({date:/-02-29$/.test(e.date)?"2024-02-29":Y+e.date.slice(4)}))}});sub("paid",x=>{PAIDL=x;PAIDS=new Set(x.map(y=>y.id))});
 C.sync=col("sync");C.sync.onSnapshot(s=>{const d=s.docs.find(y=>y.id==="ynab");YSYNC=d?d.data():null;renderY()});
 if(YTOK){VIEW="fin";FH=false;let tries=0;const go=()=>{if(seen.acct&&seen.bal)ysync();else if(++tries<40)setTimeout(go,250)};go()}
