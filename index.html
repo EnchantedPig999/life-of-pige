@@ -130,9 +130,10 @@ textarea{width:100%;margin-top:10px;font-family:inherit;font-weight:600;font-siz
 .bcw{position:relative;flex:0 0 auto;width:44px;height:66px;border-radius:6px;background:linear-gradient(135deg,#3a1e33,#24121f);display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.4)}.bcw img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.bcw.lg{width:64px;height:96px;font-size:26px}.bcw.sm{width:32px;height:48px;font-size:14px}
 .fpo{position:relative;display:block;width:100%;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:linear-gradient(160deg,#3a1e33,#1c0f1a);box-shadow:0 6px 14px rgba(0,0,0,.45)}.fpo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.fpo .fpt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;text-align:center;font-size:12px;color:var(--mut);gap:6px}.fpo .fpt i{font-style:normal;font-size:26px}
 .fsc{position:absolute;top:6px;right:6px;min-width:30px;padding:2px 7px;border-radius:999px;font:700 14px Sora,sans-serif;color:#1a0d16;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.4)}
-.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}.fit{all:unset;cursor:pointer;display:block;min-width:0}.fit .fnm{display:block;margin-top:6px;font-size:13px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fit .fsub{display:block;font-size:11px;color:var(--mut)}
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}.fit{all:unset;cursor:pointer;display:block;min-width:0;align-self:start}.fit .fnm{display:block;margin-top:6px;font-size:13px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fit .fsub{display:block;font-size:11px;color:var(--mut)}
 .ftop{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory}.ftop .fit{flex:0 0 96px;scroll-snap-align:start}.frk{position:absolute;left:6px;bottom:4px;font:800 30px Sora,sans-serif;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.8)}
 .scb{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:6px 0 4px}.scb button{padding:8px 0;min-width:0;border-radius:8px;font:600 14px Sora,sans-serif}.scb button.on{background:linear-gradient(135deg,#ff6f9f,#c86bff);color:#fff;border-color:transparent}
+.fpo.sq{aspect-ratio:1/1}#fm2w[hidden]{display:none}.fsub2{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 10px}
 .fctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}.fctl select{flex:1;min-width:120px}.fdt{display:flex;gap:14px;align-items:flex-start}.fdt .fpo{flex:0 0 96px;width:96px}
 .bk{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.bk:first-child{border-top:0}.bk .bn{flex:1;min-width:0}.bk .bn b{display:block;font-size:16px;font-weight:600}.bk .bn small{display:block;font-size:13px;color:var(--mut)}
 .stars{color:#ffd45e;letter-spacing:1px;font-size:13px}.rv{font-size:13px;color:#d9c3cd;margin-top:4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -310,24 +311,29 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div class="hd"><h3>✅ Read</h3></div><div class="card" id="bkread"></div>
 </div></div></div>
 <div id="film" hidden>
-<div class="row" style="justify-content:space-between"><div class="pg">FILM &amp; TV</div><div class="row"><button class="ghost" id="fmpst">⇩ Paste list</button><button class="go" id="fmadd">+ Add</button></div></div>
+<div class="row" style="justify-content:space-between"><div class="pg">RATINGS</div><div class="row"><button class="ghost" id="fmspb">⇩ Spotify</button><button class="ghost" id="fmpst">⇩ Paste list</button><button class="go" id="fmadd">+ Add</button></div></div>
 <div class="card" id="fmpaste" hidden><div class="lab">Paste your list</div><div class="mut sm" style="margin-bottom:6px">One per line, score at the end. Examples:<br>Inception 9<br>The Godfather (1972) - 10/10<br>Breaking Bad [TV] 10<br>Dune Part Two  ← no score = watchlist</div><textarea id="fmpt" rows="8" placeholder="Paste here"></textarea><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="ghost" id="fpclose">Close</button><button class="go" id="fmpgo">Look up</button></div><div id="fmprev"></div></div>
-<div class="card" id="fmform" hidden><div class="lab">Add a movie or show</div>
+<input type="file" id="spf" accept=".csv,text/csv" hidden>
+<div class="card" id="fmspw" hidden><div class="lab">Import from Spotify</div><div class="mut sm">On a computer or phone browser, go to <b>exportify.app</b>, sign in with Spotify and tap <b>Export</b> next to your playlist. Then pick the downloaded .csv here. Every song starts at 10/10; change any score before adding.</div><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="ghost" id="spclose">Close</button><button class="go" id="sppick">Choose file</button></div><div id="spprev"></div></div>
+<div class="card" id="fmform" hidden><div class="lab">Add something to rate</div>
+<div class="seg" style="margin:0 0 8px"><button class="tb" data-fmode="screen">🎬 Movie / TV</button><button class="tb" data-fmode="song">🎵 Song</button><button class="tb" data-fmode="album">💿 Album</button></div>
 <div class="row" style="flex-wrap:nowrap"><input id="fms" placeholder="Search a movie or TV show" style="flex:1"><button class="go" id="fmsb">Search</button></div>
-<div class="mut sm" style="margin-top:6px">Movies come from Wikipedia, shows from TVMaze (free, only your search words are sent).</div>
+<div class="mut sm" style="margin-top:6px" id="fmsrc">Movies come from Wikipedia, shows from TVMaze (free, only your search words are sent).</div>
 <div id="fmres"></div>
 <details style="margin-top:10px"><summary class="sm mut" style="cursor:pointer">Or type it in</summary>
 <div class="row" style="margin-top:8px"><input id="fmt" placeholder="Title" style="flex:1;min-width:150px"><input id="fmy" type="number" min="1880" max="2100" placeholder="Year" style="width:90px"></div>
-<div class="row" style="margin-top:8px"><select id="fmk"><option value="movie">Movie</option><option value="tv">TV show</option></select><select id="fmst"><option value="seen">Seen it</option><option value="want">Want to watch</option></select><button class="go" id="fmman">Add</button></div></details>
+<div class="row" style="margin-top:8px"><input id="fmar" placeholder="Artist (songs & albums)" style="flex:1;min-width:150px"></div>
+<div class="row" style="margin-top:8px"><select id="fmk"><option value="movie">Movie</option><option value="tv">TV show</option><option value="song">Song</option><option value="album">Album</option></select><select id="fmst"><option value="seen">Seen / heard it</option><option value="want">Want to watch / listen</option></select><button class="go" id="fmman">Add</button></div></details>
 <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" id="fmclose">Close</button></div></div>
 <div class="card" id="fmdet" hidden></div>
 <div id="fmtopw"><div class="hd"><h3>🏆 Top 10</h3></div><div class="ftop" id="fmtop"></div></div>
 <div class="cols"><div class="col">
-<div class="hd"><h3>🎞️ Watched</h3><span class="sm mut" id="fmcnt"></span></div>
-<div class="fctl"><div class="seg" style="margin:0;flex:1;min-width:200px"><button class="tb" data-ff="all">All</button><button class="tb" data-ff="movie">Movies</button><button class="tb" data-ff="tv">TV</button></div><select id="fmg"></select><select id="fmsort"><option value="score">Sort: Score</option><option value="date">Sort: Date added</option><option value="title">Sort: Title</option></select></div>
+<div class="hd"><h3>⭐ Rated</h3><span class="sm mut" id="fmcnt"></span></div>
+<div class="fctl"><div class="seg" style="margin:0;flex:1;min-width:200px"><button class="tb" data-ff="all">All</button><button class="tb" data-ff="movie">Movies</button><button class="tb" data-ff="tv">TV</button><button class="tb" data-ff="music">Music</button></div><select id="fmg"></select><select id="fmsort"><option value="score">Sort: Score</option><option value="date">Sort: Date added</option><option value="title">Sort: Title</option></select></div>
+<div class="seg fsub2" id="fm2w" hidden><button class="tb" data-fm2="all">All music</button><button class="tb" data-fm2="song">Songs</button><button class="tb" data-fm2="album">Albums</button></div>
 <div class="card"><div class="fgrid" id="fmgrid"></div></div>
 </div><div class="col">
-<div class="hd"><h3>🔖 Watchlist</h3></div><div class="card" id="fmwant"></div>
+<div class="hd"><h3>🔖 Want to watch / listen</h3></div><div class="card" id="fmwant"></div>
 </div></div></div>
 <div id="drums" hidden>
 <div class="pg">DRUMS</div>
@@ -399,7 +405,7 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div class="hd"><h3>🎯 Savings goals</h3></div><div id="fgoals"></div></div></div></div></div>
 <div class="foot sm mut"><span id="who"></span><br><button class="x" id="bk">Back up</button> · <button class="x" id="rsb">Restore</button> · <button class="x" id="so">Sign out</button><input type="file" id="rsf" accept="application/json,.json" hidden></div>
 </div></div>
-<nav id="bnav" hidden><button data-view="today"><i>🏠</i>Today</button><button data-view="calv"><i>📅</i>Calendar</button><button data-view="books"><i>📚</i>Books</button><button data-view="film"><i>🎞️</i>Film &amp; TV</button><button data-view="drums"><i>🥁</i>Drums</button><button data-view="trends"><i>📈</i>Trends</button><button data-view="prs"><i>🏆</i>PRs</button><button data-view="bills"><i>💵</i>Bills</button><button data-view="fin"><i id="fico">🔒</i>Networth</button><button id="bmore"><i>•••</i>More</button></nav>
+<nav id="bnav" hidden><button data-view="today"><i>🏠</i>Today</button><button data-view="calv"><i>📅</i>Calendar</button><button data-view="books"><i>📚</i>Books</button><button data-view="film"><i>⭐</i>Ratings</button><button data-view="drums"><i>🥁</i>Drums</button><button data-view="trends"><i>📈</i>Trends</button><button data-view="prs"><i>🏆</i>PRs</button><button data-view="bills"><i>💵</i>Bills</button><button data-view="fin"><i id="fico">🔒</i>Networth</button><button id="bmore"><i>•••</i>More</button></nav>
 <div id="msheet" hidden><button class="msb" data-mclose="1" aria-label="Close"></button><div class="mss" id="mlist"></div></div>
 <div id="toast"></div>
 <script>
@@ -699,7 +705,7 @@ await wr(async()=>{for(const e of sel){const{dup,on,...rec}=e;await C.ev.doc("e"
 // ---- Settings (cfg/prefs): pinned phone tabs, holiday toggle, drum session blocks ----
 const prefs=()=>CF.find(x=>x.id==="prefs")||{};
 const setPref=o=>{const{id,...p}=prefs();return wr(()=>C.cfg.doc("prefs").set({...p,...o}))};
-const VIEWS=[["today","🏠","Today"],["calv","📅","Calendar"],["books","📚","Books"],["film","🎞️","Film & TV"],["drums","🥁","Drums"],["trends","📈","Trends"],["prs","🏆","PRs"],["bills","💵","Bills"],["fin","🔒","Networth"]],PIN0=["today","calv","bills","books"];
+const VIEWS=[["today","🏠","Today"],["calv","📅","Calendar"],["books","📚","Books"],["film","⭐","Ratings"],["drums","🥁","Drums"],["trends","📈","Trends"],["prs","🏆","PRs"],["bills","💵","Bills"],["fin","🔒","Networth"]],PIN0=["today","calv","bills","books"];
 const pins=()=>{const p=prefs().pin;return Array.isArray(p)&&p.length?[...new Set(p.map(v=>v==="recap"?"trends":v))]:PIN0};
 // Phone tab bar: only pinned tabs show; the rest live in the ••• More sheet (desktop sidebar shows all)
 function navUI(){const P=pins();document.querySelectorAll("#bnav [data-view]").forEach(b=>b.classList.toggle("unp",!P.includes(b.dataset.view)));$("bmore").classList.toggle("on",!P.includes(VIEW));
@@ -831,10 +837,13 @@ function sessTick(){if(!SESS||SESS.paused||SESS.over)return;const b=SESS.blocks[
 function sessDone(){const tot=SESS.spent.reduce((s,x)=>s+(x||0),0),m=Math.max(1,Math.round(tot/60000)),note=(($("snote")||{}).value||"").trim(),bl=SESS.blocks.map((b,i)=>({n:b.n,m:b.m,spent:Math.round((SESS.spent[i]||0)/60000)}));
 wr(async()=>{await C.sess.doc("x"+uid()).set({date:today(),mins:m,blocks:bl,...(note?{note}:{}),ts:Date.now()});const a=await logTime(/drum/i,m);SESS=null;sessKeep();toast("🥁 "+m+" min saved"+(a?" · "+a.name+" ✓":""));render()})}
 // ---- Film & TV: Wikipedia (movies, genres via Wikidata) + TVMaze (shows); scores 1-10
-let FLM=[],FMRES=[],FSEL=null,FSC=0,FF="all",FG="",FSORT="score";
+let FLM=[],FMRES=[],FSEL=null,FSC=0,FF="all",FM2="all",FG="",FSORT="score",FMODE="screen",SPI=null;
+const isMu=f=>f.kind==="song"||f.kind==="album";
+const fKey=x=>((isMu(x)?x.title+"|"+(x.artist||""):x.title+"|"+(x.year||""))+"|"+x.kind).toLowerCase();
+const inF=f=>FF==="all"||(FF==="music"?isMu(f)&&(FM2==="all"||f.kind===FM2):f.kind===FF);
 const fCol=n=>n>=9?"#ffd45e":n>=7?PAL[0]:n>=5?PAL[2]:PAL[1];
-const fPost=(f,extra="")=>`<span class="fpo"><span class="fpt"><i>${f.kind==="tv"?"📺":"🎞️"}</i>${esc(f.title)}</span>${f.poster?`<img src="${esc(f.poster)}" alt="" decoding="async" onerror="this.remove()">`:""}${f.score?`<span class="fsc" style="background:${fCol(f.score)}">${f.score}</span>`:""}${extra}</span>`;
-const fSub=f=>[f.year,f.kind==="tv"?"TV":"Movie"].filter(Boolean).join(" · ");
+const fPost=(f,extra="")=>`<span class="fpo${isMu(f)?" sq":""}"><span class="fpt"><i>${{tv:"📺",song:"🎵",album:"💿"}[f.kind]||"🎞️"}</i>${esc(f.title)}</span>${f.poster?`<img src="${esc(f.poster)}" alt="" decoding="async" onerror="this.remove()">`:""}${f.score?`<span class="fsc" style="background:${fCol(f.score)}">${f.score}</span>`:""}${extra}</span>`;
+const fSub=f=>isMu(f)?[f.artist,f.year,f.kind==="album"?"Album":"Song"].filter(Boolean).join(" · "):[f.year,f.kind==="tv"?"TV":"Movie"].filter(Boolean).join(" · ");
 const GMAP={"science fiction":"Sci-fi","romantic comedy":"Rom-com","comedy drama":"Comedy-drama","comedy-drama":"Comedy-drama","speculative fiction":"Sci-fi","superhero":"Superhero","animated":"Animation","animation":"Animation"};
 const gClean=l=>{l=(l||"").toLowerCase().replace(/\b(feature )?(film|movie|cinema|television series|tv series)s?\b/g,"").replace(/\s+/g," ").trim();if(!l||l.length>24)return"";return GMAP[l]||l[0].toUpperCase()+l.slice(1)};
 async function wdGenres(q){try{const W="https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbgetentities&";const e=await(await fetch(W+new URLSearchParams({ids:q,props:"claims"}))).json();
@@ -842,9 +851,17 @@ const ids=((((e.entities||{})[q]||{}).claims||{}).P136||[]).map(c=>(((c.mainsnak
 const l=await(await fetch(W+new URLSearchParams({ids:ids.join("|"),props:"labels",languages:"en"}))).json();return[...new Set(ids.map(i=>gClean((((l.entities||{})[i]||{}).labels||{}).en&&l.entities[i].labels.en.value)).filter(Boolean))].slice(0,4)}catch(e){return[]}}
 const wikiFind=(q,n=6)=>fetch("https://en.wikipedia.org/w/api.php?"+new URLSearchParams({action:"query",generator:"search",gsrsearch:q,gsrlimit:"12",prop:"pageimages|description|pageprops",ppprop:"wikibase_item",piprop:"thumbnail",pithumbsize:"300",pilicense:"any",format:"json",origin:"*"})).then(r=>r.json()).then(j=>Object.values((j.query||{}).pages||{}).sort((a,b)=>a.index-b.index).filter(p=>/\bfilm\b/i.test(p.description||"")&&!/(director|actor|actress|producer|studio|festival|company|critic|series|franchise|character|soundtrack|award)/i.test(p.description||"")).slice(0,n).map(p=>({kind:"movie",title:p.title.replace(/\s*\((\d{4} )?(American |British )?film\)$/i,""),year:+(((p.description||"").match(/\b(18|19|20)\d\d\b/)||[])[0])||0,poster:(p.thumbnail||{}).source||"",genres:[],wd:(p.pageprops||{}).wikibase_item||"",src:"wiki",desc:p.description||""}))).catch(()=>null);
 const tvFind=(q,n=6)=>fetch("https://api.tvmaze.com/search/shows?"+new URLSearchParams({q})).then(r=>r.json()).then(j=>(j||[]).slice(0,n).map(x=>x.show).map(x=>({kind:"tv",title:x.name,year:+((x.premiered||"").slice(0,4))||0,poster:((x.image||{}).medium||"").replace(/^http:/,"https:"),genres:(x.genres||[]).slice(0,4),src:"tvmaze",desc:[x.network&&x.network.name||x.webChannel&&x.webChannel.name,x.status==="Ended"?"ended":""].filter(Boolean).join(" · ")}))).catch(()=>null);
+const mbArt=ac=>(ac||[]).map(a=>a.name+(a.joinphrase||"")).join("").trim();
+const mbTags=t=>[...new Set((t||[]).slice().sort((a,b)=>(b.count||0)-(a.count||0)).map(x=>gClean(x.name)).filter(Boolean))].slice(0,3);
+async function mbFind(q,kind){try{const B="https://musicbrainz.org/ws/2/",dd=new Set(),uniq=x=>{const k=nrm(x.title)+"|"+nrm(x.artist);if(dd.has(k))return false;dd.add(k);return true};
+if(kind==="song"){const j=await(await fetch(B+"recording?"+new URLSearchParams({query:q,fmt:"json",limit:"15"}))).json();
+return(j.recordings||[]).map(r=>{const rels=r.releases||[],rel=rels.find(x=>(x["release-group"]||{})["primary-type"]==="Album"&&!((x["release-group"]||{})["secondary-types"]||[]).length)||rels[0]||{},rg=rel["release-group"]||{};
+return{kind:"song",title:r.title,artist:mbArt(r["artist-credit"]),album:rel.title||"",year:+((r["first-release-date"]||rel.date||"").slice(0,4))||0,poster:rg.id?`https://coverartarchive.org/release-group/${rg.id}/front-250`:"",genres:mbTags(r.tags),mb:r.id,src:"mb"}}).filter(uniq).slice(0,6)}
+const j=await(await fetch(B+"release-group?"+new URLSearchParams({query:q,fmt:"json",limit:"15"}))).json();
+return(j["release-groups"]||[]).filter(g=>/^(Album|EP)$/.test(g["primary-type"]||"")).map(g=>({kind:"album",title:g.title,artist:mbArt(g["artist-credit"]),year:+((g["first-release-date"]||"").slice(0,4))||0,poster:`https://coverartarchive.org/release-group/${g.id}/front-250`,genres:mbTags(g.tags),mb:g.id,src:"mb"})).filter(uniq).slice(0,6)}catch(e){return null}}
 async function fmSearch(){const q=$("fms").value.trim();if(!q)return;$("fmres").innerHTML="<div class='mut sm' style='margin-top:10px'>Searching…</div>";
-const[a,b]=await Promise.all([wikiFind(q),tvFind(q)]);FMRES=[...(a||[]),...(b||[])];
-$("fmres").innerHTML=FMRES.length?FMRES.map((f,i)=>`<div class="bk"><span style="flex:0 0 54px;width:54px">${fPost(f)}</span><div class="bn"><b>${esc(f.title)}</b><small>${esc([fSub(f),f.genres.join(", ")||f.desc].filter(Boolean).join(" · "))}</small><div class="row" style="margin-top:6px"><button class="go sm4" data-fpick="${i}" data-st="seen">Seen it</button><button class="ghost" data-fpick="${i}" data-st="want">Want to watch</button></div></div></div>`).join(""):`<div class='mut sm' style='margin-top:10px'>${a===null&&b===null?"Couldn’t reach the search. Check your connection, or type it in below.":"No matches. Try different words, or type it in below."}</div>`}
+let a,b;if(FMODE==="screen")[a,b]=await Promise.all([wikiFind(q),tvFind(q)]);else{a=await mbFind(q,FMODE);b=null}FMRES=[...(a||[]),...(b||[])];
+$("fmres").innerHTML=FMRES.length?FMRES.map((f,i)=>`<div class="bk"><span style="flex:0 0 54px;width:54px">${fPost(f)}</span><div class="bn"><b>${esc(f.title)}</b><small>${esc([fSub(f),f.genres.join(", ")||f.desc].filter(Boolean).join(" · "))}</small><div class="row" style="margin-top:6px"><button class="go sm4" data-fpick="${i}" data-st="seen">${isMu(f)?"Heard it":"Seen it"}</button><button class="ghost" data-fpick="${i}" data-st="want">${isMu(f)?"Want to listen":"Want to watch"}</button></div></div></div>`).join(""):`<div class='mut sm' style='margin-top:10px'>${a===null&&(b===null||FMODE!=="screen")?"Couldn’t reach the search. Check your connection, or type it in below.":"No matches. Try different words, or type it in below."}</div>`}
 // ---- Paste list: one title per line, score at the end (e.g. "Inception (2010) 9/10", "Breaking Bad [TV] - 10")
 let FPI=null;
 const nrm=t=>(t||"").toLowerCase().replace(/^the\s+/,"").replace(/&/g,"and").replace(/[^a-z0-9]/g,"");
@@ -864,31 +881,42 @@ else{m=fpBest(await wikiFind(r.q+(r.year?" "+r.year:"")+" film",8),r.q,r.year,"a
 r.m=m;r.done=true;fpRender();await new Promise(z=>setTimeout(z,250))}
 if(FPI){FPI.busy=false;fpRender()}}
 const fpItem=r=>{const b=r.m||{title:r.q,kind:r.tv?"tv":"movie",year:r.year,poster:"",genres:[],src:"manual"};return{...b,year:b.year||r.year||0}};
-function fpRender(){const c=$("fmprev");if(!FPI){c.innerHTML="";return}const R=FPI.rows,k=x=>(x.title+"|"+(x.year||"")+"|"+x.kind).toLowerCase(),have=new Set(FLM.map(k));
+function fpRender(){const c=$("fmprev");if(!FPI){c.innerHTML="";return}const R=FPI.rows,k=fKey,have=new Set(FLM.map(k));
 const dn=R.filter(r=>r.done).length,n=R.filter(r=>r.on&&r.done&&!have.has(k(fpItem(r)))).length;
 c.innerHTML=`<div class="lab" style="margin-top:12px">${FPI.busy?`Looking up ${dn} / ${R.length}…`:`${R.length} found · ${R.filter(r=>r.m).length} matched`}</div>`+R.map((r,i)=>{const f=fpItem(r),dup=r.done&&have.has(k(f));return`<label class="bk" style="cursor:pointer;align-items:center"><input type="checkbox" data-fpo="${i}"${r.on&&!dup?" checked":""}${!r.done||dup?" disabled":""}><span style="flex:0 0 40px;width:40px">${fPost({...f,score:0})}</span><span class="bn"><b>${esc(f.title)}</b><small>${!r.done?"looking up…":dup?"already in your list":esc([fSub(f),r.m?f.genres.join(", "):"no match, added as typed"].filter(Boolean).join(" · "))}${r.m&&nrm(r.q)!==nrm(f.title)?" · you typed “"+esc(r.q)+"”":""}</small></span><b style="font:700 15px Sora;flex:0 0 auto">${r.score?r.score+"/10":"🔖"}</b></label>`}).join("")+
 `<div class="mut sm" style="margin-top:8px">Lines without a score go to your watchlist (🔖).</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" id="fpcancel">Cancel</button><button class="go" id="fpadd"${FPI.busy||!n?" disabled":""}>Add ${n}</button></div>`}
-async function fpAdd(){const k=x=>(x.title+"|"+(x.year||"")+"|"+x.kind).toLowerCase(),have=new Set(FLM.map(k)),T=today(),seenK=new Set(),rows=[];
+async function fpAdd(){const k=fKey,have=new Set(FLM.map(k)),T=today(),seenK=new Set(),rows=[];
 FPI.rows.forEach((r,i)=>{if(!r.on||!r.done)return;const f=fpItem(r),kk=k(f);if(have.has(kk)||seenK.has(kk))return;seenK.add(kk);
 rows.push({id:"f"+uid()+i,title:f.title,kind:f.kind,year:f.year||0,poster:f.poster||"",genres:f.genres||[],status:r.score?"seen":"want",...(r.score?{score:r.score,seen:T}:{}),added:T,src:f.src||"manual",...(f.wd?{wd:f.wd}:{}),o:Date.now()+i})});
 await wr(async()=>{await window.FB.batchSet("film",rows);FPI=null;$("fmpaste").hidden=true;$("fmpt").value="";fpRender();toast("Added "+rows.length+" 🎞️")});
 for(const r of rows)if(r.wd&&!r.genres.length){const g=await wdGenres(r.wd);if(g.length)C.film.doc(r.id).update({genres:g}).catch(()=>{});await new Promise(z=>setTimeout(z,200))}}
-async function fmAdd(f,st){const k=x=>(x.title+"|"+(x.year||"")+"|"+x.kind).toLowerCase(),dup=FLM.find(x=>k(x)===k(f));if(dup){toast("Already in your list");$("fmform").hidden=true;$("fmres").innerHTML="";fmOpen(dup.id);return}
-const id="f"+uid(),o={title:f.title,kind:f.kind,year:f.year||0,poster:f.poster||"",genres:f.genres||[],status:st,added:today(),src:f.src||"manual",...(f.wd?{wd:f.wd}:{}),o:Date.now()};
-await wr(async()=>{await C.film.doc(id).set(o);$("fmform").hidden=true;$("fmres").innerHTML="";FMRES=[];toast(st==="want"?"Added to watchlist 🔖":"Added 🎞️ Give it a score")});
+async function fmAdd(f,st){const dup=FLM.find(x=>fKey(x)===fKey(f));if(dup){toast("Already in your list");$("fmform").hidden=true;$("fmres").innerHTML="";fmOpen(dup.id);return}
+const id="f"+uid(),o={title:f.title,kind:f.kind,year:f.year||0,poster:f.poster||"",genres:f.genres||[],status:st,added:today(),src:f.src||"manual",...(f.wd?{wd:f.wd}:{}),...(f.artist?{artist:f.artist}:{}),...(f.album?{album:f.album}:{}),...(f.mb?{mb:f.mb}:{}),o:Date.now()};
+await wr(async()=>{await C.film.doc(id).set(o);$("fmform").hidden=true;$("fmres").innerHTML="";FMRES=[];toast(st==="want"?"Added to your list 🔖":"Added ⭐ Give it a score")});
 if(st==="seen")fmOpen(id,o);
 if(f.wd&&!(f.genres||[]).length){const g=await wdGenres(f.wd);if(g.length)wr(()=>C.film.doc(id).update({genres:g}))}}
 function fmOpen(id,o){FSEL=id;const f=o||FLM.find(x=>x.id===id)||{};FSC=f.score||0;fmDet(o?{id,...o}:null);$("fmdet").scrollIntoView({behavior:"smooth",block:"center"})}
 function fmDet(fo){const c=$("fmdet"),f=fo||FLM.find(x=>x.id===FSEL);c.hidden=!f;if(!f){FSEL=null;return}
-const h=`<div class="fdt">${fPost({...f,score:0})}<div style="flex:1;min-width:0"><b style="font-size:18px">${esc(f.title)}</b><div class="sm mut">${esc(fSub(f))}${f.status==="want"?" · 🔖 on your watchlist":""}</div><div class="seg" style="margin:8px 0 0;max-width:220px"><button class="tb${f.kind!=="tv"?" on":""}" data-fkind="movie">Movie</button><button class="tb${f.kind==="tv"?" on":""}" data-fkind="tv">TV show</button></div>
+const h=`<div class="fdt">${fPost({...f,score:0})}<div style="flex:1;min-width:0"><b style="font-size:18px">${esc(f.title)}</b><div class="sm mut">${esc(fSub(f))}${f.album&&f.kind==="song"?" · "+esc(f.album):""}${f.status==="want"?" · 🔖 on your list":""}</div>${isMu(f)?(f.kind==="song"?(SONGS.some(x=>nrm(x.title)===nrm(f.title))?`<div class="sm" style="margin-top:8px;color:var(--mut)">🥁 On your Drums song list</div>`:`<button class="ghost" data-fdrum="${f.id}" style="margin-top:8px">🥁 Learn on drums</button>`):""):`<div class="seg" style="margin:8px 0 0;max-width:220px"><button class="tb${f.kind!=="tv"?" on":""}" data-fkind="movie">Movie</button><button class="tb${f.kind==="tv"?" on":""}" data-fkind="tv">TV show</button></div>`}
 <input id="fdg" value="${esc((f.genres||[]).join(", "))}" placeholder="Genres (comma separated)" style="width:100%;margin-top:8px"></div></div>
 <div class="lab" style="margin-top:12px">Your score</div><div class="scb">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="ghost${FSC===n?" on":""}" data-fsc="${n}">${n}</button>`).join("")}</div>
 <textarea id="fdr" rows="3" placeholder="Short review (optional)">${esc(f.review||"")}</textarea>
-<div class="row" style="justify-content:space-between;margin-top:10px"><button class="x" data-fdel="${f.id}">${ARM==="f"+f.id?"Tap again":"Delete"}</button><div class="row" style="margin-left:auto">${f.status==="seen"?`<button class="ghost" data-fwant="${f.id}">Move to watchlist</button>`:""}<button class="ghost" id="fdclose">Close</button><button class="go" id="fdsave">Save</button></div></div>`;if(c._h!==h||c._id!==f.id+FSC){c.innerHTML=h;c._h=h;c._id=f.id+FSC}}
+<div class="row" style="justify-content:space-between;margin-top:10px"><button class="x" data-fdel="${f.id}">${ARM==="f"+f.id?"Tap again":"Delete"}</button><div class="row" style="margin-left:auto">${f.status==="seen"?`<button class="ghost" data-fwant="${f.id}">Move to ${isMu(f)?"listen":"watch"} list</button>`:""}<button class="ghost" id="fdclose">Close</button><button class="go" id="fdsave">Save</button></div></div>`;if(c._h!==h||c._id!==f.id+FSC){c.innerHTML=h;c._h=h;c._id=f.id+FSC}}
 function fmSave(){const f=FLM.find(x=>x.id===FSEL);if(!f)return;const g=[...new Set($("fdg").value.split(",").map(x=>x.trim()).filter(Boolean))].slice(0,6),rv=$("fdr").value.trim();
 if(f.status==="want"&&!FSC){wr(()=>C.film.doc(f.id).update({genres:g,review:rv}));FSEL=null;render();toast("Saved");return}
 if(!FSC){toast("Pick a score 1–10");return}
 wr(async()=>{await C.film.doc(f.id).update({genres:g,review:rv,score:FSC,status:"seen",...(f.status!=="seen"||!f.seen?{seen:today()}:{})});FSEL=null;render();toast(FSC===10?"🔥 10/10 saved":"Saved "+FSC+"/10")})}
+// ---- Spotify import (Exportify CSV): songs start at 10/10, editable in the preview
+function spParse(txt){const rows=csvParse(txt),H=(rows[0]||[]).map(h=>h.trim().replace(/^﻿/,"")),I=(...ns)=>{for(const n of ns){const i=H.indexOf(n);if(i>=0)return i}return-1};
+const it=I("Track Name"),ia=I("Artist Name(s)","Artist Name"),ial=I("Album Name"),id=I("Album Release Date","Release Date"),ii=I("Album Image URL"),ig=I("Genres","Artist Genres"),iu=I("Track URI","Spotify ID");if(it<0)return null;
+const g=(r,i)=>i<0?"":(r[i]||"").trim();
+return rows.slice(1).filter(r=>g(r,it)).map(r=>({kind:"song",title:g(r,it),artist:g(r,ia).replace(/\s*;\s*/g,", "),album:g(r,ial),year:+g(r,id).slice(0,4)||0,poster:/^https:\/\//.test(g(r,ii))?g(r,ii):"",genres:[...new Set(g(r,ig).split(/\s*,\s*/).map(gClean).filter(Boolean))].slice(0,3),sp:g(r,iu),src:"spotify",score:10,on:true}))}
+function spRender(){const c=$("spprev");if(!SPI){c.innerHTML="";return}const have=new Set(FLM.map(fKey)),R=SPI.rows,n=R.filter(r=>r.on&&!have.has(fKey(r))).length;
+c.innerHTML=`<div class="lab" style="margin-top:12px">${R.length} songs in “${esc(SPI.name)}”</div>`+R.map((r,i)=>{const dup=have.has(fKey(r));return`<div class="bk" style="align-items:center"><input type="checkbox" data-spo="${i}"${r.on&&!dup?" checked":""}${dup?" disabled":""}><span style="flex:0 0 40px;width:40px">${fPost({...r,score:0})}</span><span class="bn"><b>${esc(r.title)}</b><small>${dup?"already in your list":esc([r.artist,r.album].filter(Boolean).join(" · "))}</small></span><select data-sps="${i}" style="width:62px;flex:0 0 auto"${dup?" disabled":""}>${[10,9,8,7,6,5,4,3,2,1].map(v=>`<option${v===r.score?" selected":""}>${v}</option>`).join("")}</select></div>`}).join("")+
+`<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" id="spcancel">Cancel</button><button class="go" id="spadd"${n?"":" disabled"}>Add ${n} song${n===1?"":"s"}</button></div>`}
+async function spAdd(){const have=new Set(FLM.map(fKey)),T=today(),ks=new Set(),rows=[];SPI.rows.forEach((r,i)=>{const k=fKey(r);if(!r.on||have.has(k)||ks.has(k))return;ks.add(k);
+rows.push({id:"f"+uid()+i,title:r.title,kind:"song",artist:r.artist,...(r.album?{album:r.album}:{}),year:r.year,poster:r.poster,genres:r.genres,status:"seen",score:r.score,seen:T,added:T,src:"spotify",...(r.sp?{sp:r.sp}:{}),o:Date.now()+i})});
+await wr(async()=>{await window.FB.batchSet("film",rows);SPI=null;spRender();$("fmspw").hidden=true;FF="music";FM2="song";render();toast("Added "+rows.length+" songs 🎵")})}
 function keyed(box,items,empty){if(!items.length){if(box._e!==empty){box.innerHTML=empty;box._e=empty}return}if(box._e!=null){box.innerHTML="";box._e=null}
 const old=new Map();[...box.children].forEach(n=>{if(n.dataset.k)old.set(n.dataset.k,n)});const t=document.createElement("template");
 items.forEach(([k,h],i)=>{let n=old.get(k);if(n&&n._h===h)old.delete(k);else{t.innerHTML=h.trim();n=t.content.firstElementChild;n.dataset.k=k;n._h=h;const o=old.get(k);if(o){o.remove();old.delete(k)}}if(box.children[i]!==n)box.insertBefore(n,box.children[i]||null)});old.forEach(n=>n.remove())}
@@ -899,15 +927,15 @@ await C.film.doc(f.id).update(u).catch(()=>{});if(m&&m.wd){const g=await wdGenre
 if(bad.length)toast("Fixed "+bad.length+" movies that were saved as shows")}
 function film(){setTimeout(filmFix1,500);const seen=FLM.filter(f=>f.status==="seen"),want=FLM.filter(f=>f.status==="want").sort((a,b)=>(b.o||0)-(a.o||0));
 fmDet();
-const top=seen.filter(f=>f.score).sort((a,b)=>b.score-a.score||((b.seen||"")>(a.seen||"")?1:-1)).slice(0,10);
+const top=seen.filter(f=>f.score&&inF(f)).sort((a,b)=>b.score-a.score||((b.seen||"")>(a.seen||"")?1:-1)).slice(0,10);
 $("fmtopw").hidden=!top.length;keyed($("fmtop"),top.map((f,i)=>[f.id,`<button class="fit" data-fopen="${f.id}">${fPost(f,`<span class="frk">${i+1}</span>`)}<span class="fnm">${esc(f.title)}</span><span class="fsub">${esc(fSub(f))}</span></button>`]),"");
-const gs=[...new Set(seen.filter(f=>FF==="all"||f.kind===FF).flatMap(f=>f.genres||[]))].sort();if(FG&&!gs.includes(FG))FG="";
+const gs=[...new Set(seen.filter(inF).flatMap(f=>f.genres||[]))].sort();if(FG&&!gs.includes(FG))FG="";
 $("fmg").innerHTML=`<option value="">All genres</option>`+gs.map(g=>`<option${g===FG?" selected":""}>${esc(g)}</option>`).join("");$("fmsort").value=FSORT;
-document.querySelectorAll("[data-ff]").forEach(b=>b.classList.toggle("on",b.dataset.ff===FF));
-const L2=seen.filter(f=>(FF==="all"||f.kind===FF)&&(!FG||(f.genres||[]).includes(FG))).sort(FSORT==="title"?(a,b)=>a.title.localeCompare(b.title):FSORT==="date"?(a,b)=>(b.o||0)-(a.o||0):(a,b)=>(b.score||0)-(a.score||0)||a.title.localeCompare(b.title));
+document.querySelectorAll("[data-ff]").forEach(b=>b.classList.toggle("on",b.dataset.ff===FF));$("fm2w").hidden=FF!=="music";document.querySelectorAll("[data-fm2]").forEach(b=>b.classList.toggle("on",b.dataset.fm2===FM2));
+const L2=seen.filter(f=>inF(f)&&(!FG||(f.genres||[]).includes(FG))).sort(FSORT==="title"?(a,b)=>a.title.localeCompare(b.title):FSORT==="date"?(a,b)=>(b.o||0)-(a.o||0):(a,b)=>(b.score||0)-(a.score||0)||a.title.localeCompare(b.title));
 $("fmcnt").textContent=L2.length?L2.length+(L2.length===1?" title":" titles"):"";
-keyed($("fmgrid"),L2.map(f=>[f.id,`<button class="fit" data-fopen="${f.id}">${fPost(f)}<span class="fnm">${esc(f.title)}</span><span class="fsub">${esc(fSub(f))}</span></button>`]),`<div class="mut sm" style="grid-column:1/-1">${seen.length?"Nothing matches this filter.":"Tap + Add to rate your first movie or show."}</div>`);
-keyed($("fmwant"),want.map(f=>[f.id,`<div class="bk"><span style="flex:0 0 54px;width:54px">${fPost(f)}</span><div class="bn"><b>${esc(f.title)}</b><small>${esc([fSub(f),(f.genres||[]).join(", ")].filter(Boolean).join(" · "))}</small><div class="row" style="margin-top:6px"><button class="go sm4" data-fopen="${f.id}">Watched it · Rate</button></div></div></div>`]),"<div class='mut sm'>Nothing here yet. Add with + Add → Want to watch.</div>")}
+keyed($("fmgrid"),L2.map(f=>[f.id,`<button class="fit" data-fopen="${f.id}">${fPost(f)}<span class="fnm">${esc(f.title)}</span><span class="fsub">${esc(fSub(f))}</span></button>`]),`<div class="mut sm" style="grid-column:1/-1">${seen.length?"Nothing matches this filter.":"Tap + Add to rate your first movie, show, song or album."}</div>`);
+keyed($("fmwant"),want.map(f=>[f.id,`<div class="bk"><span style="flex:0 0 54px;width:54px">${fPost(f)}</span><div class="bn"><b>${esc(f.title)}</b><small>${esc([fSub(f),(f.genres||[]).join(", ")].filter(Boolean).join(" · "))}</small><div class="row" style="margin-top:6px"><button class="go sm4" data-fopen="${f.id}">${isMu(f)?"Listened":"Watched it"} · Rate</button></div></div></div>`]),"<div class='mut sm'>Nothing here yet. Use + Add → Want to watch / listen.</div>")}
 const DMQ=matchMedia("(min-width:1000px)");function dhPlace(){const w=$("dhw"),t=DMQ.matches?$("dhl"):$("dcr");if(w&&t&&w.parentNode!==t)t.appendChild(w)}DMQ.addEventListener("change",dhPlace);
 function drums(){dhPlace();const tile=tileOf();
 // session card
@@ -1019,15 +1047,22 @@ else if(d.medit){MEDIT=d.medit==="1";navUI()}
 else if(t.id==="bkadd"){$("bkform").hidden=false;$("bks").focus()}
 else if(t.id==="bkclose"){$("bkform").hidden=true;$("bkres").innerHTML="";BKRES=[]}
 else if(t.id==="bksb")bkSearch()
+else if(t.id==="fmspb"){$("fmspw").hidden=false;$("fmform").hidden=true;$("fmpaste").hidden=true}
+else if(t.id==="sppick")$("spf").click()
+else if(t.id==="spclose"||t.id==="spcancel"){SPI=null;spRender();$("fmspw").hidden=true}
+else if(t.id==="spadd")spAdd()
+else if(d.fmode){FMODE=d.fmode;document.querySelectorAll("[data-fmode]").forEach(b=>b.classList.toggle("on",b.dataset.fmode===FMODE));$("fms").placeholder=FMODE==="song"?"Search a song (title, artist)":FMODE==="album"?"Search an album (title, artist)":"Search a movie or TV show";$("fmsrc").textContent=FMODE==="screen"?"Movies come from Wikipedia, shows from TVMaze (free, only your search words are sent).":"Music comes from MusicBrainz, covers from the Cover Art Archive (free, only your search words are sent).";$("fmres").innerHTML="";FMRES=[];$("fms").focus()}
+else if(d.fm2){FM2=d.fm2;render()}
+else if(d.fdrum){const f=FLM.find(x=>x.id===d.fdrum);if(f)wr(async()=>{await C.song.doc("s"+uid()).set({title:f.title,artist:f.artist||"",status:"learning",notes:"",o:Date.now()});toast("🥁 Added to your Drums songs");fmDet()})}
 else if(t.id==="fmpst"){$("fmpaste").hidden=false;$("fmform").hidden=true;$("fmpt").focus()}
 else if(t.id==="fmpgo"){if(!FPI||!FPI.busy)fpRun()}
 else if(t.id==="fpclose"||t.id==="fpcancel"){FPI=null;fpRender();$("fmpaste").hidden=true}
 else if(t.id==="fpadd")fpAdd()
-else if(t.id==="fmadd"){$("fmform").hidden=false;$("fms").focus()}
+else if(t.id==="fmadd"){$("fmform").hidden=false;$("fmspw").hidden=true;$("fmpaste").hidden=true;document.querySelectorAll("[data-fmode]").forEach(b=>b.classList.toggle("on",b.dataset.fmode===FMODE));$("fms").focus()}
 else if(t.id==="fmclose"){$("fmform").hidden=true;$("fmres").innerHTML="";FMRES=[]}
 else if(t.id==="fmsb")fmSearch()
 else if(d.fpick){const r=FMRES[+d.fpick];if(r)fmAdd(r,d.st)}
-else if(t.id==="fmman"){const ti=$("fmt").value.trim();if(!ti){toast("Add a title");return}fmAdd({title:ti,year:+$("fmy").value||0,kind:$("fmk").value,src:"manual"},$("fmst").value);$("fmt").value="";$("fmy").value=""}
+else if(t.id==="fmman"){const ti=$("fmt").value.trim();if(!ti){toast("Add a title");return}fmAdd({title:ti,year:+$("fmy").value||0,kind:$("fmk").value,artist:$("fmar").value.trim(),src:"manual"},$("fmst").value);$("fmt").value="";$("fmy").value="";$("fmar").value=""}
 else if(d.fopen)fmOpen(d.fopen)
 else if(d.fsc){FSC=+d.fsc;document.querySelectorAll("[data-fsc]").forEach(b=>b.classList.toggle("on",+b.dataset.fsc===FSC))}
 else if(t.id==="fdsave")fmSave()
@@ -1146,6 +1181,9 @@ if(d.delact)wr(()=>C.act.doc(d.delact).delete());else wr(async()=>{for(const a o
 document.addEventListener("change",e=>{const t=e.target,d=t.dataset;
 if(t.id==="dt"){if(t.value){D=t.value;render()}}
 else if(t.id==="fmg"){FG=t.value;render()}
+else if(t.id==="spf"){const fl=t.files&&t.files[0];t.value="";if(fl)fl.text().then(x=>{const rows=spParse(x);if(!rows||!rows.length)return toast("That doesn't look like an Exportify file");SPI={rows,name:fl.name.replace(/\.csv$/i,"").replace(/_/g," ")};spRender()})}
+else if(d.spo){if(SPI)SPI.rows[+d.spo].on=t.checked;spRender()}
+else if(d.sps){if(SPI)SPI.rows[+d.sps].score=+t.value}
 else if(d.fpo){if(FPI)FPI.rows[+d.fpo].on=t.checked;fpRender()}
 else if(t.id==="fmsort"){FSORT=t.value;render()}
 else if(t.id==="mnote"){const x=MD[D]||{},v=t.value.trim();if(v!==(x.note||""))saveMood(x.m||0,v)}

@@ -51,7 +51,7 @@ Firebase JS SDK (v10.12.2, loaded from gstatic) in the module script at the bott
 | `rudl` | `d<uid>` | `rud` (index in `RUDS`, PAS 40), `bpm`, `date`, `ts` |
 | `song` | `s<uid>` | `title`, `artist`, `status` (learning/solid/…; `SGNEXT` cycles), `notes`, `o` |
 | `sess` | `x<uid>` | `date`, `mins`, `blocks`, optional `note`, `ts` (drum practice sessions) |
-| `film` | `f<uid>` | `title`, `kind:"movie"|"tv"`, `year`, `poster` (URL), `genres` (array), `status:"seen"|"want"`, `score` (1–10), `review`, `added`, `seen` (date scored), `src` ("wiki"/"tvmaze"/"manual"), optional `wd` (Wikidata id), `o` |
+| `film` | `f<uid>` | `title`, `kind:"movie"|"tv"|"song"|"album"`, music: `artist`, `album` (songs), optional `mb` (MusicBrainz id) / `sp` (Spotify track URI), `year`, `poster` (URL), `genres` (array), `status:"seen"|"want"`, `score` (1–10), `review`, `added`, `seen` (date scored), `src` ("wiki"/"tvmaze"/"mb"/"spotify"/"manual"), optional `wd` (Wikidata id), `o` |
 | `cfg` | `prefs` | `pin` (4 pinned phone tabs), `hol` (show US holidays), `blocks` (drum session blocks), `ffix1` (film repair done) |
 
 Old `events` collection from the XP version is unused. The app seeds defaults once, when `grp`, `act`, `cfg` are all empty: Fitness (Run, Lift), Practice (Drums, Songwriting, Intentional Game), Learning (Reading), Vitality (Creatine, Water goal, Hit sleep goal), Work (empty). "Hit sleep goal" has `auto:"sleep"`. Creatine and Water goal have `nt:true`.
@@ -63,7 +63,7 @@ Old `events` collection from the XP version is unused. The app seeds defaults on
 - Manual test: Actions → Streak reminders → Run workflow (force = sends a test notification even if nothing is at risk)
 - A keep-alive step re-enables the workflow each run so GitHub doesn't pause it after 60 days
 
-## Views (`#bnav`: Today, Calendar, Books, Film & TV, Drums, Trends, PRs, Bills, Networth; `VIEW` holds the current one)
+## Views (`#bnav`: Today, Calendar, Books, Ratings, Drums, Trends, PRs, Bills, Networth; `VIEW` holds the current one)
 Phone tab bar = 4 pinned tabs (`cfg/prefs.pin`, default `PIN0` Today/Calendar/Bills/Books) + "••• More" (`#bmore`) opening a sheet (`#msheet`) with the rest; "Edit" in the sheet picks pins (max 4). Unpinned buttons get `.unp` (hidden on phones). Desktop sidebar shows all tabs.
 The "LIFE OF PIGE" header shows only on Today; other tabs have a page title (`.pg`). Footer (signed in as, Back up, Restore, Sign out) sits under every tab.
 
@@ -86,7 +86,11 @@ The "LIFE OF PIGE" header shows only on Today; other tabs have a page title (`.p
 - ⇩ Goodreads: import the Goodreads CSV export (My Books → Import and export → Export library), preview with checkboxes, saved via `FB.batchSet`
 - Missing covers fill themselves (`coverFix`, runs after the `book` snapshot): books with no cover or an ISBN cover that fails to load get an Open Library search (title+author, then shorter title); marks `cvk:1` so each book is checked once. Favorite quotes card (`#bkq`) scrolls inside (max 440px)
 
-**Film & TV** (view id `film`, 🎞️, under More on phones by default)
+**⭐ Ratings** (view id still `film`, collection `film`; was "Film & TV". Movies, TV shows, songs and albums, one 1–10 scale. No artists, on purpose)
+- Music: + Add has a mode switch (`FMODE`: 🎬 Movie / TV, 🎵 Song, 💿 Album). Songs/albums search MusicBrainz (`mbFind`: recording / release-group search, deduped by title+artist, genres from MusicBrainz tags via `gClean`), cover art from coverartarchive.org/release-group/<id>/front-250 (square tiles, `.fpo.sq`). Manual add has an artist box. Duplicate key `fKey`: title+artist+kind for music, title+year+kind for screen
+- **⇩ Spotify**: import an Exportify CSV (exportify.app → Export a playlist). `spParse` reads Track Name, Artist Name(s), Album Name, Album Release Date, Album Image URL, Genres; preview (`SPI`) with checkboxes and a score dropdown per song (default 10); saved as rated songs with `FB.batchSet`, then the view jumps to Music → Songs. Meant for the user's 10/10 playlist
+- Filters: All / Movies / TV / Music (`FF`), Music adds All music / Songs / Albums (`FM2`, `#fm2w`); `inF()` drives the Top 10, genre list and grid. "⭐ Rated" grid; "🔖 Want to watch / listen" list ("Listened · Rate" for music). Song detail card has "🥁 Learn on drums" (adds to the Drums `song` collection as Learning; shows "On your Drums song list" when the title is already there)
+- Movies & TV (below):
 - + Add: one search box. Movies from Wikipedia (search API, `pilicense=any` thumbnails for posters, results kept only when the description says "film" and isn't a person/soundtrack/etc.), shows from TVMaze (posters, genres). Movie genres are fetched after adding from Wikidata P136 (`wdGenres`, cleaned by `gClean`: "science fiction film" → "Sci-fi"). Or type it in (title, year, movie/TV, seen/want). **⇩ Paste list** (`fpParse`/`fpRun`): one title per line, score at the end ("Inception (2010) 9/10", "Breaking Bad [TV] 10"; decimals round; no score = watchlist); each line is looked up: unmarked lines are movies only (Wikipedia; exact normalized title, then a near match, then the top result, shown as "you typed …" in the preview), lines marked TV use TVMaze only, preview with checkboxes, unmatched lines are added as typed, saved with `FB.batchSet`, then genres fetched. Duplicates (title+year+kind) open the existing entry
 - Detail card (`#fmdet`, `FSEL`): Movie / TV show switch (`data-fkind`), editable genres, 1–10 score buttons (`FSC`), short review, Move to watchlist, Delete (two taps). Saving a score marks it seen
 - 🏆 Top 10 strip (by score), "Watched" poster grid with score badges (gold 9–10, mint 7–8, yellow 5–6, pink below), All/Movies/TV filter (`FF`), genre filter (`FG`), sort by score/date added/title (`FSORT`). 🔖 Watchlist with "Watched it · Rate"
