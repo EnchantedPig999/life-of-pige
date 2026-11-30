@@ -229,7 +229,9 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 </div>
 </div>
 <div id="calv" hidden>
-<div class="row" style="justify-content:space-between"><div class="pg">CALENDAR</div><button class="go" data-eadd="1">+ Add event</button></div>
+<div class="row" style="justify-content:space-between"><div class="pg">CALENDAR</div><div class="row"><button class="ghost" id="eimpb">⇩ Import</button><button class="go" data-eadd="1">+ Add event</button></div></div>
+<input type="file" id="eimpf" accept=".ics,.vcf,text/calendar,text/vcard,text/x-vcard" multiple hidden>
+<div class="card" id="eimp" hidden></div>
 <div class="cols"><div class="col">
 <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><b id="eml" style="font-family:Sora,Outfit,Arial,sans-serif;font-size:17px"></b><div class="row"><button class="ic sm2" data-em="-1">‹</button><button class="ic sm2" data-em="0">Today</button><button class="ic sm2" data-em="1">›</button></div></div><div id="ecg"></div></div>
 <div class="card" id="eform" hidden>
@@ -561,6 +563,43 @@ if(!title||!date)return toast("Enter a title and date");if(!allDay&&!start)retur
 const o={title,date,allDay,rep:$("efr").value,cat:$("efc").value,...(allDay?{}:{start,...(end?{end}:{})}),...($("efl").value.trim()?{loc:$("efl").value.trim()}:{}),...($("efn").value.trim()?{note:$("efn").value.trim()}:{})};
 const id=EFORM==="new"?"e"+uid():EFORM,old=EV.find(x=>x.id===id);o.o=old&&old.o||Date.now();
 wr(async()=>{await C.ev.doc(id).set(o);EFORM=null;$("eform").hidden=true;ESEL=date;EM=date.slice(0,7);toast("Event saved");render()})}
+// ---- Import: .ics (calendar events with repeats) and .vcf (contact birthdays). Parsed in the browser; only the event fields are saved ----
+let EIMP=null;
+const icsUnfold=t=>t.replace(/\r\n/g,"\n").replace(/\n[ \t]/g,""),icsText=v=>(v||"").replace(/\\n/gi," ").replace(/\\([,;\\])/g,"$1").trim();
+// "20260105T090000Z" / "20260105T090000" / "20260105" -> {date, time|null}; UTC times are converted to this device's local time
+function icsDT(params,v){if(!v)return null;const m=v.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})\d{0,2}(Z)?)?/);if(!m)return null;
+if(!m[4]||/VALUE=DATE(?!-)/.test(params))return{date:`${m[1]}-${m[2]}-${m[3]}`,time:null};
+if(m[6]){const d=new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]));return{date:iso(d),time:z(d.getHours())+":"+z(d.getMinutes())}}
+return{date:`${m[1]}-${m[2]}-${m[3]}`,time:m[4]+":"+m[5]}}
+function parseICS(txt){const out=[],skipped={daily:0,other:0,past:0},T=today(),DAYS=["SU","MO","TU","WE","TH","FR","SA"];
+for(const blk of icsUnfold(txt).split("BEGIN:VEVENT").slice(1)){const body=blk.split("END:VEVENT")[0],f={};
+body.split("\n").forEach(l=>{const i=l.indexOf(":");if(i<0)return;const k=l.slice(0,i),v=l.slice(i+1),name=k.split(";")[0].toUpperCase();if(!(name in f))f[name]={p:k,v}});
+const st=f.DTSTART&&icsDT(f.DTSTART.p,f.DTSTART.v);if(!st||!f.SUMMARY)continue;const en=f.DTEND&&icsDT(f.DTEND.p,f.DTEND.v);
+const rr=Object.fromEntries((f.RRULE?f.RRULE.v:"").split(";").filter(Boolean).map(x=>x.split("="))),iv=+(rr.INTERVAL||1);
+let rep="";if(f.RRULE){if(rr.FREQ==="YEARLY"&&iv===1)rep="yearly";else if(rr.FREQ==="MONTHLY"&&iv===1&&!/\d[A-Z]{2}/.test(rr.BYDAY||""))rep="monthly";else if(rr.FREQ==="WEEKLY"&&iv<=2)rep=iv===2?"biweekly":"weekly";else{rr.FREQ==="DAILY"?skipped.daily++:skipped.other++;continue}}
+const until=rr.UNTIL&&icsDT("",rr.UNTIL);if(until&&until.date<T){skipped.past++;continue}if(!rep&&st.date<T){skipped.past++;continue}
+const base={title:icsText(f.SUMMARY.v).slice(0,120),allDay:!st.time,rep,cat:/birthday/i.test(f.SUMMARY.v)?"Family":"Personal",...(st.time?{start:st.time,...(en&&en.time&&en.date===st.date&&en.time>st.time?{end:en.time}:{})}:{}),...(f.LOCATION&&icsText(f.LOCATION.v)?{loc:icsText(f.LOCATION.v).slice(0,120)}:{})};
+// weekly on several days (e.g. BYDAY=MO,WE) -> one weekly event per day
+const bd=rep&&rep!=="monthly"&&rep!=="yearly"&&rr.BYDAY?rr.BYDAY.split(",").map(x=>DAYS.indexOf(x.slice(-2))).filter(x=>x>=0):[];
+if(bd.length>1||(bd.length===1&&bd[0]!==pd(st.date).getDay()))bd.forEach(w=>{const dd=addD(st.date,(w-pd(st.date).getDay()+7)%7);out.push({...base,date:dd})});else out.push({...base,date:st.date})}
+return{items:out,skipped}}
+// vCard: keep only the name and birthday (BDAY: 1990-05-04, 19900504, --0504, --05-04; Apple's 1604 = no year)
+function parseVCF(txt){const out=[];for(const c of icsUnfold(txt).split(/BEGIN:VCARD/i).slice(1)){const fn=(c.match(/^FN[^:\n]*:(.*)$/mi)||[])[1],bd=(c.match(/^BDAY[^:\n]*:(.*)$/mi)||[])[1];if(!fn||!bd)continue;
+const m=bd.trim().match(/^(?:(\d{4})|--)-?(\d{2})-?(\d{2})/);if(!m)continue;const y=m[1]&&+m[1]>1900&&m[1]!=="1604"?m[1]:"2000";
+out.push({title:"🎂 "+icsText(fn).slice(0,80)+"'s birthday",date:`${y}-${m[2]}-${m[3]}`,allDay:true,rep:"yearly",cat:"Family"})}return{items:out,skipped:{}}}
+async function eimpFiles(files){let items=[],sk={daily:0,other:0,past:0};
+for(const f of files){const t=await f.text(),r=/BEGIN:VCALENDAR/i.test(t)?parseICS(t):/BEGIN:VCARD/i.test(t)?parseVCF(t):{items:[],skipped:{}};items=items.concat(r.items);for(const k in r.skipped)sk[k]+=r.skipped[k]}
+const key=e=>(e.title+"|"+e.date+"|"+(e.start||"")).toLowerCase(),have=new Set(EV.map(key)),seen=new Set();
+items=items.filter(e=>{const k=key(e);if(seen.has(k))return false;seen.add(k);return true}).map(e=>({...e,dup:have.has(key(e)),on:!have.has(key(e))}));
+items.sort((a,b)=>(b.rep?1:0)-(a.rep?1:0)||a.title.localeCompare(b.title));EIMP={items,sk};renderImp();$("eimp").scrollIntoView({behavior:"smooth",block:"start"})}
+function renderImp(){const c=$("eimp");if(!EIMP){c.hidden=true;return}c.hidden=false;const{items,sk}=EIMP,n=items.filter(x=>x.on).length;
+const pl=(n,w)=>n+" "+w+(n===1?"":"s"),note=[sk.daily?pl(sk.daily,"daily repeat"):"",sk.other?pl(sk.other,"unusual repeat"):"",sk.past?pl(sk.past,"past event"):""].filter(Boolean).join(", ");
+c.innerHTML=`<div class="row" style="justify-content:space-between"><b>Import preview</b><span class="sm mut">${items.length} found${note?" · skipped "+note:""}</span></div>
+${items.length?`<div class="row" style="margin:8px 0"><button class="ghost sm" data-iall="1">Select all</button><button class="ghost sm" data-iall="0">None</button><button class="ghost sm" data-irep="1">Only repeating</button></div>
+<div style="max-height:360px;overflow-y:auto">${items.map((e,i)=>`<label class="fr" style="cursor:pointer"><input type="checkbox" data-ii="${i}"${e.on?" checked":""}><span style="flex:1;min-width:0">${esc(e.title)}<small class="mut" style="display:block">${e.rep?"🔁 "+REPL[e.rep]+" · ":""}${e.rep==="yearly"?MONS[+e.date.slice(5,7)-1]+" "+(+e.date.slice(8)):fd(e.date)}${e.start?" · "+t12(e.start):" · all day"}${e.dup?" · already in calendar":""}</small></span></label>`).join("")}</div>`:"<div class='mut sm' style='margin-top:6px'>No events or birthdays found in that file.</div>"}
+<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" data-icancel="1">Cancel</button>${items.length?`<button class="go" data-ido="1"${n?"":" disabled"}>Import ${n} event${n===1?"":"s"}</button>`:""}</div>`}
+async function eimpDo(){const sel=EIMP.items.filter(x=>x.on);let o=Date.now();
+await wr(async()=>{for(const e of sel){const{dup,on,...rec}=e;await C.ev.doc("e"+uid()+Math.random().toString(36).slice(2,6)).set({...rec,src:"import",o:o++})}EIMP=null;renderImp();toast("Imported "+sel.length+" event"+(sel.length===1?"":"s"));render()})}
 // Desktop-only greeting header (hidden on phones)
 function dhead(){const h=new Date().getHours(),n=A.filter(a=>done(a,D)).length,best=Math.max(0,...A.map(streak)),rk=A.filter(risk).length;
 $("dhi").textContent=(h<12?"Good morning":h<17?"Good afternoon":"Good evening")+", Cameron 👋";
@@ -655,6 +694,11 @@ else if(d.em){if(d.em==="0"){ESEL=today();EM=ESEL.slice(0,7)}else{EM=addM(EM,+d.
 else if(d.eadd){if(VIEW!=="calv"){VIEW="calv";render()}eopen(null,ESEL)}
 else if(d.eedit){const e=EV.find(x=>x.id===d.eedit);if(e){if(VIEW!=="calv"){VIEW="calv";ESEL=d.ed;EM=d.ed.slice(0,7);render()}eopen(e)}}
 else if(d.esave)esave()
+else if(t.id==="eimpb")$("eimpf").click()
+else if(d.iall){EIMP.items.forEach(x=>x.on=d.iall==="1");renderImp()}
+else if(d.irep){EIMP.items.forEach(x=>x.on=!!x.rep&&!x.dup);renderImp()}
+else if(d.icancel){EIMP=null;renderImp()}
+else if(d.ido)eimpDo()
 else if(d.ecancel){EFORM=null;$("eform").hidden=true;ARM=null}
 else if(d.edel){if(ARM!=="e"+EFORM){ARM="e"+EFORM;t.textContent="Tap again to delete";return}const id=EFORM;ARM=null;EFORM=null;$("eform").hidden=true;wr(async()=>{await C.ev.doc(id).delete();toast("Event deleted")})}
 else if(t.id==="ysb"){YTOK?ysync():yconnect()}
@@ -726,6 +770,8 @@ else if(d.bmon)wr(()=>C.bill.doc(d.bmon).update({month:+t.value}))
 else if(d.bcat)wr(()=>C.bill.doc(d.bcat).update({cat:t.value}))
 else if(d.bauto)wr(()=>C.bill.doc(d.bauto).update({auto:t.checked}))
 else if(t.id==="efa")$("eftimes").hidden=t.checked
+else if(t.id==="eimpf"){const fs=[...t.files];t.value="";if(fs.length)eimpFiles(fs)}
+else if(d.ii){EIMP.items[+d.ii].on=t.checked;const b=document.querySelector("[data-ido]"),n=EIMP.items.filter(x=>x.on).length;if(b){b.textContent="Import "+n+" event"+(n===1?"":"s");b.disabled=!n}}
 else if(t.id==="remh"){if(PUSH&&PUSH.on)wr(async()=>{await C.push.doc("main").update({hour:+t.value});toast("Reminder time saved")})}
 else if(t.id==="rsf"){const f=t.files&&t.files[0];t.value="";if(f)restore(f)}
 else if(d.ren){const v=t.value.trim();if(v)wr(()=>C.act.doc(d.ren).update({name:v}))}
