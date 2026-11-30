@@ -58,7 +58,7 @@ The "LIFE OF PIGE" header shows only on Today; other tabs have a page title (`.p
 
 **Today**
 - "Today's progress" card: half-gauge (share of all tasks done on the open date, gold at 100%) with the day's mood face in the middle, tasks done and time logged under it. Date navigator in the card header (‹ date ›; tapping the date opens a date picker); "Back to today" when on another day
-- "📅 Today's events" card (`tev`, right after the progress card): events on the open date; on today with nothing scheduled it shows tomorrow's; hidden when empty. Tapping an event or "Calendar ›" opens the Calendar tab on that day
+- "📅 Today's events" card (`tev`, right after the progress card, always shown): events on the open date; with none, "Nothing planned" plus the next upcoming event ("Next up · Tomorrow" or the date, searching up to a year ahead); with no events at all, a "+ Add an event" button. Tapping an event or "Calendar ›" opens the Calendar tab on that day
 - "How's today?" mood card: 5 emoji faces (😫😕😐🙂😄, tap again to clear) plus an optional note (saves on blur; skips re-render while the note is focused)
 - Red "last day to save your streak" box
 - Group tiles (pastel, one per group): done/total, top current streak in that group, progress bar, ⚠️ when a task in it is at risk. Tapping a tile selects it (`GSEL`) and the checklist shows only that group. "Edit lists" shows all groups for editing

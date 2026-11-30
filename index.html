@@ -209,7 +209,7 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div id="dhead" class="dsk"><div><h1 id="dhi"></h1><div id="dsub"></div></div><div id="dchip"></div></div>
 <div class="col">
 <div class="card"><div class="gh2"><span>Today's progress</span><span class="dnav"><button class="ic sm2" id="prev">‹</button><label class="dl"><span id="dtl"></span><input type="date" id="dt" aria-label="Pick a date"></label><button class="ic sm2" id="next">›</button></span></div><div id="ring"></div><div style="text-align:center"><button class="ghost" id="tdy" hidden style="margin-top:8px">Back to today</button></div></div>
-<div class="card" id="tev" hidden></div>
+<div class="card" id="tev"></div>
 <div class="card" id="mood"></div>
 <div id="streaks"></div>
 </div><div class="col">
@@ -550,10 +550,12 @@ $("edl").textContent=dlong(ESEL)+(ESEL===T?" · Today":"");
 const ds=evsOn(ESEL);$("eday").innerHTML=(ds.length?ds.map(e=>evRow(e,ESEL)).join(""):"<div class='mut sm'>Nothing planned.</div>")+`<button class="ghost" data-eadd="1" style="margin-top:10px">+ Add on this day</button>`;
 let u="";for(let i=0;i<14;i++){const d=addD(T,i),es=evsOn(d);if(es.length)u+=`<div class="edh">${i===0?"Today":i===1?"Tomorrow":dlong(d)}</div>`+es.map(e=>evRow(e,d)).join("")}
 $("eup").innerHTML=u||"<div class='mut sm'>No events in the next 14 days.</div>"}
-// Today tab card: events on the open date; on today with none left, tomorrow's
-function tev(){const T=today();let d=D,es=evsOn(d),lab=d===T?"Today's events":"Events · "+fd(d);
-if(!es.length&&D===T){d=addD(T,1);es=evsOn(d);lab="Tomorrow"}
-$("tev").hidden=!es.length;if(es.length)$("tev").innerHTML=`<div class="row" style="justify-content:space-between"><div class="lab" style="margin:0">📅 ${lab}</div><button class="x sm" data-view="calv" data-eday="${d}">Calendar ›</button></div>`+es.map(e=>evRow(e,d)).join("")}
+// Today tab card (always shown): events on the open date; when there are none, "Nothing planned" plus the next upcoming event
+function tev(){const T=today(),es=evsOn(D),lab=D===T?"Today's events":"Events · "+fd(D);let body;
+if(es.length)body=es.map(e=>evRow(e,D)).join("");
+else{let nd=null,ne=null;for(let i=1;i<=366&&!nd;i++){const d=addD(D,i),x=evsOn(d);if(x.length){nd=d;ne=x}}
+body=`<div class="mut sm" style="padding:6px 0 2px">Nothing planned${D===T?" today":""}.</div>`+(nd?`<div class="edh" style="padding-top:8px">Next up · ${nd===addD(T,1)?"Tomorrow":dlong(nd)}</div>`+ne.map(e=>evRow(e,nd)).join(""):`<button class="ghost" data-eadd="1" style="margin-top:8px">+ Add an event</button>`)}
+$("tev").hidden=false;$("tev").innerHTML=`<div class="row" style="justify-content:space-between"><div class="lab" style="margin:0">📅 ${lab}</div><button class="x sm" data-view="calv" data-eday="${D}">Calendar ›</button></div>`+body}
 function eopen(e,d){EFORM=e?e.id:"new";$("eform").hidden=false;$("eftl").textContent=e?"Edit event":"New event";$("efdel").hidden=!e;$("efdel").textContent="Delete";
 $("eft").value=e?e.title:"";$("efd").value=e?e.date:(d||ESEL||today());$("efa").checked=e?!!e.allDay:false;$("efs").value=e?e.start||"":"";$("efe").value=e?e.end||"":"";
 $("efr").value=e?e.rep||"":"";$("efc").value=e?e.cat||"Personal":"Personal";$("efl").value=e?e.loc||"":"";$("efn").value=e?e.note||"":"";$("eftimes").hidden=$("efa").checked;$("efdl").textContent=$("efr").value?"Starts":"Date";
