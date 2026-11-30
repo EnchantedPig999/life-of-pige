@@ -533,7 +533,7 @@ $("rsb").textContent=ARM==="restore"?"Tap again: replaces ALL data":"Restore"}
 async function seed(){await wr(async()=>{let o=0;for(let gi=0;gi<DEF.length;gi++){await C.grp.doc("g"+gi).set({name:DEF[gi][0],o:++o});for(let ai=0;ai<DEF[gi][1].length;ai++){const nm=DEF[gi][1][ai],x={name:nm,g:"g"+gi,o:++o};if(nm==="Hit sleep goal")x.auto="sleep";if(nm==="Creatine"||nm==="Water goal")x.nt=true;await C.act.doc("a"+gi+"_"+ai).set(x)}}await C.cfg.doc("seeded").set({v:1})})}
 const uid=()=>Date.now()+""+Math.floor(Math.random()*1000);
 // ---- YNAB sync (read-only, browser only). OAuth implicit grant: the 2-hour token lives only in memory and is never saved ----
-const YNAB_CLIENT_ID="";   // public OAuth app id from app.ynab.com/settings/developer (not a secret)
+const YNAB_CLIENT_ID="4aPE9C78cKR14wPghTFgUPAPN5lVWfDbCm2xs2gsSHM";   // public OAuth app id from app.ynab.com/settings/developer (not a secret)
 const YAPI="https://api.ynab.com/v1",YREDIR=location.origin+location.pathname,YASSET=["checking","savings","cash","otherAsset"];
 let YTOK=null,YSYNC=null,YBUSY=false;
 (()=>{const h=new URLSearchParams(location.hash.slice(1)),tk=h.get("access_token");if(!tk)return;
