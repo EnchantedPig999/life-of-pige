@@ -854,13 +854,13 @@ if(/[\[(]\s*(tv|tv show|show|series)\s*[\])]/i.test(t)){tv=true;t=t.replace(/[\[
 if(/[-–|,]\s*(tv|tv show|show|series)\s*$/i.test(t)){tv=true;t=t.replace(/[-–|,]\s*(tv|tv show|show|series)\s*$/i,"")}
 const y=t.match(/[\[(]\s*((?:18|19|20)\d\d)\s*[\])]/)||t.match(/[\s,\-–]+((?:19|20)\d\d)\s*$/);if(y&&+y[1]<=new Date().getFullYear()+2){year=+y[1];t=t.replace(y[0]," ")}
 t=t.replace(/[\s,:\t\-–|]+$/,"").replace(/\s+/g," ").trim();return t?{q:t,tv,score,year}:null}).filter(Boolean)}
-const fpBest=(rs,q,y)=>{if(!rs||!rs.length)return null;const n=nrm(q),ex=rs.filter(r=>nrm(r.title)===n);const pool=ex.length?ex:[];if(y){const yy=pool.find(r=>r.year===y)||rs.find(r=>r.year===y&&nrm(r.title).includes(n));if(yy)return yy}return pool[0]||null};
+const fpBest=(rs,q,y,loose)=>{if(!rs||!rs.length)return null;const n=nrm(q),ex=rs.filter(r=>nrm(r.title)===n);if(y){const yy=ex.find(r=>r.year===y)||rs.find(r=>r.year===y&&(nrm(r.title).includes(n)||n.includes(nrm(r.title))));if(yy)return yy}if(ex.length)return ex[0];
+if(!loose)return null;const near=rs.find(r=>{const t=nrm(r.title);return t.length>2&&(t.includes(n)||n.includes(t))});return near||(y||loose!=="any"?null:rs[0])};
 async function fpRun(){const rows=fpParse($("fmpt").value);if(!rows.length){toast("Paste at least one title");return}
 FPI={rows:rows.map(r=>({...r,m:null,on:true,done:false})),busy:true};fpRender();
 for(let i=0;i<FPI.rows.length;i++){if(!FPI)return;const r=FPI.rows[i];let m=null;
-if(!r.tv){m=fpBest(await wikiFind(r.q+(r.year?" "+r.year:"")+" film",8),r.q,r.year)}
-if(!m){const tvr=await tvFind(r.q,5);m=fpBest(tvr,r.q,r.year);if(!m&&r.tv&&tvr&&tvr.length)m=tvr[0]}
-if(!m&&!r.tv){m=fpBest(await wikiFind(r.q+" film",8),r.q,0)}
+if(r.tv){const tvr=await tvFind(r.q,5);m=fpBest(tvr,r.q,r.year)||(tvr&&tvr[0])||null}
+else{m=fpBest(await wikiFind(r.q+(r.year?" "+r.year:"")+" film",8),r.q,r.year,"any");if(!m&&r.year)m=fpBest(await wikiFind(r.q+" film",8),r.q,0,"any")}
 r.m=m;r.done=true;fpRender();await new Promise(z=>setTimeout(z,250))}
 if(FPI){FPI.busy=false;fpRender()}}
 const fpItem=r=>{const b=r.m||{title:r.q,kind:r.tv?"tv":"movie",year:r.year,poster:"",genres:[],src:"manual"};return{...b,year:b.year||r.year||0}};
@@ -880,7 +880,7 @@ if(st==="seen")fmOpen(id,o);
 if(f.wd&&!(f.genres||[]).length){const g=await wdGenres(f.wd);if(g.length)wr(()=>C.film.doc(id).update({genres:g}))}}
 function fmOpen(id,o){FSEL=id;const f=o||FLM.find(x=>x.id===id)||{};FSC=f.score||0;fmDet(o?{id,...o}:null);$("fmdet").scrollIntoView({behavior:"smooth",block:"center"})}
 function fmDet(fo){const c=$("fmdet"),f=fo||FLM.find(x=>x.id===FSEL);c.hidden=!f;if(!f){FSEL=null;return}
-const h=`<div class="fdt">${fPost({...f,score:0})}<div style="flex:1;min-width:0"><b style="font-size:18px">${esc(f.title)}</b><div class="sm mut">${esc(fSub(f))}${f.status==="want"?" · 🔖 on your watchlist":""}</div>
+const h=`<div class="fdt">${fPost({...f,score:0})}<div style="flex:1;min-width:0"><b style="font-size:18px">${esc(f.title)}</b><div class="sm mut">${esc(fSub(f))}${f.status==="want"?" · 🔖 on your watchlist":""}</div><div class="seg" style="margin:8px 0 0;max-width:220px"><button class="tb${f.kind!=="tv"?" on":""}" data-fkind="movie">Movie</button><button class="tb${f.kind==="tv"?" on":""}" data-fkind="tv">TV show</button></div>
 <input id="fdg" value="${esc((f.genres||[]).join(", "))}" placeholder="Genres (comma separated)" style="width:100%;margin-top:8px"></div></div>
 <div class="lab" style="margin-top:12px">Your score</div><div class="scb">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="ghost${FSC===n?" on":""}" data-fsc="${n}">${n}</button>`).join("")}</div>
 <textarea id="fdr" rows="3" placeholder="Short review (optional)">${esc(f.review||"")}</textarea>
@@ -892,7 +892,12 @@ wr(async()=>{await C.film.doc(f.id).update({genres:g,review:rv,score:FSC,status:
 function keyed(box,items,empty){if(!items.length){if(box._e!==empty){box.innerHTML=empty;box._e=empty}return}if(box._e!=null){box.innerHTML="";box._e=null}
 const old=new Map();[...box.children].forEach(n=>{if(n.dataset.k)old.set(n.dataset.k,n)});const t=document.createElement("template");
 items.forEach(([k,h],i)=>{let n=old.get(k);if(n&&n._h===h)old.delete(k);else{t.innerHTML=h.trim();n=t.content.firstElementChild;n.dataset.k=k;n._h=h;const o=old.get(k);if(o){o.remove();old.delete(k)}}if(box.children[i]!==n)box.insertBefore(n,box.children[i]||null)});old.forEach(n=>n.remove())}
-function film(){const seen=FLM.filter(f=>f.status==="seen"),want=FLM.filter(f=>f.status==="want").sort((a,b)=>(b.o||0)-(a.o||0));
+let FFIX=false;async function filmFix1(){const P=prefs();if(FFIX||P.ffix1||!seen.ready)return;FFIX=true;await setPref({ffix1:1});const bad=FLM.filter(f=>f.kind==="tv"&&(f.o||0)<1796080479652);
+for(const f of bad){let m=null;try{m=fpBest(await wikiFind(f.title+" film",8),f.title,0,true)}catch(e){}
+const u=m?{kind:"movie",title:m.title,year:m.year||0,poster:m.poster||"",genres:[],src:"wiki",...(m.wd?{wd:m.wd}:{})}:{kind:"movie",poster:"",genres:[],year:0,src:"manual"};
+await C.film.doc(f.id).update(u).catch(()=>{});if(m&&m.wd){const g=await wdGenres(m.wd);if(g.length)await C.film.doc(f.id).update({genres:g}).catch(()=>{})}await new Promise(z=>setTimeout(z,250))}
+if(bad.length)toast("Fixed "+bad.length+" movies that were saved as shows")}
+function film(){setTimeout(filmFix1,500);const seen=FLM.filter(f=>f.status==="seen"),want=FLM.filter(f=>f.status==="want").sort((a,b)=>(b.o||0)-(a.o||0));
 fmDet();
 const top=seen.filter(f=>f.score).sort((a,b)=>b.score-a.score||((b.seen||"")>(a.seen||"")?1:-1)).slice(0,10);
 $("fmtopw").hidden=!top.length;keyed($("fmtop"),top.map((f,i)=>[f.id,`<button class="fit" data-fopen="${f.id}">${fPost(f,`<span class="frk">${i+1}</span>`)}<span class="fnm">${esc(f.title)}</span><span class="fsub">${esc(fSub(f))}</span></button>`]),"");
@@ -1030,6 +1035,7 @@ else if(t.id==="fdclose"){FSEL=null;ARM=null;render()}
 else if(d.fwant)wr(async()=>{await C.film.doc(d.fwant).update({status:"want"});FSEL=null;render()})
 else if(d.fdel){const k="f"+d.fdel;if(ARM!==k){ARM=k;fmDet();return}ARM=null;FSEL=null;wr(()=>C.film.doc(d.fdel).delete())}
 else if(d.ff){FF=d.ff;render()}
+else if(d.fkind){const f=FLM.find(x=>x.id===FSEL);if(f&&f.kind!==d.fkind)wr(()=>C.film.doc(f.id).update({kind:d.fkind}))}
 else if(d.bkpick){const r=BKRES[+d.bkpick];if(r)bkAdd(r,d.sh,"ol")}
 else if(t.id==="bkman"){const title=$("bkt").value.trim();if(!title)return toast("Enter a title");bkAdd({title,author:$("bka").value.trim(),pages:parseInt($("bkp").value)||0},$("bksh").value,"manual");$("bkt").value=$("bka").value=$("bkp").value=""}
 else if(d.bklog){BKLOG=d.bklog+d.w;BKFIN=null;render();setTimeout(()=>{const x=$("lgv"+d.w+d.bklog);if(x)x.focus()},50)}
