@@ -22,7 +22,7 @@ Personal daily-activity tracker for Cameron, built phone-first. Single self-cont
 - Colors with meaning: orange `#ffb454` for streaks, gold `#ffd45e` for PRs, red-tint for the streak warning
 - Phone-first (iPhone, Safari). Safe-area padding is in place. Add to home screen from Safari (Share → Add to Home Screen); opens full-screen
 - Units: lbs, miles, weeks start Monday. Page title/header: "Life of Pige"
-- User prefers short responses
+- User prefers short responses. Call the user "big dog". Only free solutions (no paid APIs/AI). Interview before big builds and ask "ready to build?"
 
 ## Storage layer
 Firebase JS SDK (v10.12.2, loaded from gstatic) in the module script at the bottom of `index.html`. Email/password auth (sign-up is turned off in Firebase and there is no Create account button; single user only); Firestore with offline cache. Data lives at `users/<uid>/<collection>/<docId>`. The module calls `startApp(col, email)`; `col(name)` returns an object with `.doc(id).set/update/delete` and `.onSnapshot(cb)`, where `cb` gets `{docs:[{id,data()}], fresh, changed}`. Seeding only happens once the server (not the offline cache) confirms `grp`, `act`, `cfg` are empty. Footer has Back up (downloads JSON of all collections) and Restore (two taps; replaces all data with a backup file). Backup format: `{app:"life-of-pige", v:1, exported, data:{<collection>:[{id,...fields}]}}`.
@@ -43,17 +43,27 @@ Firebase JS SDK (v10.12.2, loaded from gstatic) in the module script at the bott
 | `bill` | `b<uid>` | `name`, `amt` (for "twice": the monthly total), `freq:"monthly"|"twice"|"every"|"yearly"`, `day` (1–31, clamped to short months), `day2` (twice only), `every` (2–11) + `start` ("YYYY-MM" first due month) for "every", `month` (1–12, yearly only), `cat`, `auto` (autopay), optional `extra` (planned extra principal per payment), optional loan fields `lbal` (balance left as of `lasof`, ms timestamp), `lstart` (largest balance entered, for % paid), `apr` (interest rate %), `since` (date added), `o` |
 | `ev` | `e<uid>` | `title`, `date` (start date), `allDay`, `start`/`end` ("HH:MM", timed only), `rep` (""/"weekly"/"biweekly"/"monthly"/"yearly"), `cat` (Personal/Work/Social/Health/Family/Other), optional `loc`, `note`, `src:"import"` on imported events, `o` |
 | `paid` | `<billId>_<dueDate>` | `bill`, `name`, `due`, `amt` (base payment), optional `extra` (extra principal paid), `at` (date marked paid), `ts` (ms timestamp) |
+| `book` | `k<uid>` | `title`, `author`, `pages`, `cover` (URL), `status:"want"|"reading"|"read"`, `started`, `prog` (page or %), `mode:"page"|"pct"`, `dateRead`, `rating` (1–5), optional `review`, `src` ("ol" Open Library / "gr" Goodreads / manual), `o` |
+| `rlog` | `r<uid>` | `book`, `date`, `pages` (delta), `mins`, `ts` (reading progress entries) |
+| `quote` | `u<uid>` | `text`, `book` (id, "" = other), `title`, optional `page`, `o` |
+| `review` | `<monday>` | `wk`, `good`, `slip`, `next`, `focus` (act ids), `at` |
+| `focus` | `<monday>` | `acts` (up to 3 act ids for that week) |
+| `rudl` | `d<uid>` | `rud` (index in `RUDS`, PAS 40), `bpm`, `date`, `ts` |
+| `song` | `s<uid>` | `title`, `artist`, `status` (learning/solid/…; `SGNEXT` cycles), `notes`, `o` |
+| `sess` | `x<uid>` | `date`, `mins`, `blocks`, optional `note`, `ts` (drum practice sessions) |
+| `cfg` | `prefs` | `pin` (4 pinned phone tabs), `hol` (show US holidays), `blocks` (drum session blocks) |
 
 Old `events` collection from the XP version is unused. The app seeds defaults once, when `grp`, `act`, `cfg` are all empty: Fitness (Run, Lift), Practice (Drums, Songwriting, Intentional Game), Learning (Reading), Vitality (Creatine, Water goal, Hit sleep goal), Work (empty). "Hit sleep goal" has `auto:"sleep"`. Creatine and Water goal have `nt:true`.
 
 ## Streak reminders (Web Push, no paid plan)
 - App: "🔔 Streak reminders" card at the bottom of the Today tab (after the calendar). Turn on asks for notification permission (iPhone needs iOS 16.4+ and the app opened from the home-screen icon), subscribes with the public VAPID key and saves `users/<uid>/push/main` = `{on, sub (JSON string), tz, hour, lastSent}`. `push` is not part of Back up/Restore
-- GitHub Actions runs `reminders/send.mjs` hourly (minute 7). It reads Firestore with a service account, works out the local date/hour from `tz`, and runs two daily checks. Morning (`evHour`, default 7, tracked by `lastEv`): one "📅" summary of today's calendar events and US holidays (tag `events`; same repeat rules as the app's `evOn`, keep in sync). Evening (`hour`, tracked by `lastSent`): up to two notifications (tags `streak` and `bill`): streaks at risk (same rules as the app) and bills that are unpaid, not autopay, and due within 3 days or overdue (same due-date rules as the app; keep both copies in sync). Then it sets `lastSent`. Expired subscriptions (404/410) set `on:false`
+- GitHub Actions runs `reminders/send.mjs` hourly (minute 7). It reads Firestore with a service account, works out the local date/hour from `tz`, and runs two daily checks. Morning (`evHour`, default 7, tracked by `lastEv`): one "📅" summary of today's calendar events and US holidays (tag `events`; same repeat rules as the app's `evOn`, keep in sync). Evening (`hour`, tracked by `lastSent`): up to two notifications (tags `streak` and `bill`): streaks at risk (same rules as the app) and bills that are unpaid, not autopay, and due within 3 days or overdue (same due-date rules as the app; keep both copies in sync). Then it sets `lastSent`. Noon nudge (`nudgeHour`, 12–17, `lastNudge`): "🐷 Nothing logged yet today" only if no logs today. Sunday review (`revHour` 19, `lastRev`): "📝 Your weekly review is ready" if `review/<monday>` is missing. Expired subscriptions (404/410) set `on:false`
 - Secrets in GitHub (Settings → Secrets → Actions): `FIREBASE_SA` (service account JSON), `VAPID_PRIVATE`. Public VAPID key and owner UID are in the workflow file and `index.html`
 - Manual test: Actions → Streak reminders → Run workflow (force = sends a test notification even if nothing is at risk)
 - A keep-alive step re-enables the workflow each run so GitHub doesn't pause it after 60 days
 
-## Views (bottom tab bar `#bnav`: Today | Calendar | Trends | PRs | Recap | Bills | Networth (7 tabs; phone buttons share the width, 11px labels); `VIEW` holds the current one)
+## Views (`#bnav`: Today, Calendar, Books, Drums, Trends, PRs, Recap, Bills, Networth; `VIEW` holds the current one)
+Phone tab bar = 4 pinned tabs (`cfg/prefs.pin`, default `PIN0` Today/Calendar/Bills/Books) + "••• More" (`#bmore`) opening a sheet (`#msheet`) with the rest; "Edit" in the sheet picks pins (max 4). Unpinned buttons get `.unp` (hidden on phones). Desktop sidebar shows all tabs.
 The "LIFE OF PIGE" header shows only on Today; other tabs have a page title (`.pg`). Footer (signed in as, Back up, Restore, Sign out) sits under every tab.
 
 **Today**
@@ -65,6 +75,18 @@ The "LIFE OF PIGE" header shows only on Today; other tabs have a page title (`.p
 - Checklist: tap the box to mark done; "+ time" opens Hrs/Min. Edit lists: add, rename, move, delete groups and tasks (delete needs two taps), toggle ⏱ time per task. Per-task streak badge with warning
 - Sleep and weight: two small cards with input + Save
 - Month calendar (replaced the 17-week heatmap): `CM` = shown month, follows the open date; ‹ › change month; tap a day to open it. Small dot under days with a bill due (sky = unpaid, mint = paid/autopay)
+
+- Accountability cards (top of Today): "🎯 This week's focus" (`#tfocus`, up to 3 habits picked in the review, dots per day) and Sunday "📝 Weekly review" (`#trev`; on Sunday reviews the current week, other days last week): week stats, 3 prompts (went well / slipped / next week), pick focus habits → saves `review/<monday>` + `focus/<next monday>`
+- "📖 Currently reading" (`#tread`) and "💬 Quote of the day" (`#tquote`) cards after Today's events
+
+**Books** (view id `books`)
+- Tiles: read this year, pages this year, pages/day (30d), reading now. Currently reading (cover, progress bar, Log progress / + Quote / Finished 🎉 with stars + review), Want to read, Read (by year), Favorite quotes, This year by month
+- + Add book: Open Library search (covers from covers.openlibrary.org) or manual. Logging progress writes `rlog` and adds the minutes to the "Reading" habit for today (`logTime`)
+- ⇩ Goodreads: import the Goodreads CSV export (My Books → Import and export → Export library), preview with checkboxes, saved via `FB.batchSet`
+
+**Drums** (view id `drums`)
+- Practice session timer with editable blocks (`cfg/prefs.blocks`, default `BLK0`), start/pause/next/end; state kept in localStorage `pige_sess`; saving writes `sess` and adds minutes to the Drums habit
+- Rudiment of the day (`rodIdx`: least-practiced, counting logs before today), log clean BPM; all 40 PAS rudiments in 4 groups with 👑 best BPM and history. Songs grouped by status with notes
 
 **Calendar** (view id `calv`)
 - Month grid (`#ecg`, `EM` = shown month, `ESEL` = selected day) with up to 3 category-colored dots per day; ‹ Today › navigation; tap a day to list its events below with "+ Add on this day". Right column (desktop) / below (phone): "Upcoming · next 14 days" grouped by day
@@ -86,7 +108,7 @@ The "LIFE OF PIGE" header shows only on Today; other tabs have a page title (`.p
 - Badges mark entries that were a PR when logged; 👑 marks the current record
 
 **Recap**
-- Week/Month toggle with arrows. Pastel tiles: days active, check-offs, time logged, PRs hit, plus avg sleep, avg mood, weight change and best day (most check-offs) when data exists. Compares with the same number of days in the previous period. Lists PRs hit
+- Week/Month toggle with arrows. Pastel tiles: days active, check-offs, time logged, PRs hit, plus avg sleep, avg mood, weight change and best day (most check-offs) when data exists. Compares with the same number of days in the previous period. Lists PRs hit. Also "Pages read" and "Books finished" tiles, and "📝 Weekly reviews" history (`#revh`)
 
 **Bills** (own tab, not locked)
 - Tiles: next up, due in 7 days (unpaid, not autopay), per month (average), per year
@@ -119,7 +141,7 @@ XP, levels, skills, quick-log chips and duration scaling, PR progress graphs, Re
 - The GitHub repo is public (needed for free GitHub Pages), so the code and this file are visible to anyone. Data is private behind sign-in and the Firestore rules
 
 ## Implementation notes
-- Re-rendering on snapshots would wipe typed input, so the Finance checkpoint skips re-render while one of its inputs is focused
+- Re-rendering on snapshots would wipe typed input, so the Finance checkpoint skips re-render while one of its inputs is focused. Generally: snapshot renders set `SNAP`, and `guard(el)` skips re-rendering a section the user is typing in (Books, Drums, review)
 - Tab/filter buttons use class `.tb`; the Week/Month toggle on Trends uses `.dp`. Don't mix them. Segmented switches are `.seg` wrappers around those buttons
 - Elements with a CSS `display` rule need an explicit `[hidden]{display:none}` (see `#bnav`) and `.cols[hidden]`)
 - **Desktop layout** lives only in the `@media (min-width:1000px)` blocks at the end of the CSS (plus a compact 1000–1499px block). Full-height sidebar pinned left (240px; 200px on laptops; brand via `#bnav::before`, `#brand` hidden). Today: desktop-only greeting header `#dhead` ("Good morning/afternoon/evening, Cameron 👋", date, chips for done / best streak / at risk; class `.dsk` = hidden on phones), two columns that stretch to the bottom of the screen (mood note and checklist grow to fill), and the third column (sleep & weight, calendar, reminders) becomes a fixed full-height right panel (400px; 340px on laptops). Today fits the screen with no page scrolling (`#today` height = viewport; the note box and checklist shrink/scroll inside instead). Footer (signed in as, Back up, Restore, Sign out) is a small pill pinned to the bottom middle of the main area on every tab (centered between the sidebar and right panel via `--sl`/`--rr`). Other tabs: top-aligned, 2 columns via `.cols`/`.col`. On phones the wrappers are plain blocks, so the phone look is unchanged. Rule: desktop tweaks must not change the phone view; check by comparing 390px-wide screenshots before/after

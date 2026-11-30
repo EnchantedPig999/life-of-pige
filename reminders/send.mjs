@@ -62,9 +62,13 @@ const TODAY = `${parts.year}-${parts.month}-${parts.day}`, HOUR = Number(parts.h
 // Two daily checks: morning events summary (EVH, default 7 AM) and the evening streak/bill check (WANT)
 const EVH = push.evHour ?? 7;
 const EVE = FORCE || (HOUR >= WANT && push.lastSent !== TODAY), MORN = FORCE || (HOUR >= EVH && push.lastEv !== TODAY);
+// Midday nudge (12 PM, only if nothing is logged yet today) and Sunday weekly review (7 PM Sundays)
+const WD = new Date(TODAY + "T12:00:00Z").getUTCDay();
+const NOON = !FORCE && HOUR >= (push.nudgeHour ?? 12) && HOUR < 18 && push.lastNudge !== TODAY;
+const REV = !FORCE && WD === 0 && HOUR >= (push.revHour ?? 19) && push.lastRev !== TODAY;
 console.log(`Local ${TODAY} ${HOUR}:00 (${tz}); evening hour ${WANT} (last ${push.lastSent || "never"}); events hour ${EVH} (last ${push.lastEv || "never"})`);
-if (!EVE && !MORN) { console.log("Nothing due this hour."); process.exit(0); }
-const marks = FORCE ? {} : { ...(EVE ? { lastSent: TODAY } : {}), ...(MORN ? { lastEv: TODAY } : {}) };
+if (!EVE && !MORN && !NOON && !REV) { console.log("Nothing due this hour."); process.exit(0); }
+const marks = FORCE ? {} : { ...(EVE ? { lastSent: TODAY } : {}), ...(MORN ? { lastEv: TODAY } : {}), ...(NOON ? { lastNudge: TODAY } : {}), ...(REV ? { lastRev: TODAY } : {}) };
 
 // ---- Streaks (same rules as the app) ----
 const addD = (s, n) => { const d = new Date(s + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -122,6 +126,8 @@ if (MORN) {
   if (today.length === 1) { const e = today[0]; msgs.push({ title: `${e.title.startsWith("🇺🇸") ? "" : "📅 "}${e.title}${e.allDay || !e.start ? " today" : " at " + t12(e.start)}`, body: e.loc ? e.loc : "Tap to see your day.", url: SITE, tag: "events" }); }
   else if (today.length) msgs.push({ title: `📅 ${today.length} events today`, body: two(today.map(lab)) + ".", url: SITE, tag: "events" });
 }
+if (NOON && !logs.some(l => l.date === TODAY)) msgs.push({ title: "🐷 Nothing logged yet today", body: "Tap to check off your first task.", url: SITE, tag: "nudge" });
+if (REV) { const mon = addD(TODAY, -6), revs = await list("review"); if (!revs.some(r => r.id === mon)) msgs.push({ title: "📝 Your weekly review is ready", body: "2 minutes: see your week and pick next week's focus.", url: SITE, tag: "review" }); }
 const names = risk.map(x => x.a.name);
 if (!EVE) risk.length = 0, due.length = 0;
 if (risk.length === 1) msgs.push({ title: `🔥 ${names[0]} streak ends today`, body: "Tap to keep it going.", url: SITE, tag: "streak" });

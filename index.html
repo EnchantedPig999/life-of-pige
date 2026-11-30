@@ -120,6 +120,27 @@ textarea{width:100%;margin-top:10px;font-family:inherit;font-weight:600;font-siz
 .bdl{display:block;font-size:14px;font-weight:600;color:#d9c3cd;margin-top:2px}
 .btags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.btag{font-size:13px;color:#f1e2e9;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.10);border-radius:10px;padding:2px 9px;white-space:nowrap}.bl.ed{flex-wrap:wrap}.ar.cg{grid-template-columns:1fr auto;padding-top:14px}.ar.cg:first-child{padding-top:0;border-top:0}.bl.ed input[type=number]{width:86px}.go.sm4{padding:7px 12px;font-size:14px}
 .due-o{color:#ff9aa8}.due-s{color:#ffb454}
+/* More sheet (phone tab bar: 4 pinned + More) */
+#bnav button.unp{display:none}
+#msheet{position:fixed;inset:0;z-index:20}#msheet[hidden]{display:none}
+.msb{position:absolute;inset:0;width:100%;border:0;background:rgba(5,2,6,.55);cursor:default}
+.mss{position:absolute;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#2c1628,#170c15);border:1px solid rgba(255,160,200,.22);border-radius:22px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.mg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.mg button{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:16px;padding:14px 4px;color:var(--tx);font-family:inherit;font-weight:600;font-size:13px;cursor:pointer}.mg button i{display:block;font-style:normal;font-size:24px;margin-bottom:4px}.mg button.on{border-color:var(--ac);background:rgba(255,111,159,.14)}
+/* Books */
+.bcw{position:relative;flex:0 0 auto;width:44px;height:66px;border-radius:6px;background:linear-gradient(135deg,#3a1e33,#24121f);display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.4)}.bcw img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.bcw.lg{width:64px;height:96px;font-size:26px}.bcw.sm{width:32px;height:48px;font-size:14px}
+.bk{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.bk:first-child{border-top:0}.bk .bn{flex:1;min-width:0}.bk .bn b{display:block;font-size:16px;font-weight:600}.bk .bn small{display:block;font-size:13px;color:var(--mut)}
+.stars{color:#ffd45e;letter-spacing:1px;font-size:13px}.rv{font-size:13px;color:#d9c3cd;margin-top:4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.qt{padding:12px 0;border-top:1px solid var(--line)}.qt:first-child{border-top:0}.qt p{margin:0;font-size:16px;font-style:italic;line-height:1.5}.qt small{display:block;color:var(--mut);margin-top:4px}
+.rate button{background:none;border:0;font-size:26px;color:#5a4651;cursor:pointer;padding:0 2px}.rate button.on{color:#ffd45e}
+/* Accountability */
+.fo{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.fo:first-of-type{border-top:0}.fo .nm2{flex:1;font-size:16px}.fdots{display:flex;gap:4px}.fdots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.08);display:block}.fdots i.on{background:linear-gradient(135deg,#ff92b8,#e0477e)}.fdots i.td{box-shadow:0 0 0 1.5px var(--tx)}
+#trev{background:linear-gradient(135deg,rgba(196,139,255,.22),rgba(255,111,159,.14));border-color:rgba(196,139,255,.4)}
+/* Drums */
+.timer{font-family:Sora,Outfit,Arial,sans-serif;font-size:46px;font-weight:700;text-align:center;letter-spacing:2px;margin:6px 0}
+.blks{display:flex;gap:4px;margin:10px 0}.blks span{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.08)}.blks span.dn{background:#a9d6c9}.blks span.cur{background:linear-gradient(90deg,#ff6f9f,#c48bff)}
+.rud{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}.rud .nm2{flex:1;font-size:15px}.rud small{color:var(--mut);font-size:12px}
+.sg{padding:10px 0;border-top:1px solid var(--line)}.sg:first-of-type{border-top:0}
+.chip{display:inline-block;border:0;border-radius:10px;padding:2px 10px;font-size:12px;font-weight:700;color:#1a0d14;cursor:pointer;font-family:inherit}
 /* Events */
 .ev{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}.ev:first-child{border-top:0}
 .ev .es{flex:0 0 4px;align-self:stretch;border-radius:2px}.ev .etm{flex:0 0 72px;font-family:Sora,Outfit,Arial,sans-serif;font-size:13px;font-weight:600;color:#ffd1e1;padding-top:2px}
@@ -159,7 +180,7 @@ body:has(#today:not([hidden])) .wrap{margin-right:400px}
 #bnav{left:0;top:0;bottom:0;transform:none;width:240px;max-width:none;flex-direction:column;justify-content:flex-start;gap:6px;padding:30px 16px;border-radius:0;border:0;border-right:1px solid var(--line);background:linear-gradient(180deg,#1c0e19,#120a11);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 #bnav::before{content:"LIFE OF PIGE";font-family:Sora,Outfit,Arial,sans-serif;font-weight:700;letter-spacing:3px;font-size:15px;padding:2px 14px 26px;background:linear-gradient(90deg,#ff8ab3,#ffb07c 50%,#c48bff);-webkit-background-clip:text;background-clip:text;color:transparent}
 #bnav button{display:flex;flex:0 0 auto;align-items:center;gap:12px;text-align:left;font-size:16px;padding:10px 12px;border-radius:12px;min-width:0}
-#bnav button i{display:inline;margin:0;font-size:18px}#bnav button.on{background:linear-gradient(90deg,rgba(255,111,159,.24),rgba(196,139,255,.10))}#bnav button.on::after{display:none}#bnav button:hover{color:var(--tx)}
+#bnav button.unp{display:flex}#bmore{display:none!important}#bnav button i{display:inline;margin:0;font-size:18px}#bnav button.on{background:linear-gradient(90deg,rgba(255,111,159,.24),rgba(196,139,255,.10))}#bnav button.on::after{display:none}#bnav button:hover{color:var(--tx)}
 body:has(#bnav:not([hidden])) #brand{display:none}
 /* Columns */
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}.cols[hidden]{display:none}
@@ -209,7 +230,11 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div id="dhead" class="dsk"><div><h1 id="dhi"></h1><div id="dsub"></div></div><div id="dchip"></div></div>
 <div class="col">
 <div class="card"><div class="gh2"><span>Today's progress</span><span class="dnav"><button class="ic sm2" id="prev">‹</button><label class="dl"><span id="dtl"></span><input type="date" id="dt" aria-label="Pick a date"></label><button class="ic sm2" id="next">›</button></span></div><div id="ring"></div><div style="text-align:center"><button class="ghost" id="tdy" hidden style="margin-top:8px">Back to today</button></div></div>
+<div class="card" id="trev" hidden></div>
+<div class="card" id="tfocus"></div>
 <div class="card" id="tev"></div>
+<div class="card" id="tread" hidden></div>
+<div class="card" id="tquote" hidden></div>
 <div class="card" id="mood"></div>
 <div id="streaks"></div>
 </div><div class="col">
@@ -249,6 +274,49 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div class="hd"><h3>Upcoming · next 14 days</h3></div><div class="card" id="eup"></div>
 </div></div>
 </div>
+<div id="books" hidden>
+<div class="row" style="justify-content:space-between"><div class="pg">BOOKS</div><div class="row"><button class="ghost" id="gri">⇩ Goodreads</button><button class="go" id="bkadd">+ Add book</button></div></div>
+<input type="file" id="grf" accept=".csv,text/csv" hidden>
+<div class="card" id="bkimp" hidden></div>
+<div class="card" id="bkform" hidden>
+<div class="lab">Add a book</div>
+<div class="row" style="flex-wrap:nowrap"><input id="bks" placeholder="Search title or author" style="flex:1"><button class="go" id="bksb">Search</button></div>
+<div class="mut sm" style="margin-top:6px">Search uses the free Open Library catalog (only your search words are sent).</div>
+<div id="bkres"></div>
+<details style="margin-top:10px"><summary class="sm mut" style="cursor:pointer">Or type it in</summary>
+<div class="row" style="margin-top:8px"><input id="bkt" placeholder="Title" style="flex:1;min-width:150px"><input id="bka" placeholder="Author" style="flex:1;min-width:120px"></div>
+<div class="row" style="margin-top:8px"><input id="bkp" type="number" min="1" placeholder="Pages" style="width:96px"><select id="bksh"><option value="reading">Reading now</option><option value="want">Want to read</option><option value="read">Already read</option></select><button class="go" id="bkman">Add</button></div></details>
+<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" id="bkclose">Close</button></div></div>
+<div class="tg" id="bktiles"></div>
+<div class="cols"><div class="col">
+<div class="hd"><h3>📖 Currently reading</h3></div><div id="bkcur"></div>
+<div class="hd"><h3>💬 Favorite quotes</h3><button class="ghost" id="qadd">+ Quote</button></div>
+<div class="card" id="qform" hidden><textarea id="qtx" rows="3" placeholder="The quote"></textarea>
+<div class="row" style="margin-top:8px"><select id="qbk" style="flex:1;min-width:150px"></select><input id="qpg" type="number" min="1" placeholder="Page" style="width:90px"></div>
+<input id="qot" placeholder="Book title" style="width:100%;margin-top:8px" hidden>
+<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" id="qcancel">Cancel</button><button class="go" id="qsave">Save quote</button></div></div>
+<div class="card" id="bkq"></div>
+<div class="hd"><h3>📈 This year</h3></div><div class="card" id="bkyr"></div>
+</div><div class="col">
+<div class="hd"><h3>🔖 Want to read</h3></div><div class="card" id="bkwant"></div>
+<div class="hd"><h3>✅ Read</h3></div><div class="card" id="bkread"></div>
+</div></div></div>
+<div id="drums" hidden>
+<div class="pg">DRUMS</div>
+<div class="cols"><div class="col">
+<div class="hd"><h3>⏱ Practice session</h3><button class="ghost" id="sedit">Edit blocks</button></div><div class="card" id="dsess"></div>
+<div class="hd"><h3>🎯 Rudiment of the day</h3></div><div class="card" id="drod"></div>
+<div class="hd"><h3>🎵 Songs</h3><button class="ghost" id="sgadd">+ Song</button></div>
+<div class="card" id="sgform" hidden><div class="lab" id="sgfl">New song</div>
+<div class="row"><input id="sgt" placeholder="Song" style="flex:1;min-width:140px"><input id="sga" placeholder="Artist" style="flex:1;min-width:120px"></div>
+<div class="row" style="margin-top:8px"><select id="sgs"><option value="learning">Learning</option><option value="solid">Solid</option><option value="ready">Performance-ready</option></select></div>
+<textarea id="sgn" rows="2" placeholder="Notes / tricky parts (e.g. fill at 2:14)"></textarea>
+<div class="row" style="justify-content:space-between;margin-top:10px"><button class="x" id="sgdel" hidden>Delete</button><div class="row" style="margin-left:auto"><button class="ghost" id="sgcancel">Cancel</button><button class="go" id="sgsave">Save</button></div></div></div>
+<div id="dsongs"></div>
+</div><div class="col">
+<div class="hd"><h3>🥁 Rudiments</h3><span class="sm mut">PAS 40</span></div><div class="card" id="druds"></div>
+<div class="hd"><h3>📜 Session history</h3></div><div class="card" id="dhist"></div>
+</div></div></div>
 <div id="trends" hidden>
 <div class="pg">TRENDS</div>
 <div class="seg"><button class="dp" data-per="week">Week</button><button class="dp" data-per="month">Month</button></div>
@@ -275,7 +343,8 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div class="pg">RECAP</div>
 <div class="seg"><button class="tb" data-rv="week">Week</button><button class="tb" data-rv="month">Month</button></div>
 <div class="nav" style="margin-bottom:12px"><button class="ic" data-rn="-1">‹</button><b id="rl" style="min-width:170px;text-align:center"></b><button class="ic" data-rn="1" id="rnx">›</button></div>
-<div id="rc"></div></div>
+<div id="rc"></div>
+<div class="hd"><h3>📝 Weekly reviews</h3></div><div class="card" id="revh"></div></div>
 <div id="bills" hidden>
 <div class="row" style="justify-content:space-between"><div class="pg">BILLS</div><button class="ghost" id="bedit">Edit bills</button></div>
 <div class="tg" id="btiles"></div>
@@ -305,7 +374,8 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div class="hd"><h3>🎯 Savings goals</h3></div><div id="fgoals"></div></div></div></div></div>
 <div class="foot sm mut"><span id="who"></span><br><button class="x" id="bk">Back up</button> · <button class="x" id="rsb">Restore</button> · <button class="x" id="so">Sign out</button><input type="file" id="rsf" accept="application/json,.json" hidden></div>
 </div></div>
-<nav id="bnav" hidden><button data-view="today"><i>🏠</i>Today</button><button data-view="calv"><i>📅</i>Calendar</button><button data-view="trends"><i>📈</i>Trends</button><button data-view="prs"><i>🏆</i>PRs</button><button data-view="recap"><i>📊</i>Recap</button><button data-view="bills"><i>💵</i>Bills</button><button data-view="fin"><i id="fico">🔒</i>Networth</button></nav>
+<nav id="bnav" hidden><button data-view="today"><i>🏠</i>Today</button><button data-view="calv"><i>📅</i>Calendar</button><button data-view="books"><i>📚</i>Books</button><button data-view="drums"><i>🥁</i>Drums</button><button data-view="trends"><i>📈</i>Trends</button><button data-view="prs"><i>🏆</i>PRs</button><button data-view="recap"><i>📊</i>Recap</button><button data-view="bills"><i>💵</i>Bills</button><button data-view="fin"><i id="fico">🔒</i>Networth</button><button id="bmore"><i>•••</i>More</button></nav>
+<div id="msheet" hidden><button class="msb" data-mclose="1" aria-label="Close"></button><div class="mss" id="mlist"></div></div>
 <div id="toast"></div>
 <script>
 const GOAL=8;
@@ -321,7 +391,8 @@ const fmt=m=>m>=60?Math.floor(m/60)+"h"+(m%60?" "+m%60+"m":""):m+"m";
 let VIEW="today",PR=[],PF="all",RV="week",RO=0,AC=[],BAL=[],GL=[],FE=false,FH=true,FM=today().slice(0,7);
 let G=[],A=[],L=new Map(),SL={},WT=[],CF=[],D=today(),EDIT=false,OPEN=null,ARM=null,PER="week",seen={},seeded=false,C={},tt;
 // Storage collection names (internal key -> stored name). Used for backup/restore.
-const PATH={grp:"grp",act:"act",log:"log",cfg:"cfg",sl:"sleep",wt:"weight",pr:"pr",acct:"acct",bal:"bal",goal:"goal",mood:"mood",bill:"bill",paid:"paid",ev:"ev"},RAW={};
+const PATH={grp:"grp",act:"act",log:"log",cfg:"cfg",sl:"sleep",wt:"weight",pr:"pr",acct:"acct",bal:"bal",goal:"goal",mood:"mood",bill:"bill",paid:"paid",ev:"ev",book:"book",rlog:"rlog",quote:"quote",review:"review",focus:"focus",rudl:"rudl",song:"song",sess:"sess"},RAW={};
+let BK=[],RLG=[],QT=[],REVS=[],FO=[],RUD=[],SONGS=[],SESSL=[],MORE=false,MEDIT=false;
 let EV=[],EM=null,ESEL=null,EFORM=null,EVFIX=0;const ECATS=["Personal", "Work", "Social", "Health", "Family", "Other"];
 let BL=[],PAIDL=[],PAIDS=new Set(),BE=false,PAYX=null;
 let MD={},GSEL=null,CM=null,CD=null,PRF="run";const PAL=["#a9d6c9","#ffb3cc","#f6dc8d","#cdbdf0","#ffc9a8","#a8d4f0"];const FACES=["😫","😕","😐","🙂","😄"];
@@ -434,6 +505,7 @@ if(mv.length){const av=mv.reduce((a,b)=>a+b,0)/mv.length;t+=tile("Avg mood",FACE
 let bdy=null,bc=0;for(let d=s;d<=cap;d=addD(d,1)){const c=A.filter(a=>done(a,d)).length;if(c>bc){bc=c;bdy=d}}
 if(bdy)t+=tile("Best day",fd(bdy),pd(bdy).toLocaleString("en-US",{weekday:"long"})+" · "+bc+" of "+A.length+" done");
 const wv=WT.filter(x=>x.id>=s&&x.id<=cap&&x.lbs>0);
+const rp=RLG.filter(r=>r.date>=s&&r.date<=cap).reduce((a,r)=>a+(+r.pages||0),0);if(rp)t+=tile("Pages read",rp.toLocaleString(),"logged");const bf=BK.filter(b=>b.status==="read"&&b.dateRead>=s&&b.dateRead<=cap).length;if(bf)t+=tile("Books finished","📚 "+bf,"🎉 nice");
 if(wv.length>1){const df=wv[wv.length-1].lbs-wv[0].lbs;t+=tile("Weight",(df>0?"+":"")+df.toFixed(1)+" lbs",wv[0].lbs+" → "+wv[wv.length-1].lbs)}
 const pd2=x=>x.type==="run"?"🏃 Run "+mi(x.dist)+" · "+ft(x.secs):emj(x.name)+" "+esc(x.name)+" "+(x.w?x.w+" lbs × "+x.reps:x.reps+" reps");
 const hc=`<div class="card"><div class="lab">🏆 PRs hit</div>`+(hit.length?hit.map(x=>`<div class="le pr"><div>${pd2(x)}${fl[x.id].map(b=>`<span class="bd">🏆 ${b}</span>`).join("")}<div class="d">${x.date}</div></div></div>`).join(""):"<div class='mut sm'>No PRs in this period.</div>")+`</div>`;
@@ -608,6 +680,147 @@ ${items.length?`<div class="row" style="margin:8px 0"><button class="ghost sm" d
 <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" data-icancel="1">Cancel</button>${items.length?`<button class="go" data-ido="1"${n?"":" disabled"}>Import ${n} event${n===1?"":"s"}</button>`:""}</div>`}
 async function eimpDo(){const sel=EIMP.items.filter(x=>x.on);let o=Date.now();
 await wr(async()=>{for(const e of sel){const{dup,on,...rec}=e;await C.ev.doc("e"+uid()+Math.random().toString(36).slice(2,6)).set({...rec,src:"import",o:o++})}EIMP=null;renderImp();toast("Imported "+sel.length+" event"+(sel.length===1?"":"s"));render()})}
+// ---- Settings (cfg/prefs): pinned phone tabs, holiday toggle, drum session blocks ----
+const prefs=()=>CF.find(x=>x.id==="prefs")||{};
+const setPref=o=>{const{id,...p}=prefs();return wr(()=>C.cfg.doc("prefs").set({...p,...o}))};
+const VIEWS=[["today","🏠","Today"],["calv","📅","Calendar"],["books","📚","Books"],["drums","🥁","Drums"],["trends","📈","Trends"],["prs","🏆","PRs"],["recap","📊","Recap"],["bills","💵","Bills"],["fin","🔒","Networth"]],PIN0=["today","calv","bills","books"];
+const pins=()=>{const p=prefs().pin;return Array.isArray(p)&&p.length?p:PIN0};
+// Phone tab bar: only pinned tabs show; the rest live in the ••• More sheet (desktop sidebar shows all)
+function navUI(){const P=pins();document.querySelectorAll("#bnav [data-view]").forEach(b=>b.classList.toggle("unp",!P.includes(b.dataset.view)));$("bmore").classList.toggle("on",!P.includes(VIEW));
+$("msheet").hidden=!MORE;if(!MORE)return;
+$("mlist").innerHTML=MEDIT?`<div class="lab">Pick up to 4 tabs to pin</div>`+VIEWS.map(([v,i,l])=>`<label class="fr" style="cursor:pointer"><input type="checkbox" data-pinv="${v}"${P.includes(v)?" checked":""}><span style="flex:1">${i} ${l}</span></label>`).join("")+`<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="go" data-medit="0">Done</button></div>`
+:`<div class="mg">${VIEWS.filter(([v])=>!P.includes(v)).map(([v,i,l])=>`<button data-view="${v}" class="${VIEW===v?"on":""}"><i>${v==="fin"?(FH?"🔒":"🔓"):i}</i>${l}</button>`).join("")}</div><div class="row" style="justify-content:center;margin-top:12px"><button class="x sm" data-medit="1">✎ Edit pinned tabs</button></div>`}
+// Re-renders triggered by incoming data skip a section while you're typing in it (SNAP is set only during those)
+let SNAP=0;const typing=el=>{const a=document.activeElement;return!!a&&!!el&&el.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=="checkbox"&&a.type!=="file"};const guard=el=>SNAP&&typing(el);
+// Add minutes to a habit for today and mark it done (Reading, Drums). Returns the habit or null
+async function logTime(re,m){const a=A.find(x=>re.test(x.name)&&!x.auto);if(!a)return null;const T=today(),k=T+"_"+a.id,ex=L.get(k);await C.log.doc(k).set({date:T,act:a.id,mins:(ex&&+ex.mins||0)+Math.max(0,m|0)});return a}
+const tileOf=()=>{let ti=0;return(l,v,sm)=>`<div class="t" style="background:${PAL[ti++%4]}"><span class="tl2">${l}</span><b>${v}</b><small>${sm}</small></div>`};
+
+// ---------------- Books ----------------
+let BKLOG=null,BKFIN=null,BKRATE=0,BKRES=[],BKIMP=null,BKALL=false;
+const stars=n=>"★".repeat(n||0)+"☆".repeat(5-(n||0));
+const bkCover=(b,c="")=>`<span class="bcw ${c}">📕${b.cover?`<img src="${esc(b.cover)}" alt="" loading="lazy" onerror="this.remove()">`:""}</span>`;
+const bkPct=b=>b.mode==="pct"?Math.min(100,+b.pct||0):+b.pages?Math.min(100,(+b.prog||0)/b.pages*100):0;
+function bkPace(b){const T=today(),days=Math.max(1,Math.round((pd(T)-pd(b.started||T))/864e5)+1),p=bkPct(b),per=p/days;return{ppd:+b.pages?Math.round(p/100*b.pages/days):null,eta:per>0&&p<100?addD(T,Math.ceil((100-p)/per)):null}}
+const logForm=(b,w)=>`<div class="row" style="margin-top:10px">${b.mode==="pct"?`<input id="lgv${w}${b.id}" type="number" min="0" max="100" placeholder="% done" style="width:100px">`:`<input id="lgv${w}${b.id}" type="number" min="0" placeholder="Page now" style="width:110px">`}<input id="lgm${w}${b.id}" type="number" min="0" placeholder="Minutes" style="width:100px">${!+b.pages&&b.mode!=="pct"?`<input id="lgp${w}${b.id}" type="number" min="1" placeholder="Total pages" style="width:110px">`:""}</div>
+<div class="row" style="margin-top:8px;justify-content:space-between"><button class="x sm" data-bkmode="${b.id}">${b.mode==="pct"?"Track by page instead":"Track by % (Kindle) instead"}</button><div class="row"><button class="ghost" data-bkx="1">Cancel</button><button class="go" data-bksave="${b.id}" data-w="${w}">Save</button></div></div>`;
+const finForm=(b,w)=>`<div style="margin-top:10px"><div class="lab">🎉 Finished! Rate it</div><div class="rate">${[1,2,3,4,5].map(n=>`<button data-rate="${n}" class="${n<=BKRATE?"on":""}">★</button>`).join("")}</div><textarea id="fnr${w}${b.id}" rows="2" placeholder="Review (optional)"></textarea><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="ghost" data-bkx="1">Cancel</button><button class="go" data-bkdone="${b.id}" data-w="${w}">Mark as read</button></div></div>`;
+function bkInner(b,w){const p=bkPct(b),pc=bkPace(b),k=b.id+w;
+return`<div class="bk" style="border:0;padding:0">${bkCover(b,"lg")}<div class="bn"><b>${esc(b.title)}</b><small>${esc(b.author||"")}</small><div class="gb" style="margin:10px 0 4px"><i style="width:${p.toFixed(1)}%"></i></div>
+<small>${b.mode==="pct"?Math.round(p)+"%":"p. "+(+b.prog||0)+(+b.pages?" / "+b.pages+" · "+Math.round(p)+"%":"")}${pc.ppd?" · "+pc.ppd+" pages/day":""}${pc.eta?" · done ~"+fd(pc.eta):""}</small></div></div>
+${BKLOG===k?logForm(b,w):BKFIN===k?finForm(b,w):`<div class="row" style="margin-top:10px"><button class="go sm4" data-bklog="${b.id}" data-w="${w}">Log progress</button><button class="ghost" data-bkq="${b.id}">+ Quote</button><button class="ghost" data-bkfin="${b.id}" data-w="${w}">Finished 🎉</button>${w==="b"?`<button class="x sm" data-bkdel="${b.id}" style="margin-left:auto">${ARM==="k"+b.id?"Tap again":"✕"}</button>`:""}</div>`}`}
+async function bkSave(id,w){const b=BK.find(x=>x.id===id);if(!b)return;const v=parseFloat($("lgv"+w+id).value),m=parseInt($("lgm"+w+id).value)||0,tp=$("lgp"+w+id)?parseInt($("lgp"+w+id).value)||0:0;
+if(isNaN(v)&&!m)return toast("Enter where you are and/or minutes read");
+const pages=tp||+b.pages||0,upd={started:b.started||today(),...(tp?{pages:tp}:{})};let delta=0;
+if(!isNaN(v)){if(b.mode==="pct"){const nv=Math.max(0,Math.min(100,v));delta=pages?Math.max(0,Math.round((nv-(+b.pct||0))/100*pages)):0;upd.pct=nv}else{const nv=Math.max(0,pages?Math.min(pages,v):v);delta=Math.max(0,nv-(+b.prog||0));upd.prog=nv}}
+await wr(async()=>{await C.book.doc(id).update(upd);await C.rlog.doc("r"+uid()).set({book:id,date:today(),pages:delta,mins:m,ts:Date.now()});const a=await logTime(/read/i,m);BKLOG=null;
+if(b.mode==="pct"?upd.pct>=100:pages&&upd.prog>=pages){BKFIN=id+w;BKRATE=0}
+toast((delta?delta+" pages logged":"Progress logged")+(a?" · "+a.name+" ✓":""));render()})}
+async function bkFinish(id,w){const b=BK.find(x=>x.id===id);if(!b)return;const rv=(($("fnr"+w+id)||{}).value||"").trim();
+await wr(async()=>{await C.book.doc(id).update({status:"read",dateRead:today(),rating:BKRATE,...(rv?{review:rv}:{}),...(b.mode==="pct"?{pct:100}:+b.pages?{prog:+b.pages}:{})});BKFIN=null;toast("🎉 Finished "+b.title+"!");render()})}
+async function bkSearch(){const q=$("bks").value.trim();if(!q)return;$("bkres").innerHTML="<div class='mut sm' style='margin-top:10px'>Searching…</div>";
+try{const r=await fetch("https://openlibrary.org/search.json?"+new URLSearchParams({q,limit:"8",fields:"key,title,author_name,number_of_pages_median,cover_i,first_publish_year"}));const j=await r.json();
+BKRES=(j.docs||[]).map(x=>({title:x.title,author:(x.author_name||[])[0]||"",pages:x.number_of_pages_median||0,year:x.first_publish_year||"",cover:x.cover_i?`https://covers.openlibrary.org/b/id/${x.cover_i}-M.jpg`:""}));
+$("bkres").innerHTML=BKRES.length?BKRES.map((b,i)=>`<div class="bk">${bkCover(b,"sm")}<div class="bn"><b>${esc(b.title)}</b><small>${esc([b.author,b.year,b.pages?b.pages+" pages":""].filter(Boolean).join(" · "))}</small><div class="row" style="margin-top:6px"><button class="go sm4" data-bkpick="${i}" data-sh="reading">Reading</button><button class="ghost" data-bkpick="${i}" data-sh="want">Want</button><button class="ghost" data-bkpick="${i}" data-sh="read">Read</button></div></div></div>`).join(""):"<div class='mut sm' style='margin-top:10px'>No matches. Try different words, or type it in below.</div>"}
+catch(e){$("bkres").innerHTML="<div class='mut sm' style='margin-top:10px'>Couldn't reach the book search. Type it in below instead.</div>"}}
+function bkAdd(b,sh,src){const T=today();wr(async()=>{await C.book.doc("k"+uid()).set({title:b.title,author:b.author||"",pages:+b.pages||0,cover:b.cover||"",status:sh,...(sh==="reading"?{started:T,prog:0,mode:"page"}:{}),...(sh==="read"?{dateRead:T}:{}),src:src||"ol",o:Date.now()});$("bkform").hidden=true;$("bkres").innerHTML="";$("bks").value="";BKRES=[];toast("Added "+b.title)})}
+const qTitle=q=>q.book?((BK.find(b=>b.id===q.book)||{}).title||q.title||""):(q.title||"");
+function qOpen(bid){const f=$("qform"),opt=(b)=>`<option value="${b.id}"${b.id===bid?" selected":""}>${esc(b.title)}</option>`,grp=(st,l)=>{const x=BK.filter(b=>b.status===st);return x.length?`<optgroup label="${l}">${x.map(opt).join("")}</optgroup>`:""};
+$("qbk").innerHTML=`<option value="">Which book?</option>`+grp("reading","Reading")+grp("read","Read")+grp("want","Want to read")+`<option value="_other">Other book…</option>`;
+$("qtx").value="";$("qpg").value="";$("qot").value="";$("qot").hidden=true;f.hidden=false;f.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>$("qtx").focus(),150)}
+function qSave(){const text=$("qtx").value.trim(),bk=$("qbk").value,other=$("qot").value.trim(),page=parseInt($("qpg").value)||0;if(!text)return toast("Type the quote first");if(bk==="_other"&&!other)return toast("Enter the book title");
+wr(async()=>{await C.quote.doc("u"+uid()).set({text,book:bk==="_other"?"":bk,title:bk==="_other"?other:bk?(BK.find(b=>b.id===bk)||{}).title||"":"",...(page?{page}:{}),o:Date.now()});$("qform").hidden=true;toast("Quote saved 💬")})}
+// Goodreads library export (CSV): My Books → Import and export → Export library
+function csvParse(t){const rows=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","){row.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;row.push(f);rows.push(row);row=[];f=""}else f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
+function grParse(txt){const rows=csvParse(txt),H=rows[0]||[],I=n=>H.indexOf(n),g=(r,n)=>I(n)<0?"":(r[I(n)]||"").trim(),key=(t,a)=>(t+"|"+a).toLowerCase(),have=new Set(BK.map(b=>key(b.title,b.author||""))),T=today();
+if(I("Title")<0)return null;
+return rows.slice(1).filter(r=>r.length>2&&g(r,"Title")).map((r,i)=>{const title=g(r,"Title"),author=g(r,"Author"),sh=g(r,"Exclusive Shelf"),status=sh==="read"?"read":sh==="currently-reading"?"reading":"want",isbn=(g(r,"ISBN13")||g(r,"ISBN")).replace(/[^0-9X]/gi,""),dr=g(r,"Date Read").replace(/\//g,"-"),rv=g(r,"My Review").replace(/<br\s*\/?>/gi," ").replace(/<[^>]+>/g,"").trim();
+return{title,author,pages:parseInt(g(r,"Number of Pages"))||0,cover:isbn?`https://covers.openlibrary.org/b/isbn/${isbn}-M.jpg?default=false`:"",status,rating:parseInt(g(r,"My Rating"))||0,...(rv?{review:rv.slice(0,2000)}:{}),...(status==="read"&&/^\d{4}-\d{2}-\d{2}$/.test(dr)?{dateRead:dr}:{}),...(status==="reading"?{started:T,prog:0,mode:"page"}:{}),src:"goodreads",o:i,dup:have.has(key(title,author))}})}
+function renderGr(){const c=$("bkimp");if(!BKIMP){c.hidden=true;return}c.hidden=false;const R=BKIMP.rows,cnt=st=>R.filter(r=>r.status===st&&!r.dup).length,dup=R.filter(r=>r.dup).length,n=R.filter(r=>!r.dup&&BKIMP.sel[r.status]).length;
+c.innerHTML=`<b>Goodreads import</b><div class="sm mut" style="margin:4px 0 8px">${R.length} books found${dup?" · "+dup+" already in your library (skipped)":""}</div>`+[["read","✅ Read"],["reading","📖 Currently reading"],["want","🔖 Want to read"]].map(([st,l])=>`<label class="fr" style="cursor:pointer"><input type="checkbox" data-grs="${st}"${BKIMP.sel[st]?" checked":""}><span style="flex:1">${l}</span><b>${cnt(st)}</b></label>`).join("")+`<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" data-grx="1">Cancel</button><button class="go" data-grimp="1"${n?"":" disabled"}>Import ${n} book${n===1?"":"s"}</button></div>`}
+async function grImport(){const rows=BKIMP.rows.filter(r=>!r.dup&&BKIMP.sel[r.status]).map(({dup,...r},i)=>({id:"k"+uid()+i,...r}));await wr(async()=>{await window.FB.batchSet("book",rows);BKIMP=null;renderGr();toast("Imported "+rows.length+" books 📚")})}
+function books(){const T=today(),Y=T.slice(0,4),rd=BK.filter(b=>b.status==="read"),cur=BK.filter(b=>b.status==="reading"),want=BK.filter(b=>b.status==="want");
+const ry=rd.filter(b=>(b.dateRead||"").startsWith(Y)),pgY=ry.reduce((s,b)=>s+(+b.pages||0),0),l30=RLG.filter(r=>r.date>addD(T,-30)).reduce((s,r)=>s+(+r.pages||0),0),tile=tileOf();
+$("bktiles").innerHTML=tile("Read in "+Y,ry.length,ry.length===1?"book":"books")+tile("Pages in "+Y,pgY.toLocaleString(),"from finished books")+tile("Pages / day",Math.round(l30/30),"last 30 days")+tile("Reading now",cur.length,cur.length===1?"book":"books");
+$("bkcur").innerHTML=cur.length?cur.map(b=>`<div class="card">${bkInner(b,"b")}</div>`).join(""):`<div class="card mut sm">Nothing in progress. Add a book, or start one from Want to read.</div>`;
+$("bkwant").innerHTML=want.length?want.map(b=>`<div class="bk">${bkCover(b,"sm")}<div class="bn"><b>${esc(b.title)}</b><small>${esc([b.author,+b.pages?b.pages+" pages":""].filter(Boolean).join(" · "))}</small></div><button class="ghost" data-bkstart="${b.id}">Start</button><button class="x sm" data-bkdel="${b.id}">${ARM==="k"+b.id?"Tap again":"✕"}</button></div>`).join(""):"<div class='mut sm'>Nothing on your list yet.</div>";
+const rs=[...rd].sort((a,b)=>(b.dateRead||"")<(a.dateRead||"")?-1:(b.dateRead||"")>(a.dateRead||"")?1:0),show=BKALL?rs:rs.slice(0,25);let lastY=null,h="";
+show.forEach(b=>{const y=b.dateRead?b.dateRead.slice(0,4):"Undated";if(y!==lastY){h+=`<div class="edh">${y}</div>`;lastY=y}h+=`<div class="bk">${bkCover(b,"sm")}<div class="bn"><b>${esc(b.title)}</b><small>${esc(b.author||"")}${b.dateRead?" · "+fd(b.dateRead):""}</small>${b.rating?`<span class="stars">${stars(b.rating)}</span>`:""}${b.review?`<div class="rv">${esc(b.review)}</div>`:""}</div><button class="x sm" data-bkdel="${b.id}">${ARM==="k"+b.id?"Tap again":"✕"}</button></div>`});
+$("bkread").innerHTML=(h||"<div class='mut sm'>Books you finish show up here.</div>")+(!BKALL&&rs.length>25?`<button class="ghost" id="bkall" style="margin-top:10px">Show all ${rs.length}</button>`:"");
+const qs=[...QT].reverse();$("bkq").innerHTML=qs.length?qs.map(q=>`<div class="qt"><p>“${esc(q.text)}”</p><small>— ${esc(qTitle(q)||"Unknown")}${q.page?", p. "+q.page:""} <button class="x sm" data-qdel="${q.id}">${ARM==="u"+q.id?"Tap again":"✕"}</button></small></div>`).join(""):"<div class='mut sm'>Save lines you love with + Quote.</div>";
+const ms=Array.from({length:12},(_,i)=>{const m=Y+"-"+z(i+1),b=ry.filter(x=>x.dateRead.startsWith(m));return{m:i,n:b.length,p:b.reduce((s,x)=>s+(+x.pages||0),0)}}).filter(x=>x.n);
+$("bkyr").innerHTML=ms.length?ms.map(x=>`<div class="ybl" style="margin-left:0"><span>${MONS[x.m]}</span><span class="yba">${x.n} book${x.n===1?"":"s"} · ${x.p.toLocaleString()} pages</span></div>`).join(""):"<div class='mut sm'>Finish a book this year to see your months fill in.</div>"}
+// Today cards: currently reading + quote of the day
+function tread(){const c=$("tread"),cur=BK.filter(b=>b.status==="reading");if(guard(c))return;c.hidden=!cur.length;if(!cur.length)return;
+c.innerHTML=`<div class="row" style="justify-content:space-between"><div class="lab" style="margin:0">📖 Currently reading</div><button class="x sm" data-view="books">Books ›</button></div>`+cur.map(b=>`<div style="padding-top:10px">${bkInner(b,"t")}</div>`).join(`<div style="border-top:1px solid var(--line);margin-top:12px"></div>`)}
+function tquote(){const c=$("tquote");c.hidden=!QT.length;if(!QT.length)return;const q=QT[parseInt(today().replace(/-/g,""))%QT.length];
+c.innerHTML=`<div class="lab">💬 Quote of the day</div><div class="qt" style="padding:0"><p>“${esc(q.text)}”</p><small>— ${esc(qTitle(q)||"Unknown")}${q.page?", p. "+q.page:""}</small></div>`}
+
+// ---------------- Accountability: Sunday review + weekly focus ----------------
+let REVO=false,FOCE=false;
+// The review covers Mon–Sun: on Sunday it's this week; Mon–Sat it's last week (until done)
+const revWeek=()=>{const T=today();return pd(T).getDay()===0?mon(T):addD(mon(T),-7)};
+function wkStats(w){const T=today(),e=addD(w,6),cap=e<T?e:T;let da=0,ck=0,tm=0;for(let d=w;d<=cap;d=addD(d,1)){const c=A.filter(a=>done(a,d));if(c.length)da++;ck+=c.length;c.forEach(a=>tm+=mins(a,d))}
+return{da,ck,tm,n:Math.round((pd(cap)-pd(w))/864e5)+1,pg:RLG.filter(r=>r.date>=w&&r.date<=e).reduce((s,r)=>s+(+r.pages||0),0),dr:SESSL.filter(x=>x.date>=w&&x.date<=e).reduce((s,x)=>s+(+x.mins||0),0)}}
+const pick3=(attr,sel)=>A.filter(a=>!a.auto).map(a=>`<label class="fr" style="cursor:pointer"><input type="checkbox" ${attr}="${a.id}"${sel.includes(a.id)?" checked":""}><span style="flex:1">${esc(a.name)}</span></label>`).join("");
+function trev(force){const c=$("trev"),w=revWeek(),dn=REVS.some(r=>r.id===w);if(!force&&guard(c))return;if(dn&&!REVO){c.hidden=true;return}c.hidden=false;const lab=fd(w)+" – "+fd(addD(w,6));
+if(!REVO){c.innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><b>📝 Weekly review ready</b><div class="sm mut">${lab} · about 2 minutes</div></div><button class="go" data-revo="1">Start</button></div>`;return}
+const s=wkStats(w),p=wkStats(addD(w,-7)),dl=(a,b,f=x=>x)=>a===b?"same as week before":(a>b?"▲ ":"▼ ")+f(Math.abs(a-b))+" vs week before",tile=tileOf();
+c.innerHTML=`<b>📝 Weekly review · ${lab}</b><div class="tg" style="margin-top:10px">${tile("Days active",s.da+" / "+s.n,dl(s.da,p.da))+tile("Check-offs",s.ck,dl(s.ck,p.ck))+tile("Time logged",fmt(s.tm),dl(s.tm,p.tm,fmt))+tile(s.pg?"Pages read":"Drums practice",s.pg?s.pg:fmt(s.dr),s.pg?dl(s.pg,p.pg):dl(s.dr,p.dr,fmt))}</div>
+<div class="lab">✅ What went well?</div><textarea id="rv1" rows="2"></textarea><div class="lab" style="margin-top:8px">⚠️ What slipped?</div><textarea id="rv2" rows="2"></textarea><div class="lab" style="margin-top:8px">➡️ Next week I'll…</div><textarea id="rv3" rows="2"></textarea>
+<div class="lab" style="margin-top:10px">🎯 Pick up to 3 habits to focus on next week</div>${pick3("data-rvf",[])}
+<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" data-revc="1">Later</button><button class="go" data-revs="1">Save review</button></div>`}
+function revSave(){const w=revWeek(),ids=[...document.querySelectorAll("[data-rvf]:checked")].map(x=>x.dataset.rvf),v=id=>$(id).value.trim();
+wr(async()=>{await C.review.doc(w).set({wk:w,good:v("rv1"),slip:v("rv2"),next:v("rv3"),focus:ids,at:Date.now()});if(ids.length)await C.focus.doc(addD(w,7)).set({acts:ids});REVO=false;toast("Review saved ✓"+(ids.length?" · focus set":""));render()})}
+function tfocus(force){const c=$("tfocus");if(!force&&guard(c))return;const w=mon(today()),f=FO.find(x=>x.id===w),ids=(f&&f.acts||[]).filter(id=>A.some(a=>a.id===id));
+if(FOCE){c.innerHTML=`<div class="lab">🎯 Pick up to 3 habits to focus on this week</div>${pick3("data-fof",ids)}<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" data-foc="0">Cancel</button><button class="go" data-fos="1">Save</button></div>`;return}
+if(!ids.length){c.innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><b>🎯 Weekly focus</b><div class="sm mut">Pick 1–3 habits to prioritize this week</div></div><button class="ghost" data-foc="1">Set focus</button></div>`;return}
+const T=today();c.innerHTML=`<div class="row" style="justify-content:space-between"><div class="lab" style="margin:0">🎯 This week's focus</div><button class="x sm" data-foc="1">Edit</button></div>`+ids.map(id=>{const a=A.find(x=>x.id===id);let n=0;
+const dots=Array.from({length:7},(_,i)=>{const d=addD(w,i),dn=done(a,d);if(dn)n++;return`<i class="${dn?"on":""}${d===T?" td":""}" title="${fd(d)}"></i>`}).join("");return`<div class="fo"><span class="nm2">${esc(a.name)}</span><span class="fdots">${dots}</span><b class="sm" style="min-width:30px;text-align:right">${n}/7</b></div>`}).join("")}
+function revHist(){const rs=[...REVS].sort((a,b)=>a.id<b.id?1:-1),nm=id=>(A.find(a=>a.id===id)||{}).name;
+$("revh").innerHTML=rs.length?rs.slice(0,12).map(r=>`<div class="qt"><b>Week of ${fd(r.id)}</b>${r.good?`<small>✅ ${esc(r.good)}</small>`:""}${r.slip?`<small>⚠️ ${esc(r.slip)}</small>`:""}${r.next?`<small>➡️ ${esc(r.next)}</small>`:""}${(r.focus||[]).length?`<small>🎯 ${r.focus.map(nm).filter(Boolean).map(esc).join(", ")}</small>`:""}</div>`).join(""):"<div class='mut sm'>Your weekly reviews will show up here.</div>"}
+
+// ---------------- Drums ----------------
+const RUDS=[["Rolls",["Single Stroke Roll","Single Stroke Four","Single Stroke Seven","Multiple Bounce Roll","Triple Stroke Roll","Double Stroke Open Roll","Five Stroke Roll","Six Stroke Roll","Seven Stroke Roll","Nine Stroke Roll","Ten Stroke Roll","Eleven Stroke Roll","Thirteen Stroke Roll","Fifteen Stroke Roll","Seventeen Stroke Roll"]],["Diddles",["Single Paradiddle","Double Paradiddle","Triple Paradiddle","Single Paradiddle-Diddle"]],["Flams",["Flam","Flam Accent","Flam Tap","Flamacue","Flam Paradiddle","Single Flammed Mill","Flam Paradiddle-Diddle","Pataflafla","Swiss Army Triplet","Inverted Flam Tap","Flam Drag"]],["Drags",["Drag","Single Drag Tap","Double Drag Tap","Lesson 25","Single Dragadiddle","Drag Paradiddle #1","Drag Paradiddle #2","Single Ratamacue","Double Ratamacue","Triple Ratamacue"]]];
+const RUDL=RUDS.flatMap(([g,l])=>l.map(n=>({g,n})));   // index 0–39 = PAS number − 1
+const SGST={learning:["Learning",PAL[2]],solid:["Solid",PAL[0]],ready:["Performance-ready",PAL[3]]},SGNEXT={learning:"solid",solid:"ready",ready:"learning"};
+const BLK0=[{n:"Warm-up",m:5},{n:"Rudiments",m:10},{n:"Songs",m:15},{n:"Free play",m:5}];
+let RUDO=null,SGE=null,SEDIT=false,BLKE=null,SESS=null;
+const blocks=()=>{const b=prefs().blocks;return Array.isArray(b)&&b.length?b:BLK0};
+const rbest=i=>Math.max(0,...RUD.filter(r=>r.rud===i).map(r=>+r.bpm||0));
+// Rudiment of the day: among the least-practiced rudiments, picked by today's date
+function rodIdx(){const T=today(),cnt=RUDL.map((_,i)=>RUD.filter(r=>r.rud===i&&r.date<T).length),mn=Math.min(...cnt),c=cnt.map((n,i)=>n===mn?i:-1).filter(i=>i>=0);return c[parseInt(today().replace(/-/g,""))%c.length]}
+const rudHist=i=>{const b=rbest(i),h=RUD.filter(r=>r.rud===i).sort((a,c)=>(c.ts||0)-(a.ts||0)).slice(0,8);return h.length?`<div style="padding:2px 0 6px 32px">${h.map(r=>`<small class="mut" style="display:block">${fd(r.date)} · ${r.bpm} BPM${+r.bpm===b?" 👑":""}</small>`).join("")}</div>`:""};
+const rudForm=(i,src)=>`<div class="row" style="padding:4px 0 8px ${src==="rb"?"32px":"0"}"><input id="${src}${i}" type="number" min="20" max="400" placeholder="Clean BPM" style="width:120px"><button class="go sm4" data-rsave="${i}" data-src="${src}">Save</button></div>`;
+function rudSave(i,src){const bpm=parseInt(($(src+i)||{}).value);if(!(bpm>=20&&bpm<=400))return toast("Enter a BPM between 20 and 400");const was=rbest(i);
+wr(async()=>{await C.rudl.doc("d"+uid()).set({rud:i,bpm,date:today(),ts:Date.now()});toast(bpm>was?"👑 New best: "+bpm+" BPM":"Logged "+bpm+" BPM");drums()})}
+function sgOpen(id){const s=SONGS.find(x=>x.id===id);SGE=s?s.id:"new";$("sgfl").textContent=s?"Edit song":"New song";$("sgt").value=s?s.title:"";$("sga").value=s?s.artist||"":"";$("sgs").value=s?s.status:"learning";$("sgn").value=s?s.notes||"":"";$("sgdel").hidden=!s;$("sgdel").textContent="Delete";$("sgform").hidden=false;$("sgform").scrollIntoView({behavior:"smooth",block:"center"})}
+function sgSave(){const title=$("sgt").value.trim();if(!title)return toast("Enter the song name");const id=SGE==="new"?"s"+uid():SGE,old=SONGS.find(x=>x.id===id);
+wr(async()=>{await C.song.doc(id).set({title,artist:$("sga").value.trim(),status:$("sgs").value,notes:$("sgn").value.trim(),o:old&&old.o||Date.now()});$("sgform").hidden=true;SGE=null;toast("Song saved 🎵")})}
+// Practice session timer (state kept in this browser so a reload doesn't lose it)
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+z(s%60)};
+const sessKeep=()=>{try{SESS?localStorage.setItem("pige_sess",JSON.stringify(SESS)):localStorage.removeItem("pige_sess")}catch(e){}};
+const bEl=()=>SESS?SESS.acc+(SESS.paused||SESS.over?0:Date.now()-SESS.t0):0;
+function sessNext(auto){SESS.spent[SESS.i]=auto?SESS.blocks[SESS.i].m*60000:bEl();if(SESS.i<SESS.blocks.length-1){SESS.i++;SESS.t0=Date.now();SESS.acc=0;SESS.paused=false;if(auto)toast("▶ "+SESS.blocks[SESS.i].n)}else{SESS.over=true;if(auto)toast("✅ Session complete")}sessKeep();if(VIEW==="drums")drums()}
+function sessTick(){if(!SESS||SESS.paused||SESS.over)return;const b=SESS.blocks[SESS.i],e=bEl();if(e>=b.m*60000)return sessNext(true);const el=$("stime");if(el)el.textContent=mmss(b.m*60000-e)}
+function sessDone(){const tot=SESS.spent.reduce((s,x)=>s+(x||0),0),m=Math.max(1,Math.round(tot/60000)),note=(($("snote")||{}).value||"").trim(),bl=SESS.blocks.map((b,i)=>({n:b.n,m:b.m,spent:Math.round((SESS.spent[i]||0)/60000)}));
+wr(async()=>{await C.sess.doc("x"+uid()).set({date:today(),mins:m,blocks:bl,...(note?{note}:{}),ts:Date.now()});const a=await logTime(/drum/i,m);SESS=null;sessKeep();toast("🥁 "+m+" min saved"+(a?" · "+a.name+" ✓":""));render()})}
+function drums(){const tile=tileOf();
+// session card
+const c=$("dsess");$("sedit").hidden=!!SESS;
+if(SEDIT){c.innerHTML=BLKE.map((b,i)=>`<div class="row" style="margin-bottom:8px;flex-wrap:nowrap"><input data-blkn="${i}" value="${esc(b.n)}" style="flex:1;min-width:0"><input data-blkm="${i}" type="number" min="1" value="${b.m}" style="width:70px"><span class="sm mut">min</span><button class="x" data-blkdel="${i}">✕</button></div>`).join("")+`<div class="row" style="justify-content:space-between"><button class="ghost" data-blkadd="1">+ Block</button><button class="go" data-blkdone="1">Done</button></div>`}
+else if(SESS&&SESS.over){const tot=Math.round(SESS.spent.reduce((s,x)=>s+(x||0),0)/60000);c.innerHTML=`<b>✅ Session done · ${Math.max(1,tot)} min</b><textarea id="snote" rows="2" placeholder="What did you work on? What felt off? (optional)"></textarea><div class="row" style="justify-content:space-between;margin-top:10px"><button class="x" data-sdisc="1">${ARM==="sdisc"?"Tap again to discard":"Discard"}</button><button class="go" data-ssave="1">Save session</button></div>`}
+else if(SESS){const b=SESS.blocks[SESS.i],el=bEl(),run=SESS.spent.reduce((s,x)=>s+(x||0),0)+el;c.innerHTML=`<div class="row" style="justify-content:space-between"><span class="sm mut">Block ${SESS.i+1} of ${SESS.blocks.length}</span><span class="sm mut">${Math.floor(run/60000)} min so far</span></div><div style="text-align:center;font-size:18px;font-weight:600;margin-top:6px">${esc(b.n)}</div><div class="timer" id="stime">${mmss(b.m*60000-el)}</div><div class="blks">${SESS.blocks.map((x,i)=>`<span class="${i<SESS.i?"dn":i===SESS.i?"cur":""}" title="${esc(x.n)}"></span>`).join("")}</div><div class="row" style="justify-content:center"><button class="ghost" data-spause="1">${SESS.paused?"▶ Resume":"⏸ Pause"}</button><button class="ghost" data-snext="1">Next ›</button><button class="go" data-send="1">End</button></div>`}
+else{const B=blocks(),tot=B.reduce((s,b)=>s+(+b.m||0),0);c.innerHTML=B.map(b=>`<div class="ybl" style="margin-left:0"><span>${esc(b.n)}</span><span class="yba">${b.m} min</span></div>`).join("")+`<div class="row" style="justify-content:space-between;margin-top:10px"><span class="sm mut">Total ${tot} min · logs to your Drums task</span><button class="go" data-sstart="1">▶ Start session</button></div>`}
+// rudiment of the day
+const ri=rodIdx(),r=RUDL[ri],rb=rbest(ri);$("drod").innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><b style="font-size:18px">#${ri+1} ${esc(r.n)}</b><div class="sm mut">${r.g} · ${rb?"best 👑 "+rb+" BPM":"not practiced yet"}</div></div></div>`+rudForm(ri,"rr");
+// rudiments list
+$("druds").innerHTML=RUDS.map(([g,l])=>`<div class="edh">${g}</div>`+l.map(n=>{const i=RUDL.findIndex(x=>x.n===n),b=rbest(i),open=RUDO===i;return`<div class="rud" data-rudo="${i}"><span class="sm mut" style="width:22px">${i+1}</span><span class="nm2">${esc(n)}</span>${b?`<b class="sm" style="color:#ffd45e">👑 ${b}</b>`:`<small>—</small>`}</div>${open?rudForm(i,"rb")+rudHist(i):""}`}).join("")).join("");
+// songs grouped by status
+$("dsongs").innerHTML=SONGS.length?["learning","solid","ready"].map(st=>{const l=SONGS.filter(s=>s.status===st);return l.length?`<div class="card"><div class="bch" style="--c:${SGST[st][1]};font-size:16px;margin-bottom:6px">${SGST[st][0]} <span class="sm mut" style="font-family:Outfit,Arial,sans-serif">${l.length}</span></div>`+l.map(s=>`<div class="sg"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div style="min-width:0"><b>${esc(s.title)}</b>${s.artist?` <span class="sm mut">· ${esc(s.artist)}</span>`:""}</div><div class="row" style="flex-wrap:nowrap"><button class="chip" style="background:${SGST[s.status][1]}" data-sgst="${s.id}" title="Move to next status">${SGST[s.status][0]} ›</button><button class="x sm" data-sge="${s.id}">✎</button></div></div>${s.notes?`<small class="mut" style="display:block;margin-top:4px">📝 ${esc(s.notes)}</small>`:""}</div>`).join("")+`</div>`:""}).join(""):`<div class="card mut sm">Add songs you're learning with + Song.</div>`;
+// history
+const hs=[...SESSL].sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,10);$("dhist").innerHTML=hs.length?hs.map(x=>`<div class="le"><div>${fd(x.date)} · <b>${x.mins} min</b><div class="d">${(x.blocks||[]).filter(b=>b.spent>0).map(b=>esc(b.n)+" "+b.spent+"m").join(" · ")}</div>${x.note?`<div class="d">📝 ${esc(x.note)}</div>`:""}</div></div>`).join(""):"<div class='mut sm'>Finished sessions show up here.</div>"}
+
 // Desktop-only greeting header (hidden on phones)
 function dhead(){const h=new Date().getHours(),n=A.filter(a=>done(a,D)).length,best=Math.max(0,...A.map(streak)),rk=A.filter(risk).length;
 $("dhi").textContent=(h<12?"Good morning":h<17?"Good afternoon":"Good evening")+", Cameron 👋";
@@ -633,9 +846,9 @@ $("mood").innerHTML=`<div class="lab">How's today?</div><div class="row" style="
 // Save mood/note for the open date; removes the doc when both are empty
 const saveMood=(m,note)=>{const o={};if(m)o.m=m;if(note)o.note=note;wr(()=>Object.keys(o).length?C.mood.doc(D).set(o):(MD[D]?C.mood.doc(D).delete():null))};
 function render(){if(!seen.ready)return;$("dt").value=D;
-["today","calv","trends","prs","recap","bills","fin"].forEach(v=>$(v).hidden=VIEW!==v);$("brand").hidden=VIEW!=="today";
+["today","calv","books","drums","trends","prs","recap","bills","fin"].forEach(v=>$(v).hidden=VIEW!==v);$("brand").hidden=VIEW!=="today";
 document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===VIEW));$("fico").textContent=FH?"🔒":"🔓";
-tiles();ring();moodCard();cal();tev();if(VIEW==="calv")calTab();
+tiles();ring();moodCard();cal();tev();trev();tfocus();tread();tquote();navUI();if(VIEW==="calv")calTab();if(VIEW==="books"&&!guard($("books")))books();if(VIEW==="drums"&&!guard($("drums")))drums();if(VIEW==="recap")revHist();
 $("edit").textContent=EDIT?"Done":"Edit lists";list();sw();trends();prs();
 $("frun").hidden=PRF!=="run";$("flift").hidden=PRF!=="lift";document.querySelectorAll("[data-prf]").forEach(b=>b.classList.toggle("on",b.dataset.prf===PRF));
 if(VIEW==="recap")recap();if(VIEW==="bills")bills();$("flock").hidden=!FH;$("fbody").hidden=FH;$("fhide").hidden=FH;if(VIEW==="fin"&&!FH){fin();renderY()}
@@ -692,10 +905,59 @@ const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="li
 async function restore(file){try{const j=JSON.parse(await file.text());if(!j||!j.data||typeof j.data!=="object")throw 0;
 const cur={};Object.keys(PATH).forEach(k=>cur[PATH[k]]=(RAW[k]||[]).map(x=>x.id));
 toast("Restoring…");const n=await window.FB.replaceAll(j.data,cur);toast("Restored "+n+" items")}catch(e){toast("That file isn’t a valid backup")}}
-document.addEventListener("click",e=>{const t=e.target.closest("button,[data-day],[data-eedit]");if(!t)return;const d=t.dataset;
+document.addEventListener("click",e=>{const t=e.target.closest("button,[data-day],[data-eedit],[data-rudo]");if(!t)return;const d=t.dataset;
 if(t.id!=="rsb"&&ARM==="restore"){ARM=null;render()}
 if(t.id==="edit"){EDIT=!EDIT;ARM=null;OPEN=null;render()}
 else if(t.id==="bk")backup()
+else if(t.id==="bmore"){MORE=!MORE;MEDIT=false;navUI()}
+else if(d.mclose){MORE=false;navUI()}
+else if(d.medit){MEDIT=d.medit==="1";navUI()}
+else if(t.id==="bkadd"){$("bkform").hidden=false;$("bks").focus()}
+else if(t.id==="bkclose"){$("bkform").hidden=true;$("bkres").innerHTML="";BKRES=[]}
+else if(t.id==="bksb")bkSearch()
+else if(d.bkpick){const r=BKRES[+d.bkpick];if(r)bkAdd(r,d.sh,"ol")}
+else if(t.id==="bkman"){const title=$("bkt").value.trim();if(!title)return toast("Enter a title");bkAdd({title,author:$("bka").value.trim(),pages:parseInt($("bkp").value)||0},$("bksh").value,"manual");$("bkt").value=$("bka").value=$("bkp").value=""}
+else if(d.bklog){BKLOG=d.bklog+d.w;BKFIN=null;render();setTimeout(()=>{const x=$("lgv"+d.w+d.bklog);if(x)x.focus()},50)}
+else if(d.bkx){BKLOG=null;BKFIN=null;render()}
+else if(d.bksave)bkSave(d.bksave,d.w)
+else if(d.bkmode){const b=BK.find(x=>x.id===d.bkmode);if(b)wr(()=>C.book.doc(b.id).update({mode:b.mode==="pct"?"page":"pct"}))}
+else if(d.bkfin){BKFIN=d.bkfin+d.w;BKRATE=0;BKLOG=null;render()}
+else if(d.rate){BKRATE=+d.rate;t.parentNode.querySelectorAll("button").forEach((x,i)=>x.classList.toggle("on",i<BKRATE))}
+else if(d.bkdone)bkFinish(d.bkdone,d.w)
+else if(d.bkstart)wr(()=>C.book.doc(d.bkstart).update({status:"reading",started:today(),prog:0,mode:"page"}))
+else if(d.bkdel){const k="k"+d.bkdel;if(ARM!==k){ARM=k;render();return}ARM=null;wr(()=>C.book.doc(d.bkdel).delete())}
+else if(d.bkq){if(VIEW!=="books"){VIEW="books";render();window.scrollTo(0,0)}qOpen(d.bkq)}
+else if(t.id==="qadd")qOpen("")
+else if(t.id==="qcancel")$("qform").hidden=true
+else if(t.id==="qsave")qSave()
+else if(d.qdel){const k="u"+d.qdel;if(ARM!==k){ARM=k;render();return}ARM=null;wr(()=>C.quote.doc(d.qdel).delete())}
+else if(t.id==="gri")$("grf").click()
+else if(d.grimp)grImport()
+else if(d.grx){BKIMP=null;renderGr()}
+else if(t.id==="bkall"){BKALL=true;books()}
+else if(d.revo){REVO=true;trev(true)}
+else if(d.revc){REVO=false;trev(true)}
+else if(d.revs)revSave()
+else if(d.foc){FOCE=d.foc==="1";tfocus(true)}
+else if(d.fos){const ids=[...document.querySelectorAll("[data-fof]:checked")].map(x=>x.dataset.fof);wr(async()=>{await C.focus.doc(mon(today())).set({acts:ids});FOCE=false;toast(ids.length?"Focus set 🎯":"Focus cleared");render()})}
+else if(d.rudo){RUDO=RUDO===+d.rudo?null:+d.rudo;drums();setTimeout(()=>{const x=$("rb"+d.rudo);if(x)x.focus()},50)}
+else if(d.rsave)rudSave(+d.rsave,d.src)
+else if(t.id==="sgadd")sgOpen(null)
+else if(d.sge)sgOpen(d.sge)
+else if(t.id==="sgcancel"){$("sgform").hidden=true;SGE=null}
+else if(t.id==="sgsave")sgSave()
+else if(t.id==="sgdel"){if(ARM!=="s"+SGE){ARM="s"+SGE;t.textContent="Tap again to delete";return}const id=SGE;ARM=null;SGE=null;$("sgform").hidden=true;wr(()=>C.song.doc(id).delete())}
+else if(d.sgst){const s=SONGS.find(x=>x.id===d.sgst);if(s)wr(()=>C.song.doc(s.id).update({status:SGNEXT[s.status]||"learning"}))}
+else if(t.id==="sedit"){SEDIT=!SEDIT;BLKE=SEDIT?blocks().map(b=>({...b})):null;t.textContent=SEDIT?"Cancel":"Edit blocks";drums()}
+else if(d.blkdel){BLKE.splice(+d.blkdel,1);drums()}
+else if(d.blkadd){BLKE.push({n:"Block "+(BLKE.length+1),m:5});drums()}
+else if(d.blkdone){const b=BLKE.filter(x=>x.n.trim()&&x.m>0).map(x=>({n:x.n.trim(),m:+x.m}));if(!b.length)return toast("Keep at least one block");setPref({blocks:b});SEDIT=false;BLKE=null;$("sedit").textContent="Edit blocks";drums()}
+else if(d.sstart){SESS={blocks:blocks().map(b=>({...b})),i:0,t0:Date.now(),acc:0,paused:false,spent:[],start:Date.now()};sessKeep();drums()}
+else if(d.spause){if(SESS.paused){SESS.t0=Date.now();SESS.paused=false}else{SESS.acc+=Date.now()-SESS.t0;SESS.paused=true}sessKeep();drums()}
+else if(d.snext)sessNext(false)
+else if(d.send){SESS.spent[SESS.i]=bEl();SESS.over=true;sessKeep();drums()}
+else if(d.ssave)sessDone()
+else if(d.sdisc){if(ARM!=="sdisc"){ARM="sdisc";drums();return}ARM=null;SESS=null;sessKeep();drums()}
 else if(d.eday&&d.view){VIEW="calv";ESEL=d.eday;EM=d.eday.slice(0,7);render();window.scrollTo(0,0)}
 else if(d.eday){ESEL=d.eday;render()}
 else if(d.em){if(d.em==="0"){ESEL=today();EM=ESEL.slice(0,7)}else{EM=addM(EM,+d.em)}render()}
@@ -703,7 +965,7 @@ else if(d.eadd){if(VIEW!=="calv"){VIEW="calv";render()}eopen(null,ESEL)}
 else if(d.eedit){const e=EV.find(x=>x.id===d.eedit);VIEW="calv";ESEL=d.ed;EM=d.ed.slice(0,7);render();if(e)eopen(e)}
 else if(d.esave)esave()
 else if(t.id==="eimpb")$("eimpf").click()
-else if(t.id==="holb")wr(()=>C.cfg.doc("prefs").set({hol:!holOn()}))
+else if(t.id==="holb")setPref({hol:!holOn()})
 else if(d.iall){EIMP.items.forEach(x=>x.on=d.iall==="1");renderImp()}
 else if(d.irep){EIMP.items.forEach(x=>x.on=!!x.rep&&!x.dup);renderImp()}
 else if(d.icancel){EIMP=null;renderImp()}
@@ -736,7 +998,7 @@ else if(d.gsel){GSEL=d.gsel;OPEN=null;render()}
 else if(d.prf){PRF=d.prf;render()}
 else if(d.cm){CM=addM(CM,+d.cm);render()}
 else if(d.mood){const x=MD[D]||{},m=+d.mood;saveMood(x.m===m?0:m,x.note||"")}
-else if(d.view){VIEW=d.view;ARM=null;if(d.view!=="fin"){FH=true;FE=false}render();window.scrollTo(0,0)}
+else if(d.view){MORE=false;VIEW=d.view;ARM=null;if(d.view!=="fin"){FH=true;FE=false}render();window.scrollTo(0,0)}
 else if(d.pf){PF=d.pf;render()}
 else if(d.rv){RV=d.rv;RO=0;render()}
 else if(d.rn){RO=Math.min(0,RO+ +d.rn);render()}
@@ -778,6 +1040,13 @@ else if(d.bfreq){const b=BL.find(x=>x.id===d.bfreq)||{};wr(()=>C.bill.doc(d.bfre
 else if(d.bmon)wr(()=>C.bill.doc(d.bmon).update({month:+t.value}))
 else if(d.bcat)wr(()=>C.bill.doc(d.bcat).update({cat:t.value}))
 else if(d.bauto)wr(()=>C.bill.doc(d.bauto).update({auto:t.checked}))
+else if(t.id==="grf"){const f=t.files&&t.files[0];t.value="";if(f)f.text().then(x=>{const rows=grParse(x);if(!rows)return toast("That doesn't look like a Goodreads export");BKIMP={rows,sel:{read:true,reading:true,want:true}};renderGr();$("bkimp").scrollIntoView({behavior:"smooth"})})}
+else if(d.grs){BKIMP.sel[d.grs]=t.checked;renderGr()}
+else if(d.pinv){const sel=VIEWS.map(v=>v[0]).filter(v=>{const x=document.querySelector(`[data-pinv="${v}"]`);return x&&x.checked});if(sel.length>4){t.checked=false;return toast("Pin up to 4 tabs")}if(!sel.length){t.checked=true;return toast("Keep at least 1 pinned")}setPref({pin:sel})}
+else if(d.rvf||d.fof){const a=d.rvf?"data-rvf":"data-fof";if(document.querySelectorAll(`[${a}]:checked`).length>3){t.checked=false;toast("Pick up to 3")}}
+else if(t.id==="qbk")$("qot").hidden=t.value!=="_other"
+else if(d.blkn!==undefined)BLKE[+d.blkn].n=t.value
+else if(d.blkm!==undefined)BLKE[+d.blkm].m=Math.max(1,parseInt(t.value)||1)
 else if(t.id==="efa")$("eftimes").hidden=t.checked
 else if(t.id==="efr")$("efdl").textContent=t.value?"Starts":"Date"
 else if(t.id==="eimpf"){const fs=[...t.files];t.value="";if(fs.length)eimpFiles(fs)}
@@ -797,18 +1066,20 @@ else if(d.mgoal)wr(()=>C.goal.doc(d.mgoal).update({manual:parseFloat(t.value)||0
 // Called by the storage module once signed in. col(name) returns an object with
 // .doc(id).set/update/delete and .onSnapshot(cb); cb gets {docs:[{id,data()}], fresh}.
 // `fresh` is false while showing cached data that hasn't been confirmed by the server yet.
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="bks"){e.preventDefault();bkSearch()}});
 function startApp(col,email){
 $("who").textContent=email?"Signed in as "+email:"";
 Object.keys(PATH).forEach(k=>C[k]=col(PATH[k]));
 const by=(a,b)=>(a.o||0)-(b.o||0),docs=s=>s.docs.map(d=>({id:d.id,...d.data()}));
 // Seed defaults only after the server confirms grp/act/cfg are all empty (never from an empty offline cache)
 const chk=()=>{if(seeded||!(seen.grp&&seen.act&&seen.cfg))return;seeded=true;if(!CF.length&&!G.length&&!A.length)seed()};
-const sub=(n,fn)=>C[n].onSnapshot(s=>{if(!s.changed&&(seen[n]||!s.fresh))return;const x=docs(s);RAW[n]=x;fn(x);if(s.fresh)seen[n]=1;chk();render()});
-$("msg").hidden=true;$("auth").hidden=true;$("app").hidden=false;$("bnav").hidden=false;seen.ready=1;$("rd").value=$("ld").value=today();
+const sub=(n,fn)=>C[n].onSnapshot(s=>{if(!s.changed&&(seen[n]||!s.fresh))return;const x=docs(s);RAW[n]=x;fn(x);if(s.fresh)seen[n]=1;chk();SNAP=1;try{render()}finally{SNAP=0}});
+$("msg").hidden=true;$("auth").hidden=true;$("app").hidden=false;$("bnav").hidden=false;try{const x=JSON.parse(localStorage.getItem("pige_sess")||"null");if(x&&x.blocks)SESS=x}catch(e){}setInterval(sessTick,1000);seen.ready=1;$("rd").value=$("ld").value=today();
 sub("grp",x=>G=x.sort(by));sub("act",x=>A=x.sort(by));sub("cfg",x=>CF=x);
 sub("log",x=>L=new Map(x.map(y=>[y.id,y])));
 sub("sl",x=>{SL={};x.forEach(y=>SL[y.id]=y.hours)});
-sub("wt",x=>WT=x.sort((a,b)=>a.id<b.id?-1:1));sub("pr",x=>PR=x);sub("acct",x=>AC=x.sort(by));sub("bal",x=>BAL=x);sub("goal",x=>GL=x.sort(by));sub("mood",x=>{MD={};x.forEach(y=>MD[y.id]=y)});sub("bill",x=>BL=x.sort(by));sub("ev",x=>{EV=x.sort(by);if(!EVFIX){EVFIX=1;const Y=today().slice(0,4);EV.filter(e=>e.src==="import"&&e.rep==="yearly"&&/birthday/i.test(e.title)&&e.date.slice(0,4)<Y&&!(/-02-29$/.test(e.date)&&e.date.slice(0,4)>="2024")).forEach(e=>C.ev.doc(e.id).update({date:/-02-29$/.test(e.date)?"2024-02-29":Y+e.date.slice(4)}))}});sub("paid",x=>{PAIDL=x;PAIDS=new Set(x.map(y=>y.id))});
+sub("wt",x=>WT=x.sort((a,b)=>a.id<b.id?-1:1));sub("pr",x=>PR=x);sub("acct",x=>AC=x.sort(by));sub("bal",x=>BAL=x);sub("goal",x=>GL=x.sort(by));sub("mood",x=>{MD={};x.forEach(y=>MD[y.id]=y)});sub("bill",x=>BL=x.sort(by));sub("book",x=>BK=x.sort(by));sub("rlog",x=>RLG=x);sub("quote",x=>QT=x.sort(by));sub("review",x=>REVS=x);sub("focus",x=>FO=x);sub("rudl",x=>RUD=x);sub("song",x=>SONGS=x.sort(by));sub("sess",x=>SESSL=x);
+sub("ev",x=>{EV=x.sort(by);if(!EVFIX){EVFIX=1;const Y=today().slice(0,4);EV.filter(e=>e.src==="import"&&e.rep==="yearly"&&/birthday/i.test(e.title)&&e.date.slice(0,4)<Y&&!(/-02-29$/.test(e.date)&&e.date.slice(0,4)>="2024")).forEach(e=>C.ev.doc(e.id).update({date:/-02-29$/.test(e.date)?"2024-02-29":Y+e.date.slice(4)}))}});sub("paid",x=>{PAIDL=x;PAIDS=new Set(x.map(y=>y.id))});
 C.sync=col("sync");C.sync.onSnapshot(s=>{const d=s.docs.find(y=>y.id==="ynab");YSYNC=d?d.data():null;renderY()});
 if(YTOK){VIEW="fin";FH=false;let tries=0;const go=()=>{if(seen.acct&&seen.bal)ysync();else if(++tries<40)setTimeout(go,250)};go()}
 C.push=col("push");C.push.onSnapshot(s=>{const d=s.docs.find(y=>y.id==="main");PUSH=d?d.data():null;remUI()});
@@ -841,6 +1112,8 @@ const col=uid=>name=>{const ref=fs.collection(db,"users",uid,name);return{
   onSnapshot:cb=>fs.onSnapshot(ref,{includeMetadataChanges:true},s=>cb({docs:s.docs,fresh:!s.metadata.fromCache,changed:s.docChanges().length>0}),e=>console.error(e))}};
 window.FB={
   signOut:async()=>{await au.signOut(auth);location.reload()},
+  // Write many docs at once (big imports): rows = [{id,...fields}]
+  batchSet:async(name,rows)=>{const uid=auth.currentUser.uid;for(let i=0;i<rows.length;i+=400){const b=fs.writeBatch(db);rows.slice(i,i+400).forEach(({id,...o})=>b.set(fs.doc(db,"users",uid,name,id),o));await b.commit()}},
   // Replace all data with a backup. cur = {collection:[existing ids]}. Returns number of docs written.
   replaceAll:async(data,cur)=>{const uid=auth.currentUser.uid,ops=[];
     for(const name of Object.keys(cur)){const rows=Array.isArray(data[name])?data[name]:[],keep=new Set(rows.map(r=>r.id));
