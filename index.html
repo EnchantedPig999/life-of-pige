@@ -197,8 +197,8 @@ body:has(#bnav:not([hidden])) #brand{display:none}
 #gtiles{grid-template-columns:repeat(3,minmax(0,1fr))}
 #today>.col:last-child{position:fixed;top:0;right:0;bottom:0;width:400px;overflow-y:auto;background:linear-gradient(180deg,#1c0e19,#120a11);border-left:1px solid var(--line);padding:32px 28px}
 /* Other tabs */
-.pg{margin-top:0}#trends>.seg,#recap>.seg{max-width:360px}#ttiles{max-width:720px}
-#rc .tg,#btiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pg{margin-top:0}#trends>.seg{max-width:420px}
+#ttiles,#btiles{grid-template-columns:repeat(5,minmax(0,1fr))}#btiles{grid-template-columns:repeat(4,minmax(0,1fr))}
 .t[data-gsel]:hover{filter:brightness(1.05)}#cal .d:not(.fut):hover{outline:1px solid var(--ac)}
 #toast{bottom:64px}
 /* Footer pinned to the bottom middle of the main area on every tab */
@@ -216,6 +216,7 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 #gtiles{grid-template-columns:repeat(2,minmax(0,1fr))}#dhi{font-size:28px}#dhead{flex-wrap:wrap}#bnav::before{font-size:13px;letter-spacing:2px}
 #cal .d{width:34px;height:34px}
 }
+@media (min-width:1000px){#trends>.nav{justify-content:flex-start}}
 </style></head><body><div class="wrap">
 <div id="brand"><div class="title">LIFE OF PIGE</div><div class="tag">// DAILY TRACKER</div></div>
 <div id="msg">Loading…</div>
@@ -319,14 +320,17 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 </div></div></div>
 <div id="trends" hidden>
 <div class="pg">TRENDS</div>
-<div class="seg"><button class="dp" data-per="week">Week</button><button class="dp" data-per="month">Month</button></div>
-<div class="g2" id="ttiles"></div>
+<div class="seg"><button class="dp" data-per="week">Week</button><button class="dp" data-per="month">Month</button><button class="dp" data-per="year">Year</button></div>
+<div class="nav" style="margin-bottom:12px"><button class="ic" data-rn="-1">‹</button><b id="rl" style="min-width:170px;text-align:center"></b><button class="ic" data-rn="1" id="rnx">›</button></div>
+<div class="tg" id="ttiles"></div>
 <div class="cols"><div class="col">
-<div class="hd"><h3>Per activity</h3><span class="sm mut">▲▼ vs last <span id="perl">week</span></span></div>
+<div class="hd"><h3>Per activity</h3><span class="sm mut">▲▼ vs <span id="perl">last week</span></span></div>
 <div class="card" id="stats"></div>
-</div><div class="col">
 <div class="hd"><h3>Streaks &amp; consistency</h3></div><div class="card"><div id="cons"></div></div>
+</div><div class="col">
+<div class="hd"><h3>🏆 PRs hit</h3></div><div class="card" id="rprs"></div>
 <div class="hd"><h3>Weight</h3></div><div class="card"><div id="wc"></div></div>
+<div class="hd"><h3>📝 Weekly reviews</h3></div><div class="card" id="revh"></div>
 </div></div>
 </div>
 <div id="prs" hidden>
@@ -339,12 +343,6 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div class="card" id="plog"></div>
 </div></div>
 </div>
-<div id="recap" hidden>
-<div class="pg">RECAP</div>
-<div class="seg"><button class="tb" data-rv="week">Week</button><button class="tb" data-rv="month">Month</button></div>
-<div class="nav" style="margin-bottom:12px"><button class="ic" data-rn="-1">‹</button><b id="rl" style="min-width:170px;text-align:center"></b><button class="ic" data-rn="1" id="rnx">›</button></div>
-<div id="rc"></div>
-<div class="hd"><h3>📝 Weekly reviews</h3></div><div class="card" id="revh"></div></div>
 <div id="bills" hidden>
 <div class="row" style="justify-content:space-between"><div class="pg">BILLS</div><button class="ghost" id="bedit">Edit bills</button></div>
 <div class="tg" id="btiles"></div>
@@ -374,7 +372,7 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div class="hd"><h3>🎯 Savings goals</h3></div><div id="fgoals"></div></div></div></div></div>
 <div class="foot sm mut"><span id="who"></span><br><button class="x" id="bk">Back up</button> · <button class="x" id="rsb">Restore</button> · <button class="x" id="so">Sign out</button><input type="file" id="rsf" accept="application/json,.json" hidden></div>
 </div></div>
-<nav id="bnav" hidden><button data-view="today"><i>🏠</i>Today</button><button data-view="calv"><i>📅</i>Calendar</button><button data-view="books"><i>📚</i>Books</button><button data-view="drums"><i>🥁</i>Drums</button><button data-view="trends"><i>📈</i>Trends</button><button data-view="prs"><i>🏆</i>PRs</button><button data-view="recap"><i>📊</i>Recap</button><button data-view="bills"><i>💵</i>Bills</button><button data-view="fin"><i id="fico">🔒</i>Networth</button><button id="bmore"><i>•••</i>More</button></nav>
+<nav id="bnav" hidden><button data-view="today"><i>🏠</i>Today</button><button data-view="calv"><i>📅</i>Calendar</button><button data-view="books"><i>📚</i>Books</button><button data-view="drums"><i>🥁</i>Drums</button><button data-view="trends"><i>📈</i>Trends</button><button data-view="prs"><i>🏆</i>PRs</button><button data-view="bills"><i>💵</i>Bills</button><button data-view="fin"><i id="fico">🔒</i>Networth</button><button id="bmore"><i>•••</i>More</button></nav>
 <div id="msheet" hidden><button class="msb" data-mclose="1" aria-label="Close"></button><div class="mss" id="mlist"></div></div>
 <div id="toast"></div>
 <script>
@@ -388,7 +386,7 @@ const fs=s=>{s=Math.round(s);return Math.floor(s/60)+":"+z(s%60)};
 const ft=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+":"+z(m):m)+":"+z(s%60)};
 const mi=x=>(+x.toFixed(2))+" mi";
 const fmt=m=>m>=60?Math.floor(m/60)+"h"+(m%60?" "+m%60+"m":""):m+"m";
-let VIEW="today",PR=[],PF="all",RV="week",RO=0,AC=[],BAL=[],GL=[],FE=false,FH=true,FM=today().slice(0,7);
+let VIEW="today",PR=[],PF="all",RO=0,AC=[],BAL=[],GL=[],FE=false,FH=true,FM=today().slice(0,7);
 let G=[],A=[],L=new Map(),SL={},WT=[],CF=[],D=today(),EDIT=false,OPEN=null,ARM=null,PER="week",seen={},seeded=false,C={},tt;
 // Storage collection names (internal key -> stored name). Used for backup/restore.
 const PATH={grp:"grp",act:"act",log:"log",cfg:"cfg",sl:"sleep",wt:"weight",pr:"pr",acct:"acct",bal:"bal",goal:"goal",mood:"mood",bill:"bill",paid:"paid",ev:"ev",book:"book",rlog:"rlog",quote:"quote",review:"review",focus:"focus",rudl:"rudl",song:"song",sess:"sess"},RAW={};
@@ -427,18 +425,34 @@ const X=i=>pl+(t1===t0?(W-pl-pr)/2:(pd(w[i].id).getTime()-t0)/(t1-t0)*(W-pl-pr))
 let g="";for(let k=0;k<4;k++){const y=lo+(hi-lo)*k/3;g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(y)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${y.toFixed(1)}</text>`}
 $("wc").innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}<polyline points="${w.map((x,i)=>X(i).toFixed(1)+","+Y(x.lbs).toFixed(1)).join(" ")}" fill="none" stroke="#ff6f9f" stroke-width="2.5"/>${w.map((x,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(x.lbs).toFixed(1)}" r="3.5" fill="#ff6f9f"/>`).join("")}<text x="${pl}" y="${H-6}" font-size="11" fill="var(--mut)">${w[0].id}</text><text x="${W-pr}" y="${H-6}" text-anchor="end" font-size="11" fill="var(--mut)">${w[w.length-1].id}</text></svg>`;
 const dl=v[v.length-1]-v[0];$("wn").textContent=(tw?"Saved: "+tw.lbs+" lbs":"")+(w.length>1?(tw?" · ":"")+"Change: "+(dl>0?"+":"")+dl.toFixed(1)+" lbs":"")}
-function trends(){const T=today(),tot=A.length||1;
-const s0=PER==="week"?mon(T):T.slice(0,8)+"01",el=Math.round((pd(T)-pd(s0))/864e5);
-// previous period: same number of days, starting at the start of last week / last month (capped at that month's end)
-let p0,p1;if(PER==="week"){p0=addD(s0,-7);p1=addD(T,-7)}else{const t=pd(s0);p0=iso(new Date(t.getFullYear(),t.getMonth()-1,1));const pe=addD(s0,-1);p1=addD(p0,el);if(p1>pe)p1=pe}
-const tally=(a,x,y)=>{let m=0,n=0;for(let d=x;d<=y;d=addD(d,1)){m+=mins(a,d);if(done(a,d))n++}return{m,n}};
-const rs=A.map(a=>{const c=tally(a,s0,T),q=tally(a,p0,p1);return{a,m:c.m,n:c.n,pm:q.m,pn:q.n}});
+function trends(){const T=today();
+// Period: PER (week/month/year) shifted back RO periods; compared with the same number of days from the start of the previous period
+let s0,e0,lab,p0,pe;const t=pd(T);
+if(PER==="week"){s0=addD(mon(T),7*RO);e0=addD(s0,6);lab=fd(s0)+" – "+fd(e0);p0=addD(s0,-7);pe=addD(s0,-1)}
+else if(PER==="month"){const b=new Date(t.getFullYear(),t.getMonth()+RO,1);s0=iso(b);e0=iso(new Date(b.getFullYear(),b.getMonth()+1,0));lab=b.toLocaleString("en-US",{month:"long",year:"numeric"});p0=iso(new Date(b.getFullYear(),b.getMonth()-1,1));pe=addD(s0,-1)}
+else{const y=t.getFullYear()+RO;s0=y+"-01-01";e0=y+"-12-31";lab=""+y;p0=(y-1)+"-01-01";pe=(y-1)+"-12-31"}
+const cap=e0>T?T:e0,el=Math.round((pd(cap)-pd(s0))/864e5);let p1=addD(p0,el);if(p1>pe)p1=pe;const pl="last "+PER;
+const stat=(a0,a1)=>{const r={n:0,act:0,chk:0,m:0,per:{},bd:null,bc:0};A.forEach(a=>r.per[a.id]={n:0,m:0});for(let d=a0;d<=a1;d=addD(d,1)){r.n++;let c=0;A.forEach(a=>{if(done(a,d)){c++;r.per[a.id].n++;const m=mins(a,d);r.per[a.id].m+=m;r.m+=m}});if(c){r.act++;r.chk+=c}if(c>r.bc){r.bc=c;r.bd=d}}return r};
+const cu=stat(s0,cap),pv=stat(p0,p1);
+const rs=A.map(a=>({a,m:cu.per[a.id].m,n:cu.per[a.id].n,pm:pv.per[a.id].m,pn:pv.per[a.id].n}));
 const dv=(x,y,f)=>x===y?'<span class="mut">same</span>':`<span class="${x>y?"up":"dn"}">${x>y?"▲":"▼"} ${f(Math.abs(x-y))}</span>`,dd=x=>x+" day"+(x===1?"":"s");
 const m2=Math.max(...rs.map(r=>r.m),1);
-let ca=0,pa=0;for(let d=s0;d<=T;d=addD(d,1))if(A.some(a=>done(a,d)))ca++;for(let d=p0;d<=p1;d=addD(d,1))if(A.some(a=>done(a,d)))pa++;
-const tsum=rs.reduce((x,r)=>x+r.m,0),psum=rs.reduce((x,r)=>x+r.pm,0),tdl=(x,y,f)=>x===y?"same as last "+PER:(x>y?"▲ ":"▼ ")+f(Math.abs(x-y))+" vs last "+PER;
-$("ttiles").innerHTML=`<div class="t" style="background:${PAL[0]}"><span class="tl2">Days active</span><b>${ca} / ${el+1}</b><small>${tdl(ca,pa,x=>x)}</small></div><div class="t" style="background:${PAL[1]}"><span class="tl2">Time logged</span><b>${fmt(tsum)}</b><small>${tdl(tsum,psum,fmt)}</small></div>`;
-$("perl").textContent=PER;
+const dl=(a,b,f=x=>x,lowGood)=>a===b?"same as "+pl:`<span class="${(a>b)!==!!lowGood?"up":"dn"}">${a>b?"▲":"▼"} ${f(Math.abs(a-b))}</span> vs ${pl}`;
+let ti=0;const tile=(l,v,sm)=>`<div class="t" style="background:${PAL[ti++%6]}"><span class="tl2">${l}</span><b>${v}</b><small>${sm}</small></div>`;
+const {fl}=prCalc(),hitIn=(a0,a1)=>PR.filter(x=>x.date>=a0&&x.date<=a1&&(fl[x.id]||[]).length),hit=hitIn(s0,cap).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.ts-a.ts),phit=hitIn(p0,p1).length;
+const avg=v=>v.length?v.reduce((a,b)=>a+b,0)/v.length:null,inR=(k,a0,a1)=>k>=a0&&k<=a1;
+const slp=(a0,a1)=>avg(Object.keys(SL).filter(k=>inR(k,a0,a1)).map(k=>SL[k])),moodAv=(a0,a1)=>avg(Object.keys(MD).filter(k=>inR(k,a0,a1)&&MD[k].m).map(k=>MD[k].m));
+const pages=(a0,a1)=>RLG.filter(r=>inR(r.date,a0,a1)).reduce((a,r)=>a+(+r.pages||0),0),bkFin=(a0,a1)=>BK.filter(b=>b.status==="read"&&b.dateRead&&inR(b.dateRead,a0,a1)).length;
+let h=tile("Days active",cu.act+" / "+cu.n,dl(cu.act,pv.act))+tile("Check-offs",cu.chk,dl(cu.chk,pv.chk))+tile("Time logged",fmt(cu.m),dl(cu.m,pv.m,fmt))+tile("PRs hit","🏆 "+hit.length,dl(hit.length,phit));
+const sv=slp(s0,cap),ps=slp(p0,p1);if(sv!=null)h+=tile("Avg sleep",sv.toFixed(1)+" hrs",ps==null?"no sleep logged "+pl:dl(+sv.toFixed(1),+ps.toFixed(1),x=>x.toFixed(1)+" hrs"));
+const mv=moodAv(s0,cap),pm=moodAv(p0,p1);if(mv!=null)h+=tile("Avg mood",FACES[Math.round(mv)-1]+" "+mv.toFixed(1),pm==null?"no mood logged "+pl:dl(+mv.toFixed(1),+pm.toFixed(1),x=>x.toFixed(1)));
+const wv=WT.filter(x=>inR(x.id,s0,cap)&&x.lbs>0);if(wv.length>1){const df=wv[wv.length-1].lbs-wv[0].lbs;h+=tile("Weight change",(df>0?"+":"")+df.toFixed(1)+" lbs",wv[0].lbs+" → "+wv[wv.length-1].lbs)}
+if(cu.bd)h+=tile("Best day",fd(cu.bd),pd(cu.bd).toLocaleString("en-US",{weekday:"long"})+" · "+cu.bc+" of "+A.length+" done");
+const rp=pages(s0,cap),pp=pages(p0,p1);if(rp||pp)h+=tile("Pages read",rp.toLocaleString(),dl(rp,pp,x=>x.toLocaleString()));
+const bf=bkFin(s0,cap),pf=bkFin(p0,p1);if(bf||pf)h+=tile("Books finished","📚 "+bf,dl(bf,pf));
+$("ttiles").innerHTML=h;$("rl").textContent=lab;$("rnx").style.visibility=RO<0?"visible":"hidden";$("perl").textContent=pl;
+const pd2=x=>x.type==="run"?"🏃 Run "+mi(x.dist)+" · "+ft(x.secs):emj(x.name)+" "+esc(x.name)+" "+(x.w?x.w+" lbs × "+x.reps:x.reps+" reps");
+$("rprs").innerHTML=hit.length?hit.map(x=>`<div class="le pr"><div>${pd2(x)}${fl[x.id].map(b=>`<span class="bd">🏆 ${b}</span>`).join("")}<div class="d">${x.date}</div></div></div>`).join(""):"<div class='mut sm'>No PRs this "+PER+".</div>";
 $("stats").innerHTML=rs.length?rs.map(r=>r.a.nt||r.a.auto?`<div class="ar" style="grid-template-columns:1fr auto"><div>${esc(r.a.name)}<small>${r.n||r.pn?dv(r.n,r.pn,dd):"&nbsp;"}</small></div><div class="tv">${dd(r.n)}</div></div>`:`<div class="ar"><div>${esc(r.a.name)}<small>${dd(r.n)}${r.n!==r.pn?" "+dv(r.n,r.pn,x=>x):""}${r.m||r.pm?" · time "+dv(r.m,r.pm,fmt):""}</small></div><div class="bar"><i style="width:${r.m/m2*100}%"></i></div><div class="tv">${fmt(r.m)}</div></div>`).join(""):"<div class='mut sm'>Add activities to see stats.</div>";
 // Streaks & consistency: current, best ever, days done in the last 30
 const ix={};L.forEach(y=>{(ix[y.act]=ix[y.act]||[]).push(y.date)});
@@ -487,31 +501,6 @@ else g+=`<div class="card"><div class="row" style="justify-content:space-between
 if(!GL.length&&!FE)g=`<div class="mut sm">No goals yet. Tap Edit accounts &amp; goals to add one.</div>`;
 if(FE)g+=`<div class="card"><div class="row"><input id="ng" placeholder="New savings goal" style="flex:1;min-width:130px"><input id="nt" type="number" step="any" placeholder="Target $" style="width:110px"><button class="go" data-addgoal="1">Add goal</button></div></div>`;
 $("fgoals").innerHTML=g}
-function recap(){
-const T=today();let s,e,lab,ps,pl;
-if(RV==="week"){s=addD(mon(T),7*RO);e=addD(s,6);lab=fd(s)+" – "+fd(e);ps=addD(s,-7);pl="last week"}
-else{const t=pd(T),b=new Date(t.getFullYear(),t.getMonth()+RO,1),pb=new Date(b.getFullYear(),b.getMonth()-1,1);s=iso(b);e=iso(new Date(b.getFullYear(),b.getMonth()+1,0));lab=b.toLocaleString("en-US",{month:"long",year:"numeric"});ps=iso(pb);pl="last month"}
-const cap=e>T?T:e;
-const stat=(a0,a1)=>{const r={n:0,act:0,chk:0,m:0,per:{}};A.forEach(a=>r.per[a.id]={d:0,m:0});for(let d=a0;d<=a1;d=addD(d,1)){r.n++;let c=0;A.forEach(a=>{if(done(a,d)){c++;r.per[a.id].d++;const m=mins(a,d);r.per[a.id].m+=m;r.m+=m}});if(c){r.act++;r.chk+=c}}return r};
-const cu=stat(s,cap),pv=stat(ps,addD(ps,cu.n-1));
-const dl=(a,b,f=x=>x)=>a===b?"same as "+pl:`<span class="${a>b?"up":"dn"}">${a>b?"▲":"▼"} ${f(Math.abs(a-b))}</span> vs ${pl}`;
-let ti=0;const tile=(l,v,sm)=>`<div class="t" style="background:${PAL[ti++%4]}"><span class="tl2">${l}</span><b>${v}</b><small>${sm}</small></div>`;
-const {fl}=prCalc(),hit=PR.filter(x=>x.date>=s&&x.date<=cap&&(fl[x.id]||[]).length).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.ts-a.ts);
-let t=tile("Days active",cu.act+" / "+cu.n,dl(cu.act,pv.act))+tile("Check-offs",cu.chk,dl(cu.chk,pv.chk))+tile("Time logged",fmt(cu.m),dl(cu.m,pv.m,fmt))+tile("PRs hit","🏆 "+hit.length,hit.length?"this "+RV:"none yet this "+RV);
-const sv=Object.keys(SL).filter(k=>k>=s&&k<=cap).map(k=>SL[k]);
-if(sv.length)t+=tile("Avg sleep",(sv.reduce((a,b)=>a+b,0)/sv.length).toFixed(1)+" hrs",sv.length+" night"+(sv.length===1?"":"s")+" logged");
-const mv=Object.keys(MD).filter(k=>k>=s&&k<=cap&&MD[k].m).map(k=>MD[k].m);
-if(mv.length){const av=mv.reduce((a,b)=>a+b,0)/mv.length;t+=tile("Avg mood",FACES[Math.round(av)-1]+" "+av.toFixed(1),mv.length+" day"+(mv.length===1?"":"s")+" rated")}
-let bdy=null,bc=0;for(let d=s;d<=cap;d=addD(d,1)){const c=A.filter(a=>done(a,d)).length;if(c>bc){bc=c;bdy=d}}
-if(bdy)t+=tile("Best day",fd(bdy),pd(bdy).toLocaleString("en-US",{weekday:"long"})+" · "+bc+" of "+A.length+" done");
-const wv=WT.filter(x=>x.id>=s&&x.id<=cap&&x.lbs>0);
-const rp=RLG.filter(r=>r.date>=s&&r.date<=cap).reduce((a,r)=>a+(+r.pages||0),0);if(rp)t+=tile("Pages read",rp.toLocaleString(),"logged");const bf=BK.filter(b=>b.status==="read"&&b.dateRead>=s&&b.dateRead<=cap).length;if(bf)t+=tile("Books finished","📚 "+bf,"🎉 nice");
-if(wv.length>1){const df=wv[wv.length-1].lbs-wv[0].lbs;t+=tile("Weight",(df>0?"+":"")+df.toFixed(1)+" lbs",wv[0].lbs+" → "+wv[wv.length-1].lbs)}
-const pd2=x=>x.type==="run"?"🏃 Run "+mi(x.dist)+" · "+ft(x.secs):emj(x.name)+" "+esc(x.name)+" "+(x.w?x.w+" lbs × "+x.reps:x.reps+" reps");
-const hc=`<div class="card"><div class="lab">🏆 PRs hit</div>`+(hit.length?hit.map(x=>`<div class="le pr"><div>${pd2(x)}${fl[x.id].map(b=>`<span class="bd">🏆 ${b}</span>`).join("")}<div class="d">${x.date}</div></div></div>`).join(""):"<div class='mut sm'>No PRs in this period.</div>")+`</div>`;
-$("rl").textContent=lab;$("rnx").style.visibility=RO<0?"visible":"hidden";
-$("rc").innerHTML=`<div class="tg">${t}</div>`+hc;
-document.querySelectorAll("[data-rv]").forEach(b=>b.classList.toggle("on",b.dataset.rv===RV))}
 function prCalc(){
 const asc=[...PR].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts),br={},bl={},fl={};
 asc.forEach(x=>{const f=[];
@@ -683,8 +672,8 @@ await wr(async()=>{for(const e of sel){const{dup,on,...rec}=e;await C.ev.doc("e"
 // ---- Settings (cfg/prefs): pinned phone tabs, holiday toggle, drum session blocks ----
 const prefs=()=>CF.find(x=>x.id==="prefs")||{};
 const setPref=o=>{const{id,...p}=prefs();return wr(()=>C.cfg.doc("prefs").set({...p,...o}))};
-const VIEWS=[["today","🏠","Today"],["calv","📅","Calendar"],["books","📚","Books"],["drums","🥁","Drums"],["trends","📈","Trends"],["prs","🏆","PRs"],["recap","📊","Recap"],["bills","💵","Bills"],["fin","🔒","Networth"]],PIN0=["today","calv","bills","books"];
-const pins=()=>{const p=prefs().pin;return Array.isArray(p)&&p.length?p:PIN0};
+const VIEWS=[["today","🏠","Today"],["calv","📅","Calendar"],["books","📚","Books"],["drums","🥁","Drums"],["trends","📈","Trends"],["prs","🏆","PRs"],["bills","💵","Bills"],["fin","🔒","Networth"]],PIN0=["today","calv","bills","books"];
+const pins=()=>{const p=prefs().pin;return Array.isArray(p)&&p.length?[...new Set(p.map(v=>v==="recap"?"trends":v))]:PIN0};
 // Phone tab bar: only pinned tabs show; the rest live in the ••• More sheet (desktop sidebar shows all)
 function navUI(){const P=pins();document.querySelectorAll("#bnav [data-view]").forEach(b=>b.classList.toggle("unp",!P.includes(b.dataset.view)));$("bmore").classList.toggle("on",!P.includes(VIEW));
 $("msheet").hidden=!MORE;if(!MORE)return;
@@ -856,12 +845,12 @@ $("mood").innerHTML=`<div class="lab">How's today?</div><div class="row" style="
 // Save mood/note for the open date; removes the doc when both are empty
 const saveMood=(m,note)=>{const o={};if(m)o.m=m;if(note)o.note=note;wr(()=>Object.keys(o).length?C.mood.doc(D).set(o):(MD[D]?C.mood.doc(D).delete():null))};
 function render(){if(!seen.ready)return;$("dt").value=D;
-["today","calv","books","drums","trends","prs","recap","bills","fin"].forEach(v=>$(v).hidden=VIEW!==v);$("brand").hidden=VIEW!=="today";
+["today","calv","books","drums","trends","prs","bills","fin"].forEach(v=>$(v).hidden=VIEW!==v);$("brand").hidden=VIEW!=="today";
 document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===VIEW));$("fico").textContent=FH?"🔒":"🔓";
-tiles();ring();moodCard();cal();tev();trev();tfocus();tread();tquote();navUI();if(VIEW==="calv")calTab();if(VIEW==="books"&&!guard($("books")))books();if(VIEW==="drums"&&!guard($("drums")))drums();if(VIEW==="recap")revHist();
+tiles();ring();moodCard();cal();tev();trev();tfocus();tread();tquote();navUI();if(VIEW==="calv")calTab();if(VIEW==="books"&&!guard($("books")))books();if(VIEW==="drums"&&!guard($("drums")))drums();if(VIEW==="trends")revHist();
 $("edit").textContent=EDIT?"Done":"Edit lists";list();sw();trends();prs();
 $("frun").hidden=PRF!=="run";$("flift").hidden=PRF!=="lift";document.querySelectorAll("[data-prf]").forEach(b=>b.classList.toggle("on",b.dataset.prf===PRF));
-if(VIEW==="recap")recap();if(VIEW==="bills")bills();$("flock").hidden=!FH;$("fbody").hidden=FH;$("fhide").hidden=FH;if(VIEW==="fin"&&!FH){fin();renderY()}
+if(VIEW==="bills")bills();$("flock").hidden=!FH;$("fbody").hidden=FH;$("fhide").hidden=FH;if(VIEW==="fin"&&!FH){fin();renderY()}
 $("rsb").textContent=ARM==="restore"?"Tap again: replaces ALL data":"Restore"}
 async function seed(){await wr(async()=>{let o=0;for(let gi=0;gi<DEF.length;gi++){await C.grp.doc("g"+gi).set({name:DEF[gi][0],o:++o});for(let ai=0;ai<DEF[gi][1].length;ai++){const nm=DEF[gi][1][ai],x={name:nm,g:"g"+gi,o:++o};if(nm==="Hit sleep goal")x.auto="sleep";if(nm==="Creatine"||nm==="Water goal")x.nt=true;await C.act.doc("a"+gi+"_"+ai).set(x)}}await C.cfg.doc("seeded").set({v:1})})}
 const uid=()=>Date.now()+""+Math.floor(Math.random()*1000);
@@ -1010,7 +999,6 @@ else if(d.cm){CM=addM(CM,+d.cm);render()}
 else if(d.mood){const x=MD[D]||{},m=+d.mood;saveMood(x.m===m?0:m,x.note||"")}
 else if(d.view){MORE=false;VIEW=d.view;ARM=null;if(d.view!=="fin"){FH=true;FE=false}render();window.scrollTo(0,0)}
 else if(d.pf){PF=d.pf;render()}
-else if(d.rv){RV=d.rv;RO=0;render()}
 else if(d.rn){RO=Math.min(0,RO+ +d.rn);render()}
 else if(t.id==="rsave"){const dist=parseFloat($("rdist").value),secs=(+$("rm").value||0)*60+(+$("rs").value||0);if(!(dist>0&&secs>0))return toast("Enter distance and time");wr(async()=>{await C.pr.doc("p"+uid()).set({type:"run",date:$("rd").value||today(),dist,secs,ts:Date.now()});$("rdist").value=$("rm").value=$("rs").value="";toast("Run saved")})}
 else if(t.id==="lsave"){const name=$("ln").value.trim(),reps=parseInt($("lr").value),w=parseFloat($("lw").value)||0;if(!name||!(reps>0))return toast("Enter movement and reps");wr(async()=>{await C.pr.doc("p"+uid()).set({type:"lift",date:$("ld").value||today(),name,w,reps,ts:Date.now()});$("lw").value=$("lr").value="";toast("Lift saved")})}
@@ -1024,7 +1012,7 @@ else if(d.addgoal){const v=$("ng").value.trim();if(v)wr(()=>C.goal.doc("q"+uid()
 else if(d.delacc||d.delgoal){const k=d.delacc?"c"+d.delacc:"q"+d.delgoal;if(ARM!==k){ARM=k;render();return}ARM=null;
 if(d.delgoal)wr(()=>C.goal.doc(d.delgoal).delete());else wr(async()=>{for(const b of BAL.filter(b=>b.acct===d.delacc))await C.bal.doc(b.id).delete();await C.acct.doc(d.delacc).delete()})}
 else if(d.day){D=d.day;VIEW="today";render();window.scrollTo(0,0)}
-else if(d.per){PER=d.per;render()}
+else if(d.per){PER=d.per;RO=0;render()}
 else if(d.tog){const k=D+"_"+d.tog;wr(()=>L.has(k)?C.log.doc(k).delete():C.log.doc(k).set({date:D,act:d.tog,mins:0}))}
 else if(d.nt){const a=A.find(x=>x.id===d.nt);if(a)wr(()=>C.act.doc(d.nt).update({nt:!a.nt}))}
 else if(d.tm){OPEN=OPEN===d.tm?null:d.tm;render()}

@@ -62,7 +62,7 @@ Old `events` collection from the XP version is unused. The app seeds defaults on
 - Manual test: Actions → Streak reminders → Run workflow (force = sends a test notification even if nothing is at risk)
 - A keep-alive step re-enables the workflow each run so GitHub doesn't pause it after 60 days
 
-## Views (`#bnav`: Today, Calendar, Books, Drums, Trends, PRs, Recap, Bills, Networth; `VIEW` holds the current one)
+## Views (`#bnav`: Today, Calendar, Books, Drums, Trends, PRs, Bills, Networth; `VIEW` holds the current one)
 Phone tab bar = 4 pinned tabs (`cfg/prefs.pin`, default `PIN0` Today/Calendar/Bills/Books) + "••• More" (`#bmore`) opening a sheet (`#msheet`) with the rest; "Edit" in the sheet picks pins (max 4). Unpinned buttons get `.unp` (hidden on phones). Desktop sidebar shows all tabs.
 The "LIFE OF PIGE" header shows only on Today; other tabs have a page title (`.pg`). Footer (signed in as, Back up, Restore, Sign out) sits under every tab.
 
@@ -96,20 +96,10 @@ The "LIFE OF PIGE" header shows only on Today; other tabs have a page title (`.p
 - **🇺🇸 US federal holidays** (built-in, computed per year by `holidays(y)`, not stored): New Year's Day, MLK Day (3rd Mon Jan), Presidents' Day (3rd Mon Feb), Memorial Day (last Mon May), Juneteenth, Independence Day, Labor Day (1st Mon Sep), Columbus Day (2nd Mon Oct), Veterans Day, Thanksgiving (4th Thu Nov), Christmas. Shown on the actual date (not the observed weekday), in blue `#7fb2ff`, as all-day "🇺🇸 Name" (`cat:"US holiday"`, `hol:true`) everywhere `evsOn` is used (month grid, day list, Upcoming, Today card, morning reminder). Tapping one just opens its day (not editable). "Hide/Show" toggle under the month grid saves `cfg/prefs.hol` (default shown); `send.mjs` has the same list and respects the toggle
 - **⇩ Import** (one-time): pick `.ics` and/or `.vcf` files; parsed entirely in the browser, then an "Import preview" (`EIMP`) with checkboxes, Select all / None / Only repeating, and "already in calendar" marking (same title + date + time). `.ics`: SUMMARY, DTSTART/DTEND (all-day, local, TZID taken as local, UTC "Z" converted to device time), LOCATION, RRULE mapped to yearly / monthly / weekly / every 2 weeks; weekly on several days (BYDAY=MO,WE) becomes one weekly event per day; daily and unusual repeats, ended series (UNTIL in the past) and past one-time events are skipped and counted. `.vcf`: only name + BDAY are kept, saved as yearly all-day "🎂 Name's birthday" (Family); the birth year is never kept: birthdays always start in the current year (Feb 29 → 2024, the last leap year), so the calendar shows them this year and every year after. An on-load fix (`EVFIX`) moves any imported yearly birthday dated in an earlier year to the current year. Saving an event keeps the calendar on the day being viewed when the event happens there (repeating events never jump back to their series start); the date field reads "Starts" for repeating events. Imported events get `src:"import"`
 
-**Trends**
-- Week/Month switch. Tiles: days active and time logged vs the same number of days last week/month
-- "Per activity" list with ▲▼ vs last period (days done and time). Tasks without time (`nt` or auto) get a compact row with days only
-- "Streaks & consistency" table: current streak, best-ever streak, days done in the last 30 (colored pill)
-- Weight line graph (lbs)
-
-**PRs**
-- Current PRs as pastel tiles (running: longest, time, pace; one tile per lift). "+ Log run / + Log lift" switch (`PRF`) shows one form at a time. Log sorted by date with All/Runs/Lifts filters
-- Runs log miles + min/sec. Lifts log movement, lbs, reps. Suggested movements: Pull ups, Push ups, Dumbbell bench press, Dumbbell curls, Lateral raises. Any other name works; names group case-insensitively
-- Run PRs: longest distance, longest time, fastest pace (only runs of 1 mi or more). Lift PR: heaviest weight, reps break ties (weight 0 means most reps wins)
-- Badges mark entries that were a PR when logged; 👑 marks the current record
-
-**Recap**
-- Week/Month toggle with arrows. Pastel tiles: days active, check-offs, time logged, PRs hit, plus avg sleep, avg mood, weight change and best day (most check-offs) when data exists. Compares with the same number of days in the previous period. Lists PRs hit. Also "Pages read" and "Books finished" tiles, and "📝 Weekly reviews" history (`#revh`)
+**Trends** (Recap was merged in; there is no Recap tab. Saved pins with "recap" map to "trends")
+- Week / Month / Year switch (`.dp`, `PER`) with ‹ › arrows (`RO` = periods back). Everything follows the chosen period; compared with the same number of days from the start of the previous period
+- Tiles (`#ttiles`, 5 across on desktop), each with ▲▼ vs last period: days active, check-offs, time logged, PRs hit, plus avg sleep, avg mood, weight change, best day, pages read, books finished when data exists
+- Left column: "Per activity" ▲▼ (tasks without time get a days-only row), "Streaks & consistency" table (current, best ever, last 30 days; not period-based). Right column: 🏆 PRs hit in the period (`#rprs`), weight line graph (whole history), 📝 Weekly reviews (`#revh`)
 
 **Bills** (own tab, not locked)
 - Tiles: next up, due in 7 days (unpaid, not autopay), per month (average), per year
@@ -135,7 +125,7 @@ The "LIFE OF PIGE" header shows only on Today; other tabs have a page title (`.p
 - Creatine and Water goal have no time tracking
 
 ## Removed on purpose (do not re-add unless asked)
-XP, levels, skills, quick-log chips and duration scaling, PR progress graphs, Recap "By activity" card, "time per week" chart and weekly table, a hide/show amounts toggle on Finance.
+XP, levels, skills, quick-log chips and duration scaling, PR progress graphs, Recap tab (merged into Trends), Recap "By activity" card, "time per week" chart and weekly table, a hide/show amounts toggle on Finance.
 
 ## Known limits
 - Reminders arrive up to ~30 min late (GitHub schedule delays)
