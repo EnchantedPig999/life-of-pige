@@ -111,9 +111,15 @@ if (MORN) {
   const evOn = e => { if (!e.date || TODAY < e.date) return false; const n = diff(TODAY, e.date), ed = e.date.slice(8) * 1, em = e.date.slice(5, 7) * 1;
     return e.rep === "weekly" ? n % 7 === 0 : e.rep === "biweekly" ? n % 14 === 0 : e.rep === "monthly" ? dd === Math.min(ed, dim(yy, mm)) : e.rep === "yearly" ? mm === em && dd === Math.min(ed, dim(yy, mm)) : n === 0; };
   const t12 = t => { const [h, m] = t.split(":").map(Number); return (h % 12 || 12) + ":" + String(m).padStart(2, "0") + (h < 12 ? " AM" : " PM") };
-  const today = evs.filter(evOn).sort((a, b) => (a.allDay ? "" : a.start || "") < (b.allDay ? "" : b.start || "") ? -1 : 1);
+  // US federal holidays (same list as the app; hidden if cfg/prefs.hol === false)
+  const prefs = (await list("cfg")).find(x => x.id === "prefs") || {};
+  const dow = (m, d) => new Date(Date.UTC(yy, m - 1, d)).getUTCDay(), md = (m, d) => `${yy}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  const nth = (m, w, n) => md(m, 1 + ((w - dow(m, 1) + 7) % 7) + 7 * (n - 1)), last = (m, w) => { const L = dim(yy, m); return md(m, L - ((dow(m, L) - w + 7) % 7)) };
+  const HOL = [[md(1, 1), "New Year's Day"], [nth(1, 1, 3), "Martin Luther King Jr. Day"], [nth(2, 1, 3), "Presidents' Day"], [last(5, 1), "Memorial Day"], [md(6, 19), "Juneteenth"], [md(7, 4), "Independence Day"], [nth(9, 1, 1), "Labor Day"], [nth(10, 1, 2), "Columbus Day"], [md(11, 11), "Veterans Day"], [nth(11, 4, 4), "Thanksgiving"], [md(12, 25), "Christmas Day"]];
+  const hols = prefs.hol === false ? [] : HOL.filter(h => h[0] === TODAY).map(h => ({ title: "🇺🇸 " + h[1], allDay: true }));
+  const today = hols.concat(evs.filter(evOn)).sort((a, b) => (a.allDay ? "" : a.start || "") < (b.allDay ? "" : b.start || "") ? -1 : 1);
   const lab = e => (e.allDay || !e.start ? "" : t12(e.start) + " ") + e.title;
-  if (today.length === 1) { const e = today[0]; msgs.push({ title: `📅 ${e.title}${e.allDay || !e.start ? " today" : " at " + t12(e.start)}`, body: e.loc ? e.loc : "Tap to see your day.", url: SITE, tag: "events" }); }
+  if (today.length === 1) { const e = today[0]; msgs.push({ title: `${e.title.startsWith("🇺🇸") ? "" : "📅 "}${e.title}${e.allDay || !e.start ? " today" : " at " + t12(e.start)}`, body: e.loc ? e.loc : "Tap to see your day.", url: SITE, tag: "events" }); }
   else if (today.length) msgs.push({ title: `📅 ${today.length} events today`, body: two(today.map(lab)) + ".", url: SITE, tag: "events" });
 }
 const names = risk.map(x => x.a.name);

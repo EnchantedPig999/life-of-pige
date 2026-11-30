@@ -233,7 +233,7 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <input type="file" id="eimpf" accept=".ics,.vcf,text/calendar,text/vcard,text/x-vcard" multiple hidden>
 <div class="card" id="eimp" hidden></div>
 <div class="cols"><div class="col">
-<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><b id="eml" style="font-family:Sora,Outfit,Arial,sans-serif;font-size:17px"></b><div class="row"><button class="ic sm2" data-em="-1">‹</button><button class="ic sm2" data-em="0">Today</button><button class="ic sm2" data-em="1">›</button></div></div><div id="ecg"></div></div>
+<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><b id="eml" style="font-family:Sora,Outfit,Arial,sans-serif;font-size:17px"></b><div class="row"><button class="ic sm2" data-em="-1">‹</button><button class="ic sm2" data-em="0">Today</button><button class="ic sm2" data-em="1">›</button></div></div><div id="ecg"></div><div class="row sm mut" style="justify-content:space-between;margin-top:10px"><span id="holl"></span><button class="x sm" id="holb"></button></div></div>
 <div class="card" id="eform" hidden>
 <div class="lab" id="eftl">New event</div>
 <input id="eft" placeholder="Title (e.g. Dentist)" style="width:100%">
@@ -531,11 +531,17 @@ $("bext").innerHTML=`<div class="tg" style="margin-bottom:6px"><div class="t" st
 const hs=[...PAIDL].sort((a,b)=>(b.at||"")<(a.at||"")?-1:(b.at||"")>(a.at||"")?1:(b.due<a.due?-1:1)).slice(0,20);
 $("bhist").innerHTML=hs.length?hs.map(p=>`<div class="le"><div>✓ ${esc(p.name||"Bill")} · ${usd2(p.amt)}${+p.extra>0?` <span class="xp">+ ${usd2(p.extra)} extra principal</span>`:""}<div class="d">due ${fd(p.due)} · paid ${fd(p.at||p.due)}</div></div><button class="x" data-delpaid="${p.id}">${ARM==="y"+p.id?"Tap again":"✕"}</button></div>`).join(""):"<div class='mut sm'>Bills you mark paid show up here.</div>"}
 // ---- Calendar events. Repeat rules are mirrored in reminders/send.mjs ----
-const ecol=c=>PAL[Math.max(0,ECATS.indexOf(c))%PAL.length];
+const ecol=c=>c==="US holiday"?"#7fb2ff":PAL[Math.max(0,ECATS.indexOf(c))%PAL.length];
 // Does event e happen on date d? (weekly / every 2 weeks from its start date; monthly on the same day, clamped to short months; yearly same month+day)
 function evOn(e,d){if(!e.date||d<e.date)return false;const n=Math.round((pd(d)-pd(e.date))/864e5),[y,m,dd]=d.split("-").map(Number),[,em,ed]=e.date.split("-").map(Number);
 return e.rep==="weekly"?n%7===0:e.rep==="biweekly"?n%14===0:e.rep==="monthly"?dd===Math.min(ed,dim(y,m)):e.rep==="yearly"?m===em&&dd===Math.min(ed,dim(y,m)):n===0}
-const evsOn=d=>EV.filter(e=>evOn(e,d)).sort((a,b)=>(a.allDay?"":a.start||"")<(b.allDay?"":b.start||"")?-1:1);
+// US federal holidays, computed for any year (floating ones like Thanksgiving = 4th Thursday of November). Mirrored in reminders/send.mjs
+const HOLC={};function holidays(y){if(HOLC[y])return HOLC[y];
+const nth=(m,w,n)=>iso(new Date(y,m-1,1+((w-new Date(y,m-1,1).getDay()+7)%7)+7*(n-1))),last=(m,w)=>{const l=new Date(y,m,0);return iso(new Date(y,m-1,l.getDate()-((l.getDay()-w+7)%7)))},fx=(m,d)=>y+"-"+z(m)+"-"+z(d);
+return HOLC[y]=[[fx(1,1),"New Year's Day"],[nth(1,1,3),"Martin Luther King Jr. Day"],[nth(2,1,3),"Presidents' Day"],[last(5,1),"Memorial Day"],[fx(6,19),"Juneteenth"],[fx(7,4),"Independence Day"],[nth(9,1,1),"Labor Day"],[nth(10,1,2),"Columbus Day"],[fx(11,11),"Veterans Day"],[nth(11,4,4),"Thanksgiving"],[fx(12,25),"Christmas Day"]]}
+const holOn=()=>{const p=CF.find(x=>x.id==="prefs");return!(p&&p.hol===false)};
+const holsOn=d=>holOn()?holidays(+d.slice(0,4)).filter(h=>h[0]===d).map(h=>({id:"h"+d,title:"🇺🇸 "+h[1],date:d,allDay:true,cat:"US holiday",hol:true})):[];
+const evsOn=d=>holsOn(d).concat(EV.filter(e=>evOn(e,d))).sort((a,b)=>(a.allDay?"":a.start||"")<(b.allDay?"":b.start||"")?-1:1);
 const t12=t=>{if(!t)return"";const[h,m]=t.split(":").map(Number);return(h%12||12)+":"+z(m)+(h<12?" AM":" PM")};
 const REPL={weekly:"Weekly",biweekly:"Every 2 weeks",monthly:"Monthly",yearly:"Yearly"};
 const evRow=(e,d)=>`<div class="ev" data-eedit="${e.id}" data-ed="${d}"><span class="es" style="background:${ecol(e.cat)}"></span><span class="etm">${e.allDay||!e.start?"All day":t12(e.start)+(e.end?`<br><span class="mut" style="font-weight:500">${t12(e.end)}</span>`:"")}</span><span class="eb"><b>${esc(e.title)}</b><small>${[e.loc?"📍 "+esc(e.loc):"",e.rep?"🔁 "+REPL[e.rep]:"",esc(e.cat||"")].filter(Boolean).join(" · ")}</small>${e.note?`<small>${esc(e.note)}</small>`:""}</span></div>`;
@@ -545,7 +551,7 @@ $("eml").textContent=first.toLocaleString("en-US",{month:"long",year:"numeric"})
 let h=["M","T","W","T","F","S","S"].map(x=>`<div class="w">${x}</div>`).join("");
 const start=addD(EM+"-01",-off),cells=Math.ceil((off+days)/7)*7;
 for(let i=0;i<cells;i++){const d=addD(start,i),es=evsOn(d);h+=`<button class="ed${d.slice(0,7)!==EM?" out":""}${d===T?" now":""}${d===ESEL?" sel":""}" data-eday="${d}">${+d.slice(8)}<span class="dots">${es.slice(0,3).map(e=>`<i style="background:${ecol(e.cat)}"></i>`).join("")}</span></button>`}
-$("ecg").innerHTML=h;
+$("ecg").innerHTML=h;$("holl").textContent=holOn()?"🇺🇸 US holidays shown":"🇺🇸 US holidays hidden";$("holb").textContent=holOn()?"Hide":"Show";
 $("edl").textContent=dlong(ESEL)+(ESEL===T?" · Today":"");
 const ds=evsOn(ESEL);$("eday").innerHTML=(ds.length?ds.map(e=>evRow(e,ESEL)).join(""):"<div class='mut sm'>Nothing planned.</div>")+`<button class="ghost" data-eadd="1" style="margin-top:10px">+ Add on this day</button>`;
 let u="";for(let i=0;i<14;i++){const d=addD(T,i),es=evsOn(d);if(es.length)u+=`<div class="edh">${i===0?"Today":i===1?"Tomorrow":dlong(d)}</div>`+es.map(e=>evRow(e,d)).join("")}
@@ -694,9 +700,10 @@ else if(d.eday&&d.view){VIEW="calv";ESEL=d.eday;EM=d.eday.slice(0,7);render();wi
 else if(d.eday){ESEL=d.eday;render()}
 else if(d.em){if(d.em==="0"){ESEL=today();EM=ESEL.slice(0,7)}else{EM=addM(EM,+d.em)}render()}
 else if(d.eadd){if(VIEW!=="calv"){VIEW="calv";render()}eopen(null,ESEL)}
-else if(d.eedit){const e=EV.find(x=>x.id===d.eedit);if(e){VIEW="calv";ESEL=d.ed;EM=d.ed.slice(0,7);render();eopen(e)}}
+else if(d.eedit){const e=EV.find(x=>x.id===d.eedit);VIEW="calv";ESEL=d.ed;EM=d.ed.slice(0,7);render();if(e)eopen(e)}
 else if(d.esave)esave()
 else if(t.id==="eimpb")$("eimpf").click()
+else if(t.id==="holb")wr(()=>C.cfg.doc("prefs").set({hol:!holOn()}))
 else if(d.iall){EIMP.items.forEach(x=>x.on=d.iall==="1");renderImp()}
 else if(d.irep){EIMP.items.forEach(x=>x.on=!!x.rep&&!x.dup);renderImp()}
 else if(d.icancel){EIMP=null;renderImp()}
