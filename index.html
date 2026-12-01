@@ -384,9 +384,8 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 </div></div>
 <div class="pg" style="margin-top:22px">🏆 PERSONAL RECORDS</div>
 <div class="cols"><div class="col"><div id="prc"></div></div><div class="col">
-<div class="seg" style="margin-top:6px"><button class="tb" data-prf="run">+ Log run</button><button class="tb" data-prf="lift">+ Log lift</button></div>
+<div class="hd" style="margin-top:6px"><h3>🏃 Log a run</h3></div>
 <div class="card" id="frun"><div class="row"><input id="rdist" type="number" step="0.01" min="0" placeholder="Miles" style="flex:1"><input id="rm" type="number" min="0" placeholder="Min" style="width:70px"><input id="rs" type="number" min="0" max="59" placeholder="Sec" style="width:70px"></div><div class="row" style="margin-top:10px;justify-content:space-between"><input id="rd" type="date"><button class="go" id="rsave">Save run</button></div></div>
-<div class="card" id="flift" hidden><div class="row"><input id="ln" list="lnl" placeholder="Movement" style="flex:1;min-width:150px"><datalist id="lnl"></datalist></div><div class="row" style="margin-top:8px"><input id="lw" type="number" step="0.5" min="0" placeholder="Lbs" style="flex:1"><input id="lr" type="number" min="1" placeholder="Reps" style="flex:1"></div><div class="row" style="margin-top:10px;justify-content:space-between"><input id="ld" type="date"><button class="go" id="lsave">Save lift</button></div><div class="mut sm" style="margin-top:6px">Pull ups: leave lbs blank, or enter added weight.</div></div>
 <div class="hd"><h3>Log</h3><div class="row"><button class="tb" data-pf="all">All</button><button class="tb" data-pf="runs">Runs</button><button class="tb" data-pf="lifts">Lifts</button></div></div>
 <div class="card" id="plog"></div>
 </div></div>
@@ -550,24 +549,40 @@ else g+=`<div class="card"><div class="row" style="justify-content:space-between
 if(!GL.length&&!FE)g=`<div class="mut sm">No goals yet. Tap Edit accounts &amp; goals to add one.</div>`;
 if(FE)g+=`<div class="card"><div class="row"><input id="ng" placeholder="New savings goal" style="flex:1;min-width:130px"><input id="nt" type="number" step="any" placeholder="Target $" style="width:110px"><button class="go" data-addgoal="1">Add goal</button></div></div>`;
 $("fgoals").innerHTML=g}
+// Lift PRs only for kept movements (cfg/prefs.prk). Names are matched to the main lift ("Bench Press (Barbell)" = Bench Press, not incline/dumbbell)
+const LIFTK=[["pushup","Push ups",n=>/^push ?ups?$/.test(n)],["pullup","Pull ups",n=>/^pull ?ups?$/.test(n)],
+["dbcurl","Dumbbell Curls",n=>/\bcurls?\b/.test(n)&&/dumbbell|\bdb\b/.test(n)&&!/hammer|incline|concentration|preacher|spider|reverse|wrist|zottman|leg/.test(n)],
+["latraise","Lateral Raises",n=>/lateral raises?/.test(n)&&!/rear|front|lying|leaning/.test(n)],
+["dbbench","Dumbbell Bench Press",n=>/bench press/.test(n)&&/dumbbell|\bdb\b/.test(n)&&!/incline|decline|close|floor|neutral/.test(n)],
+["bench","Bench Press",n=>/bench press/.test(n)&&!/dumbbell|\bdb\b|incline|decline|close|smith|machine|floor|pause|spoto|board|pin/.test(n)],
+["squat","Squat",n=>/\bsquats?\b/.test(n)&&!/goblet|split|front|hack|bulgarian|jump|pistol|sumo|box|smith|zercher|overhead|pause|safety|belt|landmine|sissy|cossack|wall|air|bodyweight|dumbbell|kettlebell|machine|pin|anderson/.test(n)],
+["deadlift","Deadlift",n=>/\bdeadlifts?\b/.test(n)&&!/romanian|rdl|sumo|stiff|trap|hex|single|deficit|snatch|dumbbell|kettlebell|rack|block|pause|smith|jefferson|suitcase|b-stance|b stance/.test(n)],
+["ohp","Overhead Press",n=>/overhead press|military press|strict press|\bohp\b|shoulder press/.test(n)&&!/dumbbell|\bdb\b|seated|machine|push press|behind|z press|landmine|kettlebell|smith|arnold|single/.test(n)]];
+const PRK0=LIFTK.map(x=>x[0]);
+const liftKey=name=>{const n=(name||"").toLowerCase().replace(/[()\[\],]/g," ").replace(/-/g," ").replace(/\bbarbell\b/g," ").replace(/\s+/g," ").trim(),m=LIFTK.find(x=>x[2](n));return m?m[0]:"x:"+n};
+const liftName=(k,fb)=>{const m=LIFTK.find(x=>x[0]===k);return m?m[1]:fb};
+const prKeep=()=>{const p=prefs().prk;return new Set(Array.isArray(p)?p:PRK0)};
+let PREDIT=false;
 function prCalc(){
-const asc=[...PR].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts),br={},bl={},fl={};
+const KEEP=prKeep(),asc=[...PR].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts),br={},bl={},fl={};
 asc.forEach(x=>{const f=[];
 if(x.type==="run"){if(!br.d||x.dist>br.d.dist){br.d=x;f.push("Longest")}if(!br.t||x.secs>br.t.secs){br.t=x;f.push("Longest time")}if(x.dist>=1&&(!br.p||x.secs/x.dist<br.p.secs/br.p.dist)){br.p=x;f.push("Fastest pace")}}
-else{const k=(x.name||"").toLowerCase();if(!bl[k]||x.w>bl[k].w||(x.w===bl[k].w&&x.reps>bl[k].reps)){bl[k]=x;f.push("PR")}}
+else{const k=liftKey(x.name);if(!KEEP.has(k))return;if(!bl[k]||x.w>bl[k].w||(x.w===bl[k].w&&x.reps>bl[k].reps)){bl[k]=x;f.push("PR")}}
 fl[x.id]=f});return{br,bl,fl}}
+function prEditUI(){const K=prKeep(),all=new Map(LIFTK.map(x=>[x[0],x[1]]));[...PR.filter(x=>x.type==="lift").map(x=>x.name),...WO.map(w=>w.ex)].forEach(n=>{const k=liftKey(n);if(!all.has(k))all.set(k,n)});
+return`<div class="card"><div class="sm mut" style="margin-bottom:6px">Tick the movements that get PRs. The rest are hidden (not deleted); the body map still uses every workout.</div>`+[...all].sort((a,b)=>(K.has(b[0])-K.has(a[0]))||a[1].localeCompare(b[1])).map(([k,n])=>`<label class="fr" style="cursor:pointer"><input type="checkbox" data-prk="${esc(k)}"${K.has(k)?" checked":""}><span style="flex:1">${esc(n)}</span></label>`).join("")+`</div>`}
 function prs(){const{br,bl,fl}=prCalc();
 const em=n=>{n=(n||"").toLowerCase();return n.includes("pull")?"🧗":n.includes("push")?"🤸":n.includes("curl")?"💪":n.includes("lateral")?"🙌":"🏋️"};
 const cur=new Set([br.d,br.t,br.p,...Object.values(bl)].filter(Boolean).map(x=>x.id));
 const tile=(bg,l,v,sm)=>`<div class="t" style="background:${bg}"><span class="tl2 wr">${l}</span><b>${v}</b><small>${sm}</small></div>`;
 let c=`<div class="hd" style="margin-top:0"><h3>🏃 Running</h3></div>`+(br.d?`<div class="g3">`+tile(PAL[2],"Longest",mi(br.d.dist),fd(br.d.date))+tile(PAL[2],"Time",ft(br.t.secs),fd(br.t.date))+(br.p?tile(PAL[2],"Pace",fs(br.p.secs/br.p.dist),"/mi · "+fd(br.p.date)):tile(PAL[2],"Pace","–","runs of 1 mi+"))+`</div>`:"<div class='mut sm'>No runs logged yet.</div>");
-const ls=Object.values(bl).sort((a,b)=>a.name.localeCompare(b.name));
-c+=`<div class="hd"><h3>🏋️ Lifts</h3></div>`+(ls.length?`<div class="g2">`+ls.map((x,i)=>tile(PAL[i%PAL.length],esc(x.name),x.w?x.w+" × "+x.reps:x.reps+" reps",(x.w?"lbs · ":"")+em(x.name)+" "+fd(x.date))).join("")+`</div>`:"<div class='mut sm'>No lifts logged yet.</div>");
+const ls=Object.entries(bl).map(([k,x])=>({...x,name:liftName(k,x.name)})).sort((a,b)=>a.name.localeCompare(b.name));
+c+=`<div class="hd"><h3>🏋️ Lifts</h3><button class="ghost" id="predit">${PREDIT?"Done":"Edit lifts"}</button></div>`+(PREDIT?prEditUI():"")+(ls.length?`<div class="g2">`+ls.map((x,i)=>tile(PAL[i%PAL.length],esc(x.name),x.w?x.w+" × "+x.reps:x.reps+" reps",(x.w?"lbs · ":"")+em(x.name)+" "+fd(x.date))).join("")+`</div>`:"<div class='mut sm'>No PRs yet for your kept lifts. Import from Liftoff above.</div>");
 const n=Object.values(fl).filter(f=>f.length).length;$("prc").innerHTML=c+(n?`<div class="sub" style="color:#ffd45e;margin:0 0 6px">🏆 ${n} PR${n===1?"":"s"} hit all-time</div>`:"");
 const names=[...new Set(["Pull ups","Push ups","Dumbbell bench press","Dumbbell curls","Lateral raises",...PR.filter(x=>x.type==="lift").map(x=>x.name)])];
-$("lnl").innerHTML=names.map(n=>`<option value="${esc(n)}">`).join("");
-const rows=PR.filter(x=>PF==="all"||(PF==="runs"?x.type==="run":x.type==="lift")).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.ts-a.ts);
-$("plog").innerHTML=rows.length?rows.map(x=>`<div class="le${(fl[x.id]||[]).length?" pr":""}"><div><b>${x.type==="run"?"🏃 Run":em(x.name)+" "+esc(x.name)}</b> ${x.type==="run"?mi(x.dist)+" · "+ft(x.secs)+" · "+fs(x.secs/x.dist)+" /mi":(x.w?x.w+" lbs × "+x.reps:x.reps+" reps")}${(fl[x.id]||[]).map(b=>`<span class="bd">🏆 ${b}</span>`).join("")}${cur.has(x.id)?'<span class="bd">👑</span>':""}<div class="d">${x.date}</div></div><button class="x" data-delpr="${x.id}">${ARM==="p"+x.id?"Tap again":"✕"}</button></div>`).join(""):"<div class='mut sm'>Nothing logged yet.</div>";
+
+const KP=prKeep(),rows=PR.filter(x=>x.type==="run"||KP.has(liftKey(x.name))).filter(x=>PF==="all"||(PF==="runs"?x.type==="run":x.type==="lift")).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.ts-a.ts);
+$("plog").innerHTML=rows.length?rows.map(x=>`<div class="le${(fl[x.id]||[]).length?" pr":""}"><div><b>${x.type==="run"?"🏃 Run":em(x.name)+" "+esc(liftName(liftKey(x.name),x.name))}</b> ${x.type==="run"?mi(x.dist)+" · "+ft(x.secs)+" · "+fs(x.secs/x.dist)+" /mi":(x.w?x.w+" lbs × "+x.reps:x.reps+" reps")}${(fl[x.id]||[]).map(b=>`<span class="bd">🏆 ${b}</span>`).join("")}${cur.has(x.id)?'<span class="bd">👑</span>':""}<div class="d">${x.date}</div></div><button class="x" data-delpr="${x.id}">${ARM==="p"+x.id?"Tap again":"✕"}</button></div>`).join(""):"<div class='mut sm'>Nothing logged yet.</div>";
 document.querySelectorAll("[data-pf]").forEach(b=>b.classList.toggle("on",b.dataset.pf===PF))}
 // ---- Bills. Due-date rules are mirrored in reminders/send.mjs ----
 const CATS=["Housing","Utilities","Phone & internet","Subscriptions","Insurance","Loans & cards","Transport","Other"],MONS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -980,9 +995,9 @@ c.innerHTML=`<b>Liftoff import</b><div class="sm mut" style="margin:4px 0 8px">$
 `<div class="row" style="justify-content:flex-end"><button class="ghost" id="locancel">Cancel</button><button class="go" id="logo">Import</button></div>`}
 async function loImport(){const rows=HIMP;await wr(async()=>{await window.FB.batchSet("wo",rows);
 // lift PRs: walk all workouts in date order; a set that beats the best so far becomes a PR entry
-const best={};[...PR].filter(x=>x.type==="lift").sort((a,b)=>a.date<b.date?-1:1).forEach(x=>{const k=(x.name||"").toLowerCase(),b=best[k];if(!b||x.w>b.w||(x.w===b.w&&x.reps>b.reps))best[k]={w:x.w,reps:x.reps,date:x.date}});
+const KP=prKeep(),best={};[...PR].filter(x=>x.type==="lift").sort((a,b)=>a.date<b.date?-1:1).forEach(x=>{const k=liftKey(x.name),b=best[k];if(!b||x.w>b.w||(x.w===b.w&&x.reps>b.reps))best[k]={w:x.w,reps:x.reps,date:x.date}});
 const all=[...WO.filter(w=>!rows.some(r=>r.id===w.id)),...rows].sort((a,b)=>a.date<b.date?-1:1),have=new Set(PR.map(x=>x.id)),prs=[];
-all.forEach((w,i)=>{if(!w.reps)return;const k=w.ex.toLowerCase(),b=best[k];if(!b||w.w>b.w||(w.w===b.w&&w.reps>b.reps)){best[k]={w:w.w,reps:w.reps,date:w.date};const id="pl"+w.date+"_"+slug(w.ex);if(!have.has(id))prs.push({id,type:"lift",date:w.date,name:w.ex,w:w.w,reps:w.reps,ts:Date.now()+i,src:"liftoff"})}});
+all.forEach((w,i)=>{if(!w.reps)return;const k=liftKey(w.ex);if(!KP.has(k))return;const b=best[k];if(!b||w.w>b.w||(w.w===b.w&&w.reps>b.reps)){best[k]={w:w.w,reps:w.reps,date:w.date};const id="pl"+w.date+"_"+slug(w.ex);if(!have.has(id))prs.push({id,type:"lift",date:w.date,name:w.ex,w:w.w,reps:w.reps,ts:Date.now()+i,src:"liftoff"})}});
 if(prs.length)await window.FB.batchSet("pr",prs);HIMP=null;loPrev();toast(`Imported ${rows.length} exercises${prs.length?" · "+prs.length+" PRs 🏆":""}`)})}
 // Apple Health sync: the iPhone Shortcut opens  <site>#hk&s=SLEEP&w=WEIGHT&cal=CAL&pro=PROTEIN&h2o=WATER
 const HKQ=(()=>{if(!location.hash.startsWith("#hk"))return null;const q=new URLSearchParams(location.hash.slice(3));history.replaceState(null,"",location.pathname+location.search);return q})();
@@ -1112,7 +1127,7 @@ function render(){if(!seen.ready)return;$("dt").value=D;
 document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===VIEW));$("fico").textContent=FH?"🔒":"🔓";
 tiles();ring();moodCard();cal();tev();trev();tfocus();tread();tquote();navUI();if(VIEW==="calv")calTab();if(VIEW==="books"&&!guard($("books")))books();if(VIEW==="drums"&&!guard($("drums")))drums();if(VIEW==="film"&&!guard($("film")))film();if(VIEW==="health"&&!guard($("health")))health();if(VIEW==="trends")revHist();
 $("edit").textContent=EDIT?"Done":"Edit lists";list();sw();trends();prs();
-$("frun").hidden=PRF!=="run";$("flift").hidden=PRF!=="lift";document.querySelectorAll("[data-prf]").forEach(b=>b.classList.toggle("on",b.dataset.prf===PRF));
+
 if(VIEW==="bills")bills();$("flock").hidden=!FH;$("fbody").hidden=FH;$("fhide").hidden=FH;if(VIEW==="fin"&&!FH){fin();renderY()}
 $("rsb").textContent=ARM==="restore"?"Tap again: replaces ALL data":"Restore"}
 async function seed(){await wr(async()=>{let o=0;for(let gi=0;gi<DEF.length;gi++){await C.grp.doc("g"+gi).set({name:DEF[gi][0],o:++o});for(let ai=0;ai<DEF[gi][1].length;ai++){const nm=DEF[gi][1][ai],x={name:nm,g:"g"+gi,o:++o};if(nm==="Hit sleep goal")x.auto="sleep";if(nm==="Creatine"||nm==="Water goal")x.nt=true;await C.act.doc("a"+gi+"_"+ai).set(x)}}await C.cfg.doc("seeded").set({v:1})})}
@@ -1293,13 +1308,13 @@ else if(t.id==="sb"){const h=parseFloat($("sh").value);if(!(h>=0))return toast("
 else if(t.id==="wb"){const h=parseFloat($("wh").value);if(!(h>0))return toast("Enter weight");wr(async()=>{await C.wt.doc(D).set({lbs:h});$("wh").value="";toast("Weight saved")})}
 else if(d.gsel){GSEL=d.gsel;OPEN=null;render()}
 else if(d.prf){PRF=d.prf;render()}
+else if(t.id==="predit"){PREDIT=!PREDIT;render()}
 else if(d.cm){CM=addM(CM,+d.cm);render()}
 else if(d.mood){const x=MD[D]||{},m=+d.mood;saveMood(x.m===m?0:m,x.note||"")}
 else if(d.view){MORE=false;VIEW=d.view;ARM=null;if(d.view!=="fin"){FH=true;FE=false}render();window.scrollTo(0,0)}
 else if(d.pf){PF=d.pf;render()}
 else if(d.rn){RO=Math.min(0,RO+ +d.rn);render()}
 else if(t.id==="rsave"){const dist=parseFloat($("rdist").value),secs=(+$("rm").value||0)*60+(+$("rs").value||0);if(!(dist>0&&secs>0))return toast("Enter distance and time");wr(async()=>{await C.pr.doc("p"+uid()).set({type:"run",date:$("rd").value||today(),dist,secs,ts:Date.now()});$("rdist").value=$("rm").value=$("rs").value="";toast("Run saved")})}
-else if(t.id==="lsave"){const name=$("ln").value.trim(),reps=parseInt($("lr").value),w=parseFloat($("lw").value)||0;if(!name||!(reps>0))return toast("Enter movement and reps");wr(async()=>{await C.pr.doc("p"+uid()).set({type:"lift",date:$("ld").value||today(),name,w,reps,ts:Date.now()});$("lw").value=$("lr").value="";toast("Lift saved")})}
 else if(d.delpr){const k="p"+d.delpr;if(ARM!==k){ARM=k;render();return}ARM=null;wr(()=>C.pr.doc(d.delpr).delete())}
 else if(t.id==="funhide"){FH=false;render()}
 else if(t.id==="fhide"){FH=true;FE=false;render()}
@@ -1322,6 +1337,7 @@ if(d.delact)wr(()=>C.act.doc(d.delact).delete());else wr(async()=>{for(const a o
 document.addEventListener("change",e=>{const t=e.target,d=t.dataset;
 if(t.id==="dt"){if(t.value){D=t.value;render()}}
 else if(t.id==="fmg"){FG=t.value;render()}
+else if(d.prk){const K=prKeep();if(t.checked)K.add(d.prk);else K.delete(d.prk);setPref({prk:[...K]})}
 else if(t.id==="lof"){const fl=t.files&&t.files[0];t.value="";if(fl)fl.text().then(x=>{const rows=loParse(x);if(!rows)return toast("Couldn't find dates and exercises in that file");HIMP=rows;loPrev();$("loprev").scrollIntoView({behavior:"smooth",block:"center"})})}
 else if(t.id==="hdd"){HDD=t.value;render()}
 else if(t.id==="spf"){const fl=t.files&&t.files[0];t.value="";if(fl)fl.text().then(x=>{const rows=spParse(x);if(!rows||!rows.length)return toast("That doesn't look like an Exportify file");SPI={rows,name:fl.name.replace(/\.csv$/i,"").replace(/_/g," ")};spRender()})}
@@ -1378,7 +1394,7 @@ const by=(a,b)=>(a.o||0)-(b.o||0),docs=s=>s.docs.map(d=>({id:d.id,...d.data()}))
 // Seed defaults only after the server confirms grp/act/cfg are all empty (never from an empty offline cache)
 const chk=()=>{if(seeded||!(seen.grp&&seen.act&&seen.cfg))return;seeded=true;if(!CF.length&&!G.length&&!A.length)seed()};
 const sub=(n,fn)=>C[n].onSnapshot(s=>{if(!s.changed&&(seen[n]||!s.fresh))return;const x=docs(s);RAW[n]=x;fn(x);if(s.fresh)seen[n]=1;chk();SNAP=1;try{render()}finally{SNAP=0}});
-$("msg").hidden=true;$("auth").hidden=true;$("app").hidden=false;$("bnav").hidden=false;try{const x=JSON.parse(localStorage.getItem("pige_sess")||"null");if(x&&x.blocks)SESS=x}catch(e){}setInterval(sessTick,1000);seen.ready=1;$("rd").value=$("ld").value=today();
+$("msg").hidden=true;$("auth").hidden=true;$("app").hidden=false;$("bnav").hidden=false;try{const x=JSON.parse(localStorage.getItem("pige_sess")||"null");if(x&&x.blocks)SESS=x}catch(e){}setInterval(sessTick,1000);seen.ready=1;$("rd").value=today();
 sub("grp",x=>G=x.sort(by));sub("act",x=>A=x.sort(by));sub("cfg",x=>CF=x);
 sub("log",x=>L=new Map(x.map(y=>[y.id,y])));
 sub("sl",x=>{SL={};x.forEach(y=>SL[y.id]=y.hours)});
