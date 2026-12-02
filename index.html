@@ -1187,22 +1187,22 @@ $("mood").innerHTML=`<div class="lab">How's today?</div><div class="row" style="
 const saveMood=(m,note)=>{const o={};if(m)o.m=m;if(note)o.note=note;wr(()=>Object.keys(o).length?C.mood.doc(D).set(o):(MD[D]?C.mood.doc(D).delete():null))};
 // Desktop only: re-flow each tab's cards (a header + its cards = one block) across the two columns so neither column runs far longer
 // than the other. Blocks keep their reading order (first column top to bottom, then the second). Phones keep the original layout.
-const BALV=["calv","books","film","health","trends","bills","fin"],BALO={},BMQ=matchMedia("(min-width:1000px)");let BALT=0;
+const BALV=["calv","books","film","health","trends","bills","fin"],BALO={},BMQ=matchMedia("(min-width:1000px)");let BALT=0,BALK=null,BALU=0;
 function balInit(v){if(BALO[v])return BALO[v];const V=$(v),cs=[...V.querySelectorAll(":scope>.cols")];if(!cs.length)return null;
 const o={top:[...V.children],cols:cs.map(c=>[...c.querySelectorAll(":scope>.col")].map(col=>[...col.children])),blocks:[]};let lead=[];
 [...V.children].forEach(ch=>{if(cs.includes(ch)){[...ch.querySelectorAll(":scope>.col")].forEach(col=>{let cur=null;[...col.children].forEach(el=>{if(el.classList.contains("hd")||!cur){cur=[...lead,el];lead=[];o.blocks.push(cur)}else cur.push(el)})})}else if(cs.indexOf(ch)<0&&cs.some(c=>c.compareDocumentPosition(ch)&Node.DOCUMENT_POSITION_FOLLOWING)&&cs.some(c=>c.compareDocumentPosition(ch)&Node.DOCUMENT_POSITION_PRECEDING))lead.push(ch)});
 return BALO[v]=o}
 function balRestore(v){const o=BALO[v];if(!o)return;const V=$(v);o.top.forEach(el=>V.appendChild(el));o.cols.forEach((cc,i)=>{const cols=[...V.querySelectorAll(":scope>.cols")][i];if(!cols)return;const cl=[...cols.querySelectorAll(":scope>.col")];cc.forEach((kids,j)=>kids.forEach(el=>cl[j].appendChild(el)))});V.querySelectorAll(":scope>.cols").forEach(c=>c.hidden=false)}
-function balView(){const v=VIEW;if(!BALV.includes(v))return;const V=$(v);if(!V||V.hidden||typing(V))return;const o=balInit(v);if(!o)return;
+function balView(){const v=VIEW;if(v!==BALK){BALK=v;BALU=Date.now()+2500}if(!BALV.includes(v))return;const V=$(v);if(!V||V.hidden||typing(V))return;const o=balInit(v);if(!o)return;
 if(!BMQ.matches){if(o.on){balRestore(v);o.on=false}return}
 const first=V.querySelector(":scope>.cols"),[c1,c2]=first.querySelectorAll(":scope>.col");if(!c1||!c2)return;
 const hs=o.blocks.map(b=>b.reduce((a,el)=>{if(el.hidden||getComputedStyle(el).display==="none")return a;const st=getComputedStyle(el);return a+el.getBoundingClientRect().height+parseFloat(st.marginTop)+parseFloat(st.marginBottom)},0)),tot=hs.reduce((a,b)=>a+b,0);
 let best=0,bv=Infinity,acc=0;for(let k=0;k<=hs.length;k++){const m=Math.max(acc,tot-acc);if(m<bv-1){bv=m;best=k}if(k<hs.length)acc+=hs[k]}
-const want=o.blocks.map((b,i)=>i<best?c1:c2);if(o.on&&o.split===best)return;
+const want=o.blocks.map((b,i)=>i<best?c1:c2);if(o.on&&o.split===best)return;if(o.on&&BALK===v&&Date.now()>BALU)return;
 // other .cols blocks (e.g. Health's PRs) are pulled into the first pair; their empty wrappers and moved titles are hidden
 o.blocks.forEach((b,i)=>b.forEach(el=>want[i].appendChild(el)));V.querySelectorAll(":scope>.cols").forEach((c,i)=>{if(i)c.hidden=true});o.on=true;o.split=best}
 const balSoon=()=>{cancelAnimationFrame(BALT);BALT=requestAnimationFrame(()=>{try{balView()}catch(e){}})};
-BMQ.addEventListener("change",()=>{Object.keys(BALO).forEach(v=>{const o=BALO[v];if(o.on&&!BMQ.matches){balRestore(v);$(v).querySelectorAll(":scope>.cols").forEach(c=>c.hidden=false);o.on=false}});balSoon()});
+addEventListener("resize",()=>{BALU=Date.now()+600;balSoon()});BMQ.addEventListener("change",()=>{Object.keys(BALO).forEach(v=>{const o=BALO[v];if(o.on&&!BMQ.matches){balRestore(v);$(v).querySelectorAll(":scope>.cols").forEach(c=>c.hidden=false);o.on=false}});balSoon()});
 function render(){if(!seen.ready)return;$("dt").value=D;
 ["today","health","calv","books","film","drums","trends","bills","fin"].forEach(v=>$(v).hidden=VIEW!==v);$("brand").hidden=VIEW!=="today";
 document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===VIEW));$("fico").textContent=FH?"🔒":"🔓";
