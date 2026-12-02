@@ -1015,7 +1015,7 @@ all.forEach((w,i)=>{if(!w.reps||w.act)return;const k=liftKey(w.ex);if(!KP.has(k)
 if(prs.length)await window.FB.batchSet("pr",prs);HIMP=null;loPrev();toast(`Imported ${rows.length} exercises${prs.length?" · "+prs.length+" PRs 🏆":""}`)})}
 // Apple Health sync: the iPhone Shortcut opens  <site>#hk&s=SLEEP&w=WEIGHT&cal=CAL&pro=PROTEIN&h2o=WATER
 const HKQ=(()=>{if(!location.hash.startsWith("#hk"))return null;const q=new URLSearchParams(location.hash.slice(3));history.replaceState(null,"",location.pathname+location.search);return q})();
-async function hkApply(){const q=HKQ,num=k=>{const v=parseFloat(String(q.get(k)||"").replace(/,/g,"").replace(/[^0-9.\-]/g,""));return isFinite(v)?v:null},T=today(),Y=addD(T,-1),dt=k=>/^\d{4}-\d{2}-\d{2}$/.test(q.get(k)||"")?q.get(k):null,got=[];
+async function hkApply(){const q=HKQ,num=k=>{const v=parseFloat(String(q.get(k)||"").replace(/,/g,"").replace(/[^0-9.\-]/g,""));return isFinite(v)?v:null},T=today(),Y=addD(T,-1),dt=k=>{const v=(q.get(k)||"").trim().toLowerCase();return v==="today"?T:v==="yesterday"?Y:/^\d{4}-\d{2}-\d{2}$/.test(v)?v:null},got=[];
 let s=num("s");if(s!=null){if(s>1440)s/=3600;else if(s>24)s/=60;s=Math.round(s*10)/10}
 let w=num("w");if(w!=null&&w<0)w=null;let wa=num("h2o");if(wa!=null&&wa>400)wa=wa/29.574;
 try{if(s!=null&&s>0&&s<=16){await C.sl.doc(dt("sd")||T).set({hours:s});got.push(s+"h sleep")}
