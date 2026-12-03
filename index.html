@@ -387,7 +387,7 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div class="hd"><h3>📈 Strength progress</h3><select id="hpsel" style="max-width:220px"></select></div><div class="card" id="hprog"></div>
 <div class="hd"><h3>⚖️ Muscle balance</h3><span class="sm mut">last 30 days</span></div><div class="card" id="hbal"></div>
 <div class="hd"><h3>💤 Neglected lifts</h3><span class="sm mut">not done in 30+ days</span></div><div class="card" id="hneg"></div>
-<div class="hd"><h3>📲 Apple Health sync</h3></div><div class="card" id="hsync"></div>
+
 </div></div>
 <div class="pg" style="margin-top:22px">🏆 PERSONAL RECORDS</div>
 <div class="cols"><div class="col"><div id="prc"></div></div><div class="col">
@@ -1115,7 +1115,7 @@ const s7=[...Array(7)].map((_,i)=>SL[addD(T,-i)]).filter(v=>v!=null),wl=WT.filte
 $("hsw").innerHTML=`<div class="t" style="background:${PAL[3]}"><span class="tl2">Last night</span><b>${SL[T]!=null?SL[T]+" hrs":"–"}</b><small>${s7.length?"7-night avg "+(s7.reduce((a,b)=>a+b,0)/s7.length).toFixed(1)+" hrs":"no sleep logged"}</small></div><div class="t" style="background:${PAL[5]}"><span class="tl2">Weight</span><b>${wn?wn.lbs+" lbs":"–"}</b><small>${wn&&w30?((wn.lbs-w30.lbs)>0?"+":"")+(wn.lbs-w30.lbs).toFixed(1)+" lbs in 30 days":wn?fd(wn.id):"no weight logged"}</small></div>`;
 // sync card
 const link=location.origin+location.pathname+"#hk&s=SLEEP&w=WEIGHT&cal=CAL&pro=PROTEIN&h2o=WATER";
-$("hsync").innerHTML=`<div class="sm">${HSYNC&&HSYNC.at?`Last sync: <b>${new Date(HSYNC.at).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</b>${HSYNC.got?" · "+esc(HSYNC.got):""}`:"Not synced yet."}</div>
+if($("hsync"))$("hsync").innerHTML=`<div class="sm">${HSYNC&&HSYNC.at?`Last sync: <b>${new Date(HSYNC.at).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</b>${HSYNC.got?" · "+esc(HSYNC.got):""}`:"Not synced yet."}</div>
 <details style="margin-top:8px"><summary class="sm" style="cursor:pointer">How to set up the iPhone Shortcut</summary><ol class="sm hsteps">
 <li><b>MyNetDiary</b> → Settings → Apple Health: turn on sending calories, protein, water and weight.</li>
 <li><b>Shortcuts</b> app → + → name it <i>Pige sync</i>. Add these actions:</li>
