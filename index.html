@@ -1026,12 +1026,12 @@ if(prs.length)await window.FB.batchSet("pr",prs);HIMP=null;loPrev();toast(`Impor
 const HKQ=(()=>{if(!location.hash.startsWith("#hk"))return null;const q=new URLSearchParams(location.hash.slice(3));history.replaceState(null,"",location.pathname+location.search);return q})();
 async function hkApply(){const q=HKQ,num=k=>{const v=parseFloat(String(q.get(k)||"").replace(/,/g,"").replace(/[^0-9.\-]/g,""));return isFinite(v)?v:null},T=today(),Y=addD(T,-1),dt=k=>{const v=(q.get(k)||"").trim().toLowerCase();return v==="today"?T:v==="yesterday"?Y:/^\d{4}-\d{2}-\d{2}$/.test(v)?v:null},got=[];
 // sleep may arrive as a plain number (hours / minutes / seconds) or as Shortcuts duration text ("8 hr 15 min", "8:15:00", "7h 30m"); lists are added up
-const durH=t=>{t=String(t||"").trim().toLowerCase();if(!t)return null;let tot=0,any=false;t.split(/[\n;|]+|,(?=\s*\d+\s*(?:h|hr|hour|m|min|minute|s|sec)\b)/).forEach(part=>{let x=part.trim();if(!x)return;const eq=x.lastIndexOf("=");if(eq>0){if(/in ?bed|awake/.test(x.slice(0,eq)))return;x=x.slice(eq+1).trim()}if(!x)return;let h=null;const hm=x.match(/^(\d+):(\d{1,2})(?::(\d{1,2}))?$/);
+const durH=t=>{t=String(t||"").trim().toLowerCase();if(!t)return null;let tot=0,any=false;const clk=/\d:\d/.test(t);t.split(/[\n;|]+|,(?=\s*\d+\s*(?:h|hr|hour|m|min|minute|s|sec)\b)/).forEach(part=>{let x=part.trim();if(!x)return;const eq=x.lastIndexOf("=");if(eq>0){if(/in ?bed|awake/.test(x.slice(0,eq)))return;x=x.slice(eq+1).trim()}if(!x)return;let h=null;const hm=x.match(/^(\d+):(\d{1,2})(?::(\d{1,2}))?$/);
 if(hm)h=hm[3]!=null?+hm[1]+ +hm[2]/60+ +hm[3]/3600:+hm[1]/60+ +hm[2]/3600;else if(/[a-z]/.test(x)){const g=re=>{const m=x.match(re);return m?parseFloat(m[1]):0},hh=g(/([\d.]+)\s*(?:h|hr|hrs|hour|hours)\b/),mm=g(/([\d.]+)\s*(?:m|min|mins|minute|minutes)\b/),ss=g(/([\d.]+)\s*(?:s|sec|secs|second|seconds)\b/);if(hh||mm||ss)h=hh+mm/60+ss/3600}
-else{const v=parseFloat(x.replace(/,/g,""));if(isFinite(v))h=v>1440?v/3600:v>24?v/60:v}if(h!=null){tot+=h;any=true}});return any?tot:null};
+else{const v=parseFloat(x.replace(/,/g,""));if(isFinite(v))h=clk&&/^\d+$/.test(x)?v/3600:v>1440?v/3600:v>24?v/60:v}if(h!=null){tot+=h;any=true}});return any?tot:null};
 let s=durH(q.get("s"));if(s!=null)s=Math.round(s*10)/10;
 let w=num("w");if(w!=null&&w<0)w=null;let wa=num("h2o");if(wa!=null&&wa>400)wa=wa/29.574;
-try{if(s!=null&&s>14){toast("Sleep came in at "+s+"h, which looks double counted (time in bed + asleep). Add the filter Value is not In Bed to the Shortcut.");return}
+try{if(s!=null&&s>14){toast("Sleep came in at "+s+"h, which looks double counted. In the Shortcut add the filters Source is your Apple Watch and Value is not In Bed.");return}
 if(s!=null&&s>0&&s<=14){await C.sl.doc(dt("sd")||T).set({hours:s});got.push(s+"h sleep")}
 if(w!=null&&w>50&&w<700){w=Math.round(w*10)/10;await C.wt.doc(dt("wd")||T).set({lbs:w});got.push(w+" lbs")}
 const o={},c=num("cal"),p=num("pro");if(c)o.cal=Math.round(c);if(p)o.pro=Math.round(p);if(wa)o.water=Math.round(wa);if(Object.keys(o).length){await C.diet.doc(dt("dd")||Y).set(o);if(o.cal)got.push(o.cal.toLocaleString()+" cal")}
