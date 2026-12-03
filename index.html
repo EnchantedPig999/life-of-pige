@@ -1035,7 +1035,7 @@ if(/in ?bed|awake/.test(val))return;const h=durH(it.slice(eq+1));if(h==null)retu
 const ks=Object.keys(by);if(!ks.length)return null;const pick=ks.find(k=>/watch/.test(k))||ks.sort((a,b)=>by[b].stages-by[a].stages||by[b].h-by[a].h)[0];return by[pick].h};
 let s=sleepH(q.get("s"));if(s!=null)s=Math.round(s*10)/10;
 let w=num("w");if(w!=null&&w<0)w=null;let wa=num("h2o");if(wa!=null&&wa>400)wa=wa/29.574;
-try{if(s!=null&&s>14){toast("Sleep came in at "+s+"h, which looks double counted. In the Shortcut add the filters Source is your Apple Watch and Value is not In Bed.");return}
+try{if(s!=null&&s>14){toast("Sleep came in at "+s+"h, which looks double counted, so it wasn't saved. Received: "+String(q.get("s")||"").slice(0,160));return}
 if(s!=null&&s>0&&s<=14){await C.sl.doc(dt("sd")||T).set({hours:s});got.push(s+"h sleep")}
 if(w!=null&&w>50&&w<700){w=Math.round(w*10)/10;await C.wt.doc(dt("wd")||T).set({lbs:w});got.push(w+" lbs")}
 const o={},c=num("cal"),p=num("pro");if(c)o.cal=Math.round(c);if(p)o.pro=Math.round(p);if(wa)o.water=Math.round(wa);if(Object.keys(o).length){await C.diet.doc(dt("dd")||Y).set(o);if(o.cal)got.push(o.cal.toLocaleString()+" cal")}
