@@ -1029,7 +1029,11 @@ async function hkApply(){const q=HKQ,num=k=>{const v=parseFloat(String(q.get(k)|
 const durH=t=>{t=String(t||"").trim().toLowerCase();if(!t)return null;let tot=0,any=false;const clk=/\d:\d/.test(t);t.split(/[\n;|]+|,(?=\s*\d+\s*(?:h|hr|hour|m|min|minute|s|sec)\b)/).forEach(part=>{let x=part.trim();if(!x)return;const eq=x.lastIndexOf("=");if(eq>0){if(/in ?bed|awake/.test(x.slice(0,eq)))return;x=x.slice(eq+1).trim()}if(!x)return;let h=null;const hm=x.match(/^(\d+):(\d{1,2})(?::(\d{1,2}))?$/);
 if(hm)h=hm[3]!=null?+hm[1]+ +hm[2]/60+ +hm[3]/3600:+hm[1]/60+ +hm[2]/3600;else if(/[a-z]/.test(x)){const g=re=>{const m=x.match(re);return m?parseFloat(m[1]):0},hh=g(/([\d.]+)\s*(?:h|hr|hrs|hour|hours)\b/),mm=g(/([\d.]+)\s*(?:m|min|mins|minute|minutes)\b/),ss=g(/([\d.]+)\s*(?:s|sec|secs|second|seconds)\b/);if(hh||mm||ss)h=hh+mm/60+ss/3600}
 else{const v=parseFloat(x.replace(/,/g,""));if(isFinite(v))h=clk&&/^\d+$/.test(x)?v/3600:v>1440?v/3600:v>24?v/60:v}if(h!=null){tot+=h;any=true}});return any?tot:null};
-let s=durH(q.get("s"));if(s!=null)s=Math.round(s*10)/10;
+// labeled list from the Shortcut: "Stage|Source=duration;..." → drop In Bed / Awake and keep ONE source (Apple Watch first) so the night isn't counted twice
+const sleepH=t=>{t=String(t||"");if(!/[|=]/.test(t))return durH(t);const by={};t.split(/[;\n]+/).forEach(it=>{const eq=it.lastIndexOf("=");if(eq<0)return;const lab=it.slice(0,eq).toLowerCase(),[val,...src]=lab.split("|"),so=src.join("|").trim()||"?";
+if(/in ?bed|awake/.test(val))return;const h=durH(it.slice(eq+1));if(h==null)return;(by[so]=by[so]||{h:0,stages:0}).h+=h;if(/core|deep|rem/.test(val))by[so].stages++});
+const ks=Object.keys(by);if(!ks.length)return null;const pick=ks.find(k=>/watch/.test(k))||ks.sort((a,b)=>by[b].stages-by[a].stages||by[b].h-by[a].h)[0];return by[pick].h};
+let s=sleepH(q.get("s"));if(s!=null)s=Math.round(s*10)/10;
 let w=num("w");if(w!=null&&w<0)w=null;let wa=num("h2o");if(wa!=null&&wa>400)wa=wa/29.574;
 try{if(s!=null&&s>14){toast("Sleep came in at "+s+"h, which looks double counted. In the Shortcut add the filters Source is your Apple Watch and Value is not In Bed.");return}
 if(s!=null&&s>0&&s<=14){await C.sl.doc(dt("sd")||T).set({hours:s});got.push(s+"h sleep")}
