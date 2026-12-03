@@ -988,7 +988,7 @@ const BACK=[["traps",P("M100,52 C92,58 80,63 68,68 C80,76 91,92 100,120 C109,92 
 ...SYM("calves","M75,305 C66,320 67,340 75,355 C81,360 88,358 91,350 C95,336 94,318 89,305 C84,301 79,301 75,305 Z")];
 const bodySvg=(L,parts,lab)=>{const id="bg"+lab;return`<figure class="bfig"><svg viewBox="0 0 200 395" role="img" aria-label="${lab} muscles"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e1c2a"/><stop offset="1" stop-color="#1e121b"/></linearGradient><filter id="${id}g" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g fill="url(#${id})">${SIL.join("")}</g>${parts.map(([m,sh])=>{const c=mCol(L,m),on=c!=="#4a3546";return sh.replace(/^<(\w+)/,`<$1 data-mus="${m}" fill="${on?c:"#3a2636"}" stroke="${HMUS===m?"#fff":on?"rgba(255,255,255,.25)":"rgba(255,255,255,.07)"}" stroke-width="${HMUS===m?2:.8}" stroke-linejoin="round"${on?` filter="url(#${id}g)"`:""}`)}).join("")}</svg><figcaption>${lab}</figcaption></figure>`};
 function hReady(L){const T=today(),s=SL[T],tg=htgt(),dy=DIET[addD(T,-1)],why=[];let sc=100;
-if(s==null)why.push(["😴","No sleep logged for last night yet."]);
+if(s==null)why.push(["😴","No sleep logged for last night yet, so sleep isn't counted in today's score."]);
 else if(s<4){sc-=62;why.push(["🛑",`Only ${s}h of sleep. Strength, focus and reaction time drop a lot and injury risk goes up. Rest or do light mobility today.`])}
 else if(s<5){sc-=45;why.push(["😵",`${s}h of sleep: you're fatigued. Expect lower strength; go lighter and cut your sets.`])}
 else if(s<6){sc-=28;why.push(["😴",`${s}h of sleep: you may feel flat. Keep the weights moderate and skip max attempts.`])}
@@ -997,6 +997,7 @@ else if(s<8){sc-=4;why.push(["🙂",`${s}h of sleep: solid.`])}
 else why.push(["✅",`${s}h of sleep: well rested.`]);
 const p3=[1,2,3].map(i=>SL[addD(T,-i)]).filter(v=>v!=null);if(p3.length>=2){const a=p3.reduce((x,y)=>x+y,0)/p3.length;if(a<6.5){sc-=8;why.push(["📉",`Sleep debt: ${a.toFixed(1)}h average over the ${p3.length} nights before.`])}}
 const red=Object.keys(MUS).filter(m=>L.rec[m]>=6);if(red.length){sc-=Math.min(18,red.length*5);why.push(["🔥",`Still recovering: ${red.map(m=>MUS[m]).join(", ")}.`])}
+const tgSet=tg.cal||tg.pro||tg.water;if(!dy)why.push(["🍽️","No food logged for yesterday, so food isn't counted in today's score."]);else if(!tgSet)why.push(["🎯","Food is logged, but no daily targets are set (Nutrition → Edit), so it isn't counted yet."]);
 if(dy){const lo=[];if(tg.pro&&dy.pro!=null&&dy.pro<tg.pro*.7){sc-=7;lo.push(`protein ${dy.pro}g of ${tg.pro}g`)}if(tg.cal&&dy.cal!=null&&dy.cal<tg.cal*.7){sc-=7;lo.push(`calories ${dy.cal.toLocaleString()} of ${tg.cal.toLocaleString()}`)}if(tg.water&&dy.water!=null&&dy.water<tg.water*.6){sc-=5;lo.push(`water ${dy.water} of ${tg.water} oz`)}
 if(lo.length)why.push(["🍽️","Low yesterday: "+lo.join(", ")+". Recovery may be slower."])}
 sc=Math.max(5,Math.min(100,Math.round(sc)));return{sc,why,lab:sc>=80?"Ready to push 💪":sc>=60?"Good to train, keep it moderate":sc>=40?"Take it easy: light session or technique work":"Rest day recommended",col:sc>=80?"#7be0b5":sc>=60?"#f6dc8d":sc>=40?"#ffb454":"#ff5a6e"}}
