@@ -1031,8 +1031,8 @@ if(hm)h=hm[3]!=null?+hm[1]+ +hm[2]/60+ +hm[3]/3600:+hm[1]/60+ +hm[2]/3600;else i
 else{const v=parseFloat(x.replace(/,/g,""));if(isFinite(v))h=clk&&/^\d+$/.test(x)?v/3600:v>1440?v/3600:v>24?v/60:v}if(h!=null){tot+=h;any=true}});return any?tot:null};
 // labeled list from the Shortcut: "Stage|Source=duration;..." → drop In Bed / Awake and keep ONE source (Apple Watch first) so the night isn't counted twice
 const sleepH=t=>{t=String(t||"");if(!/[|=]/.test(t))return durH(t);const by={};t.split(/[;\n]+/).forEach(it=>{const eq=it.lastIndexOf("=");if(eq<0)return;const lab=it.slice(0,eq).toLowerCase(),[val,...src]=lab.split("|"),so=src.join("|").trim()||"?";
-if(/in ?bed|awake/.test(val))return;const h=durH(it.slice(eq+1));if(h==null)return;(by[so]=by[so]||{h:0,stages:0}).h+=h;if(/core|deep|rem/.test(val))by[so].stages++});
-const ks=Object.keys(by);if(!ks.length)return null;const pick=ks.find(k=>/watch/.test(k))||ks.sort((a,b)=>by[b].stages-by[a].stages||by[b].h-by[a].h)[0];return by[pick].h};
+if(/in ?bed|awake/.test(val))return;const h=durH(it.slice(eq+1));if(h==null)return;const b=by[so]=by[so]||{h:0,stages:0,sh:0};b.h+=h;if(/core|deep|rem/.test(val)){b.stages++;b.sh+=h}});
+const ks=Object.keys(by);if(!ks.length)return null;const pick=ks.find(k=>/watch/.test(k))||ks.sort((a,b)=>by[b].stages-by[a].stages||by[b].h-by[a].h)[0];return by[pick].stages?by[pick].sh:by[pick].h};
 let s=sleepH(q.get("s"));if(s!=null)s=Math.round(s*10)/10;
 let w=num("w");if(w!=null&&w<0)w=null;let wa=num("h2o");if(wa!=null&&wa>400)wa=wa/29.574;
 try{if(s!=null&&s>14){toast("Sleep came in at "+s+"h, which looks double counted, so it wasn't saved. Received: "+String(q.get("s")||"").slice(0,160));return}
