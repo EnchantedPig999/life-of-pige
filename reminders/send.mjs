@@ -66,9 +66,12 @@ const EVE = FORCE || (HOUR >= WANT && push.lastSent !== TODAY), MORN = FORCE || 
 const WD = new Date(TODAY + "T12:00:00Z").getUTCDay();
 const NOON = !FORCE && HOUR >= (push.nudgeHour ?? 12) && HOUR < 18 && push.lastNudge !== TODAY;
 const REV = !FORCE && WD === 0 && HOUR >= (push.revHour ?? 19) && push.lastRev !== TODAY;
+// Morning readiness ping: the app stores today's score in sync/health (rdyDate, rdySc, rdyLab, rdyWhy) once the sleep sync lands
+const HS = push.lastRdy !== TODAY && !FORCE ? (await list("sync")).find(d => d.id === "health") : null;
+const RDY = !!(HS && HS.rdyDate === TODAY && HS.rdySc != null);
 console.log(`Local ${TODAY} ${HOUR}:00 (${tz}); evening hour ${WANT} (last ${push.lastSent || "never"}); events hour ${EVH} (last ${push.lastEv || "never"})`);
-if (!EVE && !MORN && !NOON && !REV) { console.log("Nothing due this hour."); process.exit(0); }
-const marks = FORCE ? {} : { ...(EVE ? { lastSent: TODAY } : {}), ...(MORN ? { lastEv: TODAY } : {}), ...(NOON ? { lastNudge: TODAY } : {}), ...(REV ? { lastRev: TODAY } : {}) };
+if (!EVE && !MORN && !NOON && !REV && !RDY) { console.log("Nothing due this hour."); process.exit(0); }
+const marks = FORCE ? {} : { ...(EVE ? { lastSent: TODAY } : {}), ...(MORN ? { lastEv: TODAY } : {}), ...(NOON ? { lastNudge: TODAY } : {}), ...(REV ? { lastRev: TODAY } : {}), ...(RDY ? { lastRdy: TODAY } : {}) };
 
 // ---- Streaks (same rules as the app) ----
 const addD = (s, n) => { const d = new Date(s + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -109,6 +112,7 @@ const bpay = b => b.freq === "twice" ? (+b.amt || 0) / 2 : +b.amt || 0;
 const usd = n => "$" + (+n || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
 const when = d => { const n = diff(d, TODAY); return n === 0 ? "today" : n === 1 ? "tomorrow" : new Date(d + "T12:00:00Z").toLocaleString("en-US", { weekday: "long", timeZone: "UTC" }) };
 const msgs = [];
+if (RDY) msgs.push({ title: `☀️ Readiness ${HS.rdySc} · ${HS.rdyLab}`, body: HS.rdyWhy || "Tap to see your morning briefing.", url: SITE, tag: "ready" });
 // ---- Today's events (same repeat rules as the app's evOn; keep in sync) ----
 if (MORN) {
   const evs = await list("ev"), dd = TODAY.slice(8) * 1, mm = TODAY.slice(5, 7) * 1, yy = TODAY.slice(0, 4) * 1;

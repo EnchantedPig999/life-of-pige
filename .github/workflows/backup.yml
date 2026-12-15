@@ -1,0 +1,37 @@
+name: Weekly backup
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"   # Mondays 05:17 UTC = Sunday night in the US
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write   # lets the keep-alive step re-enable this workflow
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node backup.mjs
+        working-directory: reminders
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+          OWNER_UID: RWBGSrZC5jVHXASmoC0L3MxrUIb2
+      # Encrypted file; only your BACKUP_PASSWORD opens it (Restore in the app asks for it)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: life-of-pige-backup
+          path: reminders/life-of-pige-backup-*.json
+          retention-days: 90
+      - name: Keep alive
+        if: always()
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/backup.yml/enable" || true
+        env:
+          GH_TOKEN: ${{ github.token }}
