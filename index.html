@@ -144,7 +144,12 @@ textarea{width:100%;margin-top:10px;font-family:inherit;font-weight:600;font-siz
 .wem{font-size:64px;line-height:1;margin-bottom:14px;filter:drop-shadow(0 6px 18px rgba(0,0,0,.3))}.wk{font:600 20px Outfit,sans-serif;opacity:.92}.wt{font:800 30px/1.15 Sora,sans-serif;margin-top:8px}.wn{font:800 clamp(64px,22vw,120px)/1 Sora,sans-serif;margin-top:14px;letter-spacing:-.02em;text-shadow:0 8px 30px rgba(0,0,0,.25);font-variant-numeric:tabular-nums}.wu{font:700 18px Outfit,sans-serif;opacity:.9;margin-top:4px}.wsub{font-size:16px;opacity:.88;margin-top:16px;line-height:1.45}
 .wimg{display:block;margin:16px auto 0;max-height:26vh;max-width:60%;border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.4)}.wgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}.wgrid div{background:rgba(255,255,255,.16);border-radius:16px;padding:12px 8px;position:relative}.wgrid b{display:block;font:800 26px Sora,sans-serif}.wgrid small{font-size:12px;opacity:.9}.wgrid span{position:absolute;top:6px;right:8px;font-size:14px}
 .wtap{position:absolute;inset:0;display:flex;z-index:2}.wtap span{flex:1;cursor:pointer}.wtap span:first-child{flex:0 0 30%}.whint{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 18px);left:0;right:0;font-size:13px;opacity:.75;z-index:1}
-.mrow{margin:10px 0;padding-top:10px;border-top:1px solid var(--line)}.mchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.hkl{display:block;margin-top:4px;font-size:10.5px;opacity:.7;line-height:1.3}
+.mrow{margin:10px 0;padding-top:10px;border-top:1px solid var(--line)}.mchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.rc{display:block;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;border:1px solid transparent}.rc.on{border-color:var(--ac)}
+.rgb{position:relative;overflow:visible}.rgb.big{height:16px}.rpm{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;background:#fff;border-radius:2px;box-shadow:0 0 6px rgba(255,255,255,.7)}
+.rok{color:#7be0b5}.rbad{color:#ffb454}.rwhy{font-style:italic;opacity:.75;font-size:13px;margin-top:6px}.rbig{font:600 30px Sora,sans-serif;margin-top:8px}.rbig small{font-size:15px;opacity:.6}
+.rv{font-family:Sora,sans-serif;white-space:nowrap;margin-left:8px}.rv small{opacity:.6}.rnm{overflow:hidden;text-overflow:ellipsis}.rch{width:100%;height:auto;display:block}.rents{max-height:240px;overflow:auto;margin-top:8px}
+.rtd{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:8px 0 4px;cursor:pointer;border-top:1px solid var(--line)}.rtd:first-of-type{border-top:0}
+.hkl{display:block;margin-top:4px;font-size:10.5px;opacity:.7;line-height:1.3}
 .hkk{display:block;margin-top:4px;font-size:11px;opacity:.6;text-decoration:underline;cursor:pointer;color:inherit}
 .mchip{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--tx);border-radius:999px;padding:5px 11px;font:500 13px Outfit,sans-serif;cursor:pointer}.mchip.on{background:linear-gradient(135deg,#ff6f9f,#c86bff);color:#fff;border-color:transparent}#plog{max-height:460px;overflow-y:auto;overscroll-behavior:contain}#plog::-webkit-scrollbar{width:6px}#plog::-webkit-scrollbar-thumb{background:rgba(255,111,159,.45);border-radius:3px}
 .fpo.sq{aspect-ratio:1/1}#fm2w[hidden]{display:none}.fsub2{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 10px}
@@ -219,7 +224,7 @@ body:has(#bnav:not([hidden])) #brand{display:none}
 #today>.col:last-child{position:fixed;top:0;right:0;bottom:0;width:400px;overflow-y:auto;background:linear-gradient(180deg,#1c0e19,#120a11);border-left:1px solid var(--line);padding:32px 28px}
 /* Other tabs */
 .pg{margin-top:0}#trends>.seg{max-width:420px}
-#ttiles,#btiles{grid-template-columns:repeat(5,minmax(0,1fr))}#btiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+#ttiles,#btiles{grid-template-columns:repeat(5,minmax(0,1fr))}#rtiles{grid-template-columns:repeat(4,minmax(0,1fr))}#btiles{grid-template-columns:repeat(4,minmax(0,1fr))}
 .t[data-gsel]:hover{filter:brightness(1.05)}#cal .d:not(.fut):hover{outline:1px solid var(--ac)}
 #toast{bottom:64px}
 /* Footer pinned to the bottom middle of the main area on every tab */
@@ -257,6 +262,7 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div class="card" id="tbrief"></div>
 <div class="card" id="trev" hidden></div>
 <div class="card" id="tfocus"></div>
+<div class="card" id="tres" hidden></div>
 <div class="card" id="tev"></div>
 <div class="card" id="tread" hidden></div>
 <div class="card" id="tquote" hidden></div>
@@ -437,10 +443,15 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div class="hd"><h3>📅 Monthly checkpoint</h3><button class="ghost" id="fedit">Edit accounts &amp; goals</button></div>
 <div class="card" id="fchk"></div>
 <div class="hd"><h3>🎯 Savings goals</h3></div><div id="fgoals"></div></div></div></div></div>
+<div id="res" hidden>
+<div class="row" style="justify-content:space-between"><div class="pg" id="rpg">🏁</div><select id="ryr" aria-label="Year"></select></div>
+<div class="tg" id="rtiles"></div>
+<div class="cols"><div class="col"><div class="hd"><h3>Resolutions</h3></div><div id="rlist"></div></div><div class="col"><div id="rdet"></div><div class="card" id="rform"></div></div></div>
+</div>
 <div id="wrap" hidden></div>
 <div class="foot sm mut"><span id="who"></span><br><button class="x" id="bk">Back up</button> · <button class="x" id="rsb">Restore</button> · <button class="x" id="so">Sign out</button><input type="file" id="rsf" accept="application/json,.json" hidden></div>
 </div></div>
-<nav id="bnav" hidden><button data-view="today"><i>🏠</i>Today</button><button data-view="health"><i>💪</i>Health</button><button data-view="calv"><i>📅</i>Calendar</button><button data-view="books"><i>📚</i>Books</button><button data-view="film"><i>⭐</i>Ratings</button><button data-view="drums"><i>🥁</i>Drums</button><button data-view="trends"><i>📈</i>Trends</button><button data-view="bills"><i>💵</i>Bills</button><button data-view="fin"><i id="fico">🔒</i>Networth</button><button id="bmore"><i>•••</i>More</button></nav>
+<nav id="bnav" hidden><button data-view="today"><i>🏠</i>Today</button><button data-view="health"><i>💪</i>Health</button><button data-view="res"><i>🏁</i><span id="rnl">2027</span></button><button data-view="calv"><i>📅</i>Calendar</button><button data-view="books"><i>📚</i>Books</button><button data-view="film"><i>⭐</i>Ratings</button><button data-view="drums"><i>🥁</i>Drums</button><button data-view="trends"><i>📈</i>Trends</button><button data-view="bills"><i>💵</i>Bills</button><button data-view="fin"><i id="fico">🔒</i>Networth</button><button id="bmore"><i>•••</i>More</button></nav>
 <div id="msheet" hidden><button class="msb" data-mclose="1" aria-label="Close"></button><div class="mss" id="mlist"></div></div>
 <div id="toast"></div>
 <script>
@@ -457,7 +468,7 @@ const fmt=m=>m>=60?Math.floor(m/60)+"h"+(m%60?" "+m%60+"m":""):m+"m";
 let VIEW="today",PR=[],PF="all",RO=0,AC=[],BAL=[],GL=[],FE=false,FH=true,FM=today().slice(0,7);
 let G=[],A=[],L=new Map(),SL={},WT=[],CF=[],D=today(),EDIT=false,OPEN=null,ARM=null,PER="week",seen={},seeded=false,C={},tt;
 // Storage collection names (internal key -> stored name). Used for backup/restore.
-const PATH={grp:"grp",act:"act",log:"log",cfg:"cfg",sl:"sleep",wt:"weight",pr:"pr",acct:"acct",bal:"bal",goal:"goal",mood:"mood",bill:"bill",paid:"paid",ev:"ev",book:"book",rlog:"rlog",quote:"quote",review:"review",focus:"focus",rudl:"rudl",song:"song",sess:"sess",film:"film",wo:"wo",diet:"diet"},RAW={};
+const PATH={grp:"grp",act:"act",log:"log",cfg:"cfg",sl:"sleep",wt:"weight",pr:"pr",acct:"acct",bal:"bal",goal:"goal",mood:"mood",bill:"bill",paid:"paid",ev:"ev",book:"book",rlog:"rlog",quote:"quote",review:"review",focus:"focus",rudl:"rudl",song:"song",sess:"sess",film:"film",wo:"wo",diet:"diet",res:"res",rent:"rent"},RAW={};
 let BK=[],RLG=[],QT=[],REVS=[],FO=[],RUD=[],SONGS=[],SESSL=[],MORE=false,MEDIT=false;
 let EV=[],EM=null,ESEL=null,EFORM=null,EVFIX=0;const ECATS=["Personal", "Work", "Social", "Health", "Family", "Other"];
 let BL=[],PAIDL=[],PAIDS=new Set(),BE=false,PAYX=null;
@@ -755,10 +766,97 @@ ${items.length?`<div class="row" style="margin:8px 0"><button class="ghost sm" d
 <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" data-icancel="1">Cancel</button>${items.length?`<button class="go" data-ido="1"${n?"":" disabled"}>Import ${n} event${n===1?"":"s"}</button>`:""}</div>`}
 async function eimpDo(){const sel=EIMP.items.filter(x=>x.on);let o=Date.now();
 await wr(async()=>{for(const e of sel){const{dup,on,...rec}=e;await C.ev.doc("e"+uid()+Math.random().toString(36).slice(2,6)).set({...rec,src:"import",o:o++})}EIMP=null;renderImp();toast("Imported "+sel.length+" event"+(sel.length===1?"":"s"));render()})}
+// ---- 🏁 Resolutions: res = one doc per resolution {name, em, y, k (data link), ref, target, unit, why, o}; rent = manual progress entries {res, date, amt, note, ts} ----
+let RES=[],RENT=[],RYR=null,RSEL=null,RFORM=null,RLOGD=null,RSUM="";
+const RLK=[["manual","✍️ I'll log it myself","",""],["books","📚 Books finished","books","Books"],["pages","📖 Pages read","pages","Books"],["gym","🏋️ Gym days (Liftoff)","days","Workouts"],["bjj","🥋 Jiu Jitsu hours","hrs","Workouts"],["miles","🏃 Miles run","mi","Workouts"],["lift","🏆 Lift weight","lbs","Workouts"],["habit","✅ Habit check-offs","times","Habits"],["habith","⏱ Hours on a habit","hrs","Habits"],["weight","⚖️ Body weight","lbs","Body & money"],["nw","📈 Net worth","$","Body & money"],["sgoal","🎯 Savings goal balance","$","Body & money"],["debt","🏦 Debt paid off","$","Body & money"]];
+const rby=(a,b)=>(a.o||0)-(b.o||0),rlk=k=>RLK.find(x=>x[0]===k)||RLK[0],RREF=["lift","habit","habith","sgoal"];
+// the tab follows the current year; in December (before any of next year's are set up... or until this year has none) it shows next year so you can plan ahead
+const resY=()=>{const T=today(),y=+T.slice(0,4);return T.slice(5,7)==="12"&&!RES.some(r=>r.y===y)?y+1:y};
+const rU=g=>g.k==="manual"?(g.unit||""):rlk(g.k)[2];
+const rN=(g,v)=>{const u=rU(g);if(u==="$")return usd(v);const r=/^(hrs|mi|lbs)$/.test(u)||Math.abs(v)<10?Math.round(v*10)/10:Math.round(v);return r.toLocaleString()+(u?" "+u:"")};
+const rShort=(g,v)=>rU(g)==="$"?fk(v):Math.abs(v)>=1000?(v/1000).toFixed(1)+"k":String(Math.round(v*10)/10);
+// what counts toward a resolution, as dated amounts: mode sum (add up), max (best so far), last (latest value); s0 = where you started the year
+function resEv(g){const y=g.y,st=y+"-01-01",en=y+"-12-31",inY=d=>d&&d>=st&&d<=en,ev=[];let mode="sum",s0=0;
+const mBal=(a,m)=>{let r=null;BAL.forEach(x=>{if(x.acct===a&&x.m<=m&&(!r||x.m>r.m))r=x});return r?r.amt:null};
+switch(g.k){
+case "books":BK.forEach(b=>{if(b.status==="read"&&inY(b.dateRead))ev.push([b.dateRead,1])});break;
+case "pages":RLG.forEach(r=>{if(inY(r.date)&&+r.pages>0)ev.push([r.date,+r.pages])});break;
+case "gym":[...new Set(WO.filter(w=>!w.act&&inY(w.date)).map(w=>w.date))].forEach(d=>ev.push([d,1]));break;
+case "bjj":WO.forEach(w=>{if(w.act==="bjj"&&inY(w.date))ev.push([w.date,(+w.secs||0)/3600])});break;
+case "miles":WO.forEach(w=>{if(w.act==="cardio"&&/run|sprint|jog/i.test(w.ex||"")&&inY(w.date))ev.push([w.date,+w.dist||0])});PR.forEach(p=>{if(p.type==="run"&&p.src!=="liftoff"&&inY(p.date))ev.push([p.date,+p.dist||0])});break;
+case "habit":case "habith":{const a=A.find(x=>x.id===g.ref);if(!a)break;if(a.auto==="sleep")Object.keys(SL).forEach(d=>{if(inY(d)&&SL[d]>=GOAL)ev.push([d,g.k==="habit"?1:0])});else L.forEach(l=>{if(l.act===a.id&&inY(l.date))ev.push([l.date,g.k==="habit"?1:(+l.mins||0)/60])});break}
+case "lift":{mode="max";s0=null;const add=(d,w)=>{if(!(w>0))return;if(d<st)s0=Math.max(s0||0,w);else if(inY(d))ev.push([d,w])};WO.forEach(w=>{if(!w.act&&liftKey(w.ex)===g.ref)add(w.date,+w.w)});PR.forEach(p=>{if(p.type==="lift"&&p.src!=="liftoff"&&liftKey(p.name)===g.ref)add(p.date,+p.w)});break}
+case "weight":{mode="last";s0=null;WT.forEach(w=>{if(w.id<st)s0=w.lbs;else if(inY(w.id))ev.push([w.id,w.lbs])});break}
+case "nw":case "sgoal":case "debt":{mode="last";const q=g.k==="sgoal"?GL.find(x=>x.id===g.ref):null,thisM=today().slice(0,7);
+const val=m=>{let t=0,any=false;if(g.k==="sgoal"){if(!q||!q.acct)return null;return mBal(q.acct,m)}AC.forEach(a=>{if(g.k==="debt"&&a.kind!=="debt")return;const b=mBal(a.id,m);if(b!=null){any=true;t+=g.k==="debt"?b:a.kind==="debt"?-b:b}});return any?t:null};
+s0=val((y-1)+"-12");for(let i=1;i<=12;i++){const m=y+"-"+z(i);if(m>thisM)break;if(BAL.some(x=>x.m===m)){const v=val(m);if(v!=null)ev.push([m+"-01",v])}}
+if(q&&!q.acct&&+thisM.slice(0,4)===y)ev.push([today(),+q.manual||0]);
+if(g.k==="debt"){const D0=s0!=null?s0:(ev.length?ev[0][1]:0);ev.forEach(e=>e[1]=D0-e[1]);s0=0}break}
+default:RENT.forEach(e=>{if(e.res===g.id&&inY(e.date))ev.push([e.date,+e.amt||0])})}
+ev.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);if(s0==null)s0=ev.length?ev[0][1]:0;return{ev,mode,s0}}
+const resAt=(R,d)=>{let v=R.mode==="sum"?0:R.s0;for(const[x,a]of R.ev){if(x>d)break;v=R.mode==="sum"?v+a:R.mode==="max"?Math.max(v,a):a}return v};
+// progress, pace (straight line from the start value on Jan 1 to the target on Dec 31), and what it takes to catch up
+function resSt(g){const R=resEv(g),T=today(),st=g.y+"-01-01",en=g.y+"-12-31",nd=Math.round((pd(en)-pd(st))/864e5)+1,d=T<st?null:T>en?en:T,el=d?Math.round((pd(d)-pd(st))/864e5)+1:0,f=el/nd;
+const cur=d?resAt(R,d):R.s0,s0=R.mode==="sum"?0:R.s0,t=+g.target||0,span=t-s0,dir=span>=0?1:-1,hit=(cur-t)*dir>=0&&(span!==0||!!d);
+const pc=span?Math.max(0,Math.min(1,(cur-s0)/span)):hit?1:0,exp=s0+span*f,ahead=(cur-exp)*dir,left=nd-el,need=Math.max(0,(t-cur)*dir);
+const tol=Math.max(Math.abs(span)*.02,/^(\$|hrs|mi|lbs)$/.test(rU(g))?0:.999),behind=!!d&&!hit&&-ahead>tol;
+return{R,cur,s0,t,f,pc,exp,ahead,need,left,hit,dir,behind,started:!!d,over:T>en}}
+function resPace(g,S){if(S.hit)return`<span class="rok">🎉 Done!</span>`;if(!S.started)return`<span class="mut">Starts Jan 1</span>`;if(S.over)return`<span class="mut">Finished at ${rN(g,S.cur)} of ${rN(g,S.t)}</span>`;
+if(!S.behind)return`<span class="rok">✅ On pace${S.ahead>0?" · ahead by "+rN(g,S.ahead):""}</span>`;
+if(S.R.mode!=="sum")return`<span class="rbad">⚠️ Behind · aim for ${rN(g,S.exp)} by now</span>`;
+const pd1=S.need/Math.max(1,S.left);return`<span class="rbad">⚠️ Behind by ${rN(g,-S.ahead)} · need ${pd1>=1?rN(g,pd1)+"/day":rN(g,pd1*7)+"/wk"}</span>`}
+const resBar=(S,big)=>`<div class="gb rgb${big?" big":""}"><i style="width:${(S.pc*100).toFixed(1)}%${S.hit?";background:#ffd45e":""}"></i>${S.started&&!S.over&&!S.hit?`<b class="rpm" style="left:${(S.f*100).toFixed(1)}%" title="Where you should be today"></b>`:""}</div>`;
+function resChart(g,S){const y=g.y,st=y+"-01-01",en=y+"-12-31",nd=(pd(en)-pd(st))/864e5,T=today(),last=T<en?T:en,W=640,H=180,pl=48,pr=12,pt=12,pb=22;
+const pts=[];if(T>=st){for(let d=st;d<last;d=addD(d,7))pts.push([d,resAt(S.R,d)]);pts.push([last,resAt(S.R,last)])}
+const vs=[S.s0,S.t,...pts.map(p=>p[1])],mn=Math.min(...vs),mx=Math.max(...vs),pad=(mx-mn)*.08||1,lo=mn>=0?Math.max(0,mn-pad):mn-pad,hi=mx+pad,X=d=>pl+(pd(d)-pd(st))/864e5/nd*(W-pl-pr),Yv=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb),col=S.hit?"#ffd45e":"#ff6f9f";
+let s=`<svg viewBox="0 0 ${W} ${H}" class="rch">`;for(let k=0;k<3;k++){const v=lo+(hi-lo)*k/2;s+=`<line x1="${pl}" x2="${W-pr}" y1="${Yv(v).toFixed(1)}" y2="${Yv(v).toFixed(1)}" stroke="var(--line)"/><text x="${pl-6}" y="${(Yv(v)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--mut)">${rShort(g,v)}</text>`}
+"JFMAMJJASOND".split("").forEach((c,i)=>s+=`<text x="${X(y+"-"+z(i+1)+"-15").toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--mut)">${c}</text>`);
+s+=`<line x1="${X(st).toFixed(1)}" y1="${Yv(S.s0).toFixed(1)}" x2="${X(en).toFixed(1)}" y2="${Yv(S.t).toFixed(1)}" stroke="var(--mut)" stroke-dasharray="5 5" stroke-width="1.5"/>`;
+if(pts.length)s+=`<polyline points="${pts.map(p=>X(p[0]).toFixed(1)+","+Yv(p[1]).toFixed(1)).join(" ")}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${X(last).toFixed(1)}" cy="${Yv(pts[pts.length-1][1]).toFixed(1)}" r="4" fill="${col}"/>`;
+return s+`</svg><div class="sm mut" style="margin-top:2px"><b style="color:${col}">━</b> your progress &nbsp; ┅ pace to hit ${rN(g,S.t)}</div>`}
+const rfRead=()=>{if(!RFORM)return;["em","name","k","ref","target","unit","why"].forEach(k=>{const e=$("rf_"+k);if(e)RFORM[k]=e.value})};
+function rForm(){const f=RFORM;if(!f)return`<button class="go" data-radd="1" style="width:100%">+ Add a ${RYR||resY()} resolution</button>`;
+const grp=[...new Set(RLK.map(x=>x[3]))],opt=grp.map(gn=>{const o=RLK.filter(x=>x[3]===gn).map(x=>`<option value="${x[0]}"${f.k===x[0]?" selected":""}>${x[1]}</option>`).join("");return gn?`<optgroup label="${gn}">${o}</optgroup>`:o}).join("");
+let ref="";if(f.k==="lift")ref=[...prKeep()].map(k=>[k,liftName(k)]);else if(f.k==="habit"||f.k==="habith")ref=A.map(a=>[a.id,a.name]);else if(f.k==="sgoal")ref=GL.map(q=>[q.id,q.name+(q.target?" ("+usd(q.target)+")":"")]);
+const hint={books:"e.g. 25",pages:"e.g. 8000",gym:"e.g. 180",bjj:"e.g. 100",miles:"e.g. 300",lift:"e.g. 225",habit:"e.g. 200",habith:"e.g. 150",weight:"e.g. 180",nw:"e.g. 100000",sgoal:"e.g. 10000",debt:"e.g. 5000",manual:"e.g. 12"}[f.k]||"";
+return`<div class="lab">${f.id?"Edit resolution":"New "+f.y+" resolution"}</div>
+<div class="row"><input id="rf_em" value="${esc(f.em||"")}" placeholder="${rlk(f.k)[1].split(" ")[0]}" maxlength="4" style="width:54px;text-align:center"><input id="rf_name" value="${esc(f.name||"")}" placeholder="Name (e.g. Read 25 books)" style="flex:1;min-width:150px"></div>
+<div class="lab" style="margin-top:10px">Track it with</div><select id="rf_k" style="width:100%">${opt}</select>
+${ref?`<select id="rf_ref" style="width:100%;margin-top:8px"><option value="">${f.k==="lift"?"Which lift?":f.k==="sgoal"?"Which savings goal?":"Which habit?"}</option>${ref.map(([v,l])=>`<option value="${v}"${f.ref===v?" selected":""}>${esc(l)}</option>`).join("")}</select>${f.k==="sgoal"&&!GL.length?`<div class="sm mut">No savings goals yet: add one in Networth first.</div>`:""}`:""}
+<div class="row" style="margin-top:8px"><input id="rf_target" type="number" step="any" value="${esc(f.target||"")}" placeholder="Target by Dec 31 (${hint})" style="flex:1;min-width:150px">${f.k==="manual"?`<input id="rf_unit" value="${esc(f.unit||"")}" placeholder="Unit (e.g. trips)" style="width:130px">`:`<span class="mut sm">${rlk(f.k)[2]}</span>`}</div>
+${f.k==="weight"?`<div class="sm mut">Lower than now = losing; the app works out the direction.</div>`:f.k==="lift"?`<div class="sm mut">Heaviest set of the year counts (Liftoff + logged lifts).</div>`:""}
+<input id="rf_why" value="${esc(f.why||"")}" placeholder="Why it matters (optional)" style="width:100%;margin-top:8px">
+<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" data-rcancel="1">Cancel</button><button class="go" data-rfsave="1">${f.id?"Save":"Add resolution"}</button></div>`}
+async function rfSave(){rfRead();const f=RFORM,t=parseFloat(f.target);if(!(f.name||"").trim()){toast("Give it a name");return}if(!isFinite(t)){toast("Set a target number");return}if(RREF.includes(f.k)&&!f.ref){toast("Pick which one it tracks");return}
+const o={name:f.name.trim(),em:(f.em||"").trim()||rlk(f.k)[1].split(" ")[0],y:f.y,k:f.k,ref:RREF.includes(f.k)?f.ref:"",target:t,unit:f.k==="manual"?(f.unit||"").trim():"",why:(f.why||"").trim(),o:f.o||Date.now()};
+const id=f.id||"n"+uid();await wr(()=>C.res.doc(id).set(o));RFORM=null;RSEL=id;render()}
+function resTab(){const T=today(),cy=+T.slice(0,4),Y=RYR||resY(),L0=RES.filter(r=>r.y===Y).sort(rby),years=[...new Set([...RES.map(r=>r.y),cy,cy+1,Y])].sort();
+$("rpg").textContent="🏁 "+Y;$("ryr").innerHTML=years.map(y=>`<option value="${y}"${y===Y?" selected":""}>${y}</option>`).join("");
+const st=L0.map(g=>[g,resSt(g)]),nHit=st.filter(x=>x[1].hit).length,nBh=st.filter(x=>x[1].behind).length;let ti=0;const tile=(l,v,sm)=>`<div class="t" style="background:${PAL[ti++%6]}"><span class="tl2">${l}</span><b>${v}</b><small>${sm}</small></div>`;
+const yS=Y+"-01-01",yE=Y+"-12-31",yf=T<yS?0:T>yE?1:(Math.round((pd(T)-pd(yS))/864e5)+1)/(Math.round((pd(yE)-pd(yS))/864e5)+1);
+$("rtiles").innerHTML=L0.length&&T>yE?tile("Resolutions",L0.length,"final results")+tile("Hit",nHit,nHit?"🎉":"")+tile("Missed",L0.length-nHit,"")+tile("Hit rate",Math.round(nHit/L0.length*100)+"%",Y+" in the books"):L0.length?tile("Resolutions",L0.length,T<yS?"starts Jan 1":T>yE?"year's over":Math.round(yf*100)+"% of the year gone")+tile("On pace",st.filter(x=>x[1].started&&!x[1].behind&&!x[1].hit).length,"keep it up")+tile("Behind",nBh,nBh?"see what it takes ↓":"none 🔥")+tile("Done",nHit,nHit?"🎉":"not yet"):"";
+$("rlist").innerHTML=L0.length?st.map(([g,S])=>`<button class="card rc${RSEL===g.id?" on":""}" data-rsel="${g.id}"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b class="rnm">${esc(g.em||"🎯")} ${esc(g.name)}</b><span class="rv">${rN(g,S.cur)}<small> / ${rN(g,S.t)}</small></span></div>${resBar(S)}<div class="row sm" style="justify-content:space-between">${resPace(g,S)}<span class="mut">${Math.round(S.pc*100)}%</span></div>${g.why?`<div class="rwhy">“${esc(g.why)}”</div>`:""}</button>`).join("")
+:`<div class="card mut">No ${Y} resolutions yet. Add your first one ${BMQ.matches?"on the right":"below"} 👇</div>`;
+const g=L0.find(x=>x.id===RSEL);let h="";
+if(g){const S=st.find(x=>x[0]===g)[1],man=g.k==="manual",ents=RENT.filter(e=>e.res===g.id).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.ts||0)-(a.ts||0));
+h+=`<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(g.em||"🎯")} ${esc(g.name)}</h3><button class="x" data-rclose="1">✕</button></div>${g.why?`<div class="rwhy">“${esc(g.why)}”</div>`:""}
+<div class="rbig">${rN(g,S.cur)} <small>of ${rN(g,S.t)}</small></div>${resBar(S,1)}<div class="row sm" style="justify-content:space-between">${resPace(g,S)}<span class="mut">${Math.round(S.pc*100)}%</span></div>
+<div class="sm mut" style="margin:6px 0 8px">${S.R.mode==="sum"?"":`Started the year at ${rN(g,S.s0)} · `}${rlk(g.k)[1]}${g.k==="lift"?" · "+esc(liftName(g.ref)):RREF.includes(g.k)?" · "+esc(((g.k==="sgoal"?GL:A).find(x=>x.id===g.ref)||{name:"(deleted)"}).name):""}${S.started&&!S.over&&!S.hit?` · ${S.left} days left`:""}</div>${resChart(g,S)}`;
+if(man&&Y<=cy)h+=`<div class="lab" style="margin-top:12px">Log progress</div><div class="row"><input id="rl_amt" type="number" step="any" placeholder="+ amount" style="width:110px"><input id="rl_date" type="date" value="${RLOGD||(T>yE?yE:T<yS?yS:T)}" min="${yS}" max="${yE}"><input id="rl_note" placeholder="Note (optional)" style="flex:1;min-width:110px"><button class="go" data-rlog="${g.id}">Add</button></div>`+
+(ents.length?`<div class="rents">${ents.map(e=>`<div class="fr"><span style="flex:1"><b>${(+e.amt>0?"+":"")+rN(g,+e.amt)}</b> <span class="mut sm">${fd(e.date)}${e.note?" · "+esc(e.note):""}</span></span><button class="x" data-rldel="${e.id}">${ARM==="rl"+e.id?"Tap again":"✕"}</button></div>`).join("")}</div>`:`<div class="sm mut" style="margin-top:6px">No entries yet.</div>`);
+h+=`<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="ghost" data-redit="${g.id}">✎ Edit</button><button class="ghost" data-rdel="${g.id}">${ARM==="n"+g.id?"Tap again to delete":"Delete"}</button></div></div>`}
+$("rdet").innerHTML=h;const fe=$("rform");fe.hidden=Y<cy&&!RFORM;if(!guard(fe))fe.innerHTML=rForm()}
+// Today card: only resolutions that are behind pace (this calendar year); also stores a summary for the monthly check-in push
+function tres(){const c=$("tres");if(!c)return;const y=+today().slice(0,4),L0=RES.filter(r=>r.y===y).sort(rby);
+const st=L0.map(g=>[g,resSt(g)]),ys=+addD(today(),-1).slice(0,4),sum=JSON.stringify((ys===y?st:RES.filter(r=>r.y===ys).map(g=>[g,resSt(g)])).map(([g,S])=>({n:g.name,em:g.em||"",cur:Math.round(S.cur*100)/100,s0:Math.round(S.s0*100)/100,t:S.t,u:rU(g),m:S.R.mode})));
+if(seen.res&&seen.rent&&sum!==RSUM&&!SNAP0R){RSUM=sum;SNAP0R=1;C.sync.doc("res").set({y:ys,at:Date.now(),g:JSON.parse(sum)}).catch(()=>{}).finally(()=>SNAP0R=0)}
+if(!L0.length){c.hidden=true;return}c.hidden=false;const bh=st.filter(x=>x[1].behind);
+c.innerHTML=`<div class="gh2"><span>🏁 ${y} resolutions</span><button class="x sm" data-view="res">See all ›</button></div>`+(bh.length?bh.map(([g,S])=>`<button class="rtd" data-rsel="${g.id}"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>${esc(g.em||"🎯")} ${esc(g.name)}</b><span class="sm">${rN(g,S.cur)} / ${rN(g,S.t)}</span></div>${resBar(S)}<div class="sm">${resPace(g,S)}</div></button>`).join(""):`<div class="rok" style="padding:4px 0">All on pace 🔥 <span class="mut sm">${st.filter(x=>x[1].hit).length} of ${L0.length} done</span></div>`)}
+let SNAP0R=0;
 // ---- Settings (cfg/prefs): pinned phone tabs, holiday toggle, drum session blocks ----
 const prefs=()=>CF.find(x=>x.id==="prefs")||{};
 const setPref=o=>{const{id,...p}=prefs();return wr(()=>C.cfg.doc("prefs").set({...p,...o}))};
-const VIEWS=[["today","🏠","Today"],["health","💪","Health"],["calv","📅","Calendar"],["books","📚","Books"],["film","⭐","Ratings"],["drums","🥁","Drums"],["trends","📈","Trends"],["bills","💵","Bills"],["fin","🔒","Networth"]],PIN0=["today","calv","bills","books"];
+const VIEWS=[["today","🏠","Today"],["health","💪","Health"],["res","🏁","2027"],["calv","📅","Calendar"],["books","📚","Books"],["film","⭐","Ratings"],["drums","🥁","Drums"],["trends","📈","Trends"],["bills","💵","Bills"],["fin","🔒","Networth"]],PIN0=["today","calv","bills","books"];
 const pins=()=>{const p=prefs().pin;return Array.isArray(p)&&p.length?[...new Set(p.map(v=>v==="recap"?"trends":v==="prs"?"health":v))]:PIN0};
 // Phone tab bar: only pinned tabs show; the rest live in the ••• More sheet (desktop sidebar shows all)
 function navUI(){const P=pins();document.querySelectorAll("#bnav [data-view]").forEach(b=>b.classList.toggle("unp",!P.includes(b.dataset.view)));$("bmore").classList.toggle("on",!P.includes(VIEW));
@@ -1277,6 +1375,7 @@ S.push({bg:"linear-gradient(160deg,#ffc9a8,#ff6f9f)",em:FACES[mx],k:"Your most c
 const nw=m=>{let t=0,any=false;AC.forEach(a=>{let r=null;BAL.forEach(x=>{if(x.acct===a.id&&x.m<=m&&(!r||x.m>r.m))r=x});if(r){any=true;t+=a.kind==="debt"?-r.amt:r.amt}});return any?t:null};
 const ms=[...new Set(BAL.map(x=>x.m))].filter(m=>m.startsWith(y)).sort();if(ms.length>=2){const a=nw(ms[0]),b=nw(ms[ms.length-1]);if(a!=null&&b!=null)S.push({bg:"linear-gradient(160deg,#7be0b5,#1f6f5c)",em:"📈",k:"Your net worth changed by",n:Math.round(b-a),u:"",money:1,sub:`${usd(a)} → ${usd(b)}`})}
 const pdY=PAIDL.filter(p=>inY(p.at));if(pdY.length)S.push({bg:"linear-gradient(160deg,#a8d4f0,#2f5f8f)",em:"💵",k:"Bills paid on time",n:pdY.length,u:"payments",sub:usd(pdY.reduce((a,p)=>a+(+p.amt||0)+(+p.extra||0),0))+" handled"});
+const ry=RES.filter(r=>r.y===+y);if(ry.length){const rs=ry.map(g=>[g,resSt(g)]),hit=rs.filter(x=>x[1].hit);S.push({bg:"linear-gradient(160deg,#ffd45e,#ff6f9f,#7a1f5c)",em:"🏁",k:`Your ${y} resolutions`,n:hit.length,u:`of ${ry.length} hit`,sub:rs.slice(0,6).map(([g,x])=>(x.hit?"✅ ":"⬜ ")+g.name).join("   ")})}
 if(S.length)S.push({bg:"linear-gradient(160deg,#ff6f9f,#ffb454,#ffd45e)",em:"🐷",k:`That was your ${y}`,fin:1,sub:`See you in ${Y+1}, big dog`});
 return S}
 const avgA=a=>a.reduce((x,y)=>x+y,0)/a.length,mins0=(a,d)=>{try{return mins(a,d)||0}catch(e){return 0}};
@@ -1292,9 +1391,9 @@ const el=w.querySelector(".wn");if(el){const to=+el.dataset.to,dec=el.dataset.de
 function wrapNav(d){if(!WR)return;const n=WR.i+d;if(n<0)return;if(n>=WR.S.length)return wrapClose();WR.i=n;wrapShow()}
 
 function render(){if(!seen.ready)return;$("dt").value=D;
-["today","health","calv","books","film","drums","trends","bills","fin"].forEach(v=>$(v).hidden=VIEW!==v);$("brand").hidden=VIEW!=="today";
+["today","health","calv","books","film","drums","trends","bills","fin","res"].forEach(v=>$(v).hidden=VIEW!==v);{const ry=String(resY());$("rnl").textContent=ry;VIEWS.find(v=>v[0]==="res")[2]=ry};$("brand").hidden=VIEW!=="today";
 document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===VIEW));$("fico").textContent=FH?"🔒":"🔓";
-tiles();ring();moodCard();cal();tbrief();tev();trev();tfocus();tread();tquote();navUI();if(VIEW==="calv")calTab();if(VIEW==="books"&&!guard($("books")))books();if(VIEW==="drums"&&!guard($("drums")))drums();if(VIEW==="film"&&!guard($("film")))film();if(VIEW==="health"&&!guard($("health")))health();if(VIEW==="trends")revHist();
+tiles();ring();moodCard();cal();tbrief();tev();trev();tfocus();tres();tread();tquote();navUI();if(VIEW==="calv")calTab();if(VIEW==="books"&&!guard($("books")))books();if(VIEW==="drums"&&!guard($("drums")))drums();if(VIEW==="film"&&!guard($("film")))film();if(VIEW==="health"&&!guard($("health")))health();if(VIEW==="trends")revHist();if(VIEW==="res"&&!guard($("res")))resTab();
 $("edit").textContent=EDIT?"Done":"Edit lists";list();sw();trends();prs();
 
 if(VIEW==="bills")bills();$("flock").hidden=!FH;$("fbody").hidden=FH;$("fhide").hidden=FH;if(VIEW==="fin"&&!FH){fin();renderY()}
@@ -1491,6 +1590,15 @@ else if(d.gsel){GSEL=d.gsel;OPEN=null;render()}
 else if(t.id==="predit"){PREDIT=!PREDIT;render()}
 else if(d.cm){CM=addM(CM,+d.cm);render()}
 else if(d.mood){const x=MD[D]||{},m=+d.mood;saveMood(x.m===m?0:m,x.note||"")}
+else if(d.rsel){const g=RES.find(x=>x.id===d.rsel),from=VIEW;VIEW="res";MORE=false;if(g)RYR=g.y;RSEL=from==="res"&&RSEL===d.rsel?null:d.rsel;ARM=null;render();if(from!=="res")window.scrollTo(0,0);else if(RSEL&&!BMQ.matches)$("rdet").scrollIntoView({behavior:"smooth",block:"start"})}
+else if(d.rclose){RSEL=null;render()}
+else if(d.radd){RFORM={y:RYR||resY(),k:"manual"};render();const n=$("rf_name");if(n)n.focus()}
+else if(d.rcancel){RFORM=null;render()}
+else if(d.rfsave)rfSave()
+else if(d.redit){const g=RES.find(x=>x.id===d.redit);if(g){RFORM={...g,target:String(g.target)};render();$("rform").scrollIntoView({behavior:"smooth",block:"center"})}}
+else if(d.rdel){if(ARM!=="n"+d.rdel){ARM="n"+d.rdel;render()}else{ARM=null;const id=d.rdel;RSEL=null;wr(async()=>{await C.res.doc(id).delete();for(const e of RENT.filter(e=>e.res===id))await C.rent.doc(e.id).delete()})}}
+else if(d.rlog){const a=parseFloat($("rl_amt").value),dt=$("rl_date").value;if(!isFinite(a)||!a){toast("Enter an amount");return}RLOGD=dt;wr(()=>C.rent.doc("l"+uid()).set({res:d.rlog,date:dt||today(),amt:a,note:$("rl_note").value.trim(),ts:Date.now()}))}
+else if(d.rldel){if(ARM!=="rl"+d.rldel){ARM="rl"+d.rldel;render()}else{ARM=null;wr(()=>C.rent.doc(d.rldel).delete())}}
 else if(d.view){MORE=false;VIEW=d.view;ARM=null;if(d.view!=="fin"){FH=true;FE=false}render();window.scrollTo(0,0)}
 else if(d.pf){PF=d.pf;render()}
 else if(d.rn){RO=Math.min(0,RO+ +d.rn);render()}
@@ -1516,6 +1624,9 @@ else if(d.delact||d.delgrp){const k=d.delact?"a"+d.delact:"g"+d.delgrp;if(ARM!==
 if(d.delact)wr(()=>C.act.doc(d.delact).delete());else wr(async()=>{for(const a of A.filter(a=>a.g===d.delgrp))await C.act.doc(a.id).delete();await C.grp.doc(d.delgrp).delete()})}});
 document.addEventListener("change",e=>{const t=e.target,d=t.dataset;
 if(t.id==="dt"){if(t.value){D=t.value;render()}}
+else if(t.id==="ryr"){RYR=+t.value;RSEL=null;RFORM=null;render()}
+else if(t.id==="rf_k"){rfRead();RFORM.ref="";render()}
+else if(t.id==="rf_ref"){rfRead();if(RFORM.k==="sgoal"&&!RFORM.target){const q=GL.find(x=>x.id===RFORM.ref);if(q&&q.target)RFORM.target=String(q.target)}render()}
 else if(t.id==="fmg"){FG=t.value;render()}
 else if(d.prk){const K=prKeep();if(t.checked)K.add(d.prk);else K.delete(d.prk);setPref({prk:[...K]})}
 else if(t.id==="lof"){const fl=t.files&&t.files[0];t.value="";if(fl)fl.text().then(x=>{const rows=loParse(x);if(!rows)return toast("Couldn't find dates and exercises in that file");HIMP=rows;loPrev();$("loprev").scrollIntoView({behavior:"smooth",block:"center"})})}
@@ -1579,7 +1690,7 @@ $("msg").hidden=true;$("auth").hidden=true;$("app").hidden=false;$("bnav").hidde
 sub("grp",x=>G=x.sort(by));sub("act",x=>A=x.sort(by));sub("cfg",x=>CF=x);
 sub("log",x=>L=new Map(x.map(y=>[y.id,y])));
 sub("sl",x=>{SL={};x.forEach(y=>SL[y.id]=y.hours)});
-sub("wt",x=>WT=x.sort((a,b)=>a.id<b.id?-1:1));sub("pr",x=>PR=x);sub("acct",x=>AC=x.sort(by));sub("bal",x=>BAL=x);sub("goal",x=>GL=x.sort(by));sub("mood",x=>{MD={};x.forEach(y=>MD[y.id]=y)});sub("bill",x=>BL=x.sort(by));sub("film",x=>FLM=x);sub("wo",x=>WO=x.map(w=>w.act||!actOf(w.ex)?w:{...w,act:actOf(w.ex)}).filter(w=>w.act!=="skip"));sub("diet",x=>{DIET={};x.forEach(y=>{DIET[y.id]=y;const u={};if(y.pro>600)u.pro=null;if(y.cal>15000)u.cal=null;if(y.water>400)u.water=null;if(Object.keys(u).length){Object.keys(u).forEach(k=>delete y[k]);const{id,...rest}=y;C.diet.doc(id).set(rest).catch(()=>{})}})});sub("book",x=>{BK=x.sort(by);setTimeout(coverFix,1500)});sub("rlog",x=>RLG=x);sub("quote",x=>QT=x.sort(by));sub("review",x=>REVS=x);sub("focus",x=>FO=x);sub("rudl",x=>RUD=x);sub("song",x=>SONGS=x.sort(by));sub("sess",x=>SESSL=x);
+sub("wt",x=>WT=x.sort((a,b)=>a.id<b.id?-1:1));sub("pr",x=>PR=x);sub("acct",x=>AC=x.sort(by));sub("bal",x=>BAL=x);sub("goal",x=>GL=x.sort(by));sub("mood",x=>{MD={};x.forEach(y=>MD[y.id]=y)});sub("bill",x=>BL=x.sort(by));sub("film",x=>FLM=x);sub("wo",x=>WO=x.map(w=>w.act||!actOf(w.ex)?w:{...w,act:actOf(w.ex)}).filter(w=>w.act!=="skip"));sub("diet",x=>{DIET={};x.forEach(y=>{DIET[y.id]=y;const u={};if(y.pro>600)u.pro=null;if(y.cal>15000)u.cal=null;if(y.water>400)u.water=null;if(Object.keys(u).length){Object.keys(u).forEach(k=>delete y[k]);const{id,...rest}=y;C.diet.doc(id).set(rest).catch(()=>{})}})});sub("book",x=>{BK=x.sort(by);setTimeout(coverFix,1500)});sub("rlog",x=>RLG=x);sub("res",x=>RES=x.map(r=>({...r,y:+r.y})));sub("rent",x=>RENT=x);sub("quote",x=>QT=x.sort(by));sub("review",x=>REVS=x);sub("focus",x=>FO=x);sub("rudl",x=>RUD=x);sub("song",x=>SONGS=x.sort(by));sub("sess",x=>SESSL=x);
 sub("ev",x=>{EV=x.sort(by);if(!EVFIX){EVFIX=1;const Y=today().slice(0,4);EV.filter(e=>e.src==="import"&&e.rep==="yearly"&&/birthday/i.test(e.title)&&e.date.slice(0,4)<Y&&!(/-02-29$/.test(e.date)&&e.date.slice(0,4)>="2024")).forEach(e=>C.ev.doc(e.id).update({date:/-02-29$/.test(e.date)?"2024-02-29":Y+e.date.slice(4)}))}});sub("paid",x=>{PAIDL=x;PAIDS=new Set(x.map(y=>y.id))});
 C.sync=col("sync");C.sync.onSnapshot(s=>{const d=s.docs.find(y=>y.id==="ynab");YSYNC=d?d.data():null;const h=s.docs.find(y=>y.id==="health");HSYNC=h?h.data():null;renderY();if(VIEW==="health")render();hkQueue(s.docs)});if(HKQ)setTimeout(hkApply,300);
 if(YTOK){VIEW="fin";FH=false;let tries=0;const go=()=>{if(seen.acct&&seen.bal)ysync();else if(++tries<40)setTimeout(go,250)};go()}

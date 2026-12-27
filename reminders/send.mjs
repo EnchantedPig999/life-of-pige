@@ -69,9 +69,12 @@ const REV = !FORCE && WD === 0 && HOUR >= (push.revHour ?? 19) && push.lastRev !
 // Morning readiness ping: the app stores today's score in sync/health (rdyDate, rdySc, rdyLab, rdyWhy) once the sleep sync lands
 const HS = push.lastRdy !== TODAY && !FORCE ? (await list("sync")).find(d => d.id === "health") : null;
 const RDY = !!(HS && HS.rdyDate === TODAY && HS.rdySc != null);
+// Monthly resolutions check-in (1st of the month, resHour default 19): the app keeps a summary in sync/res = {y, g:[{n, em, cur, s0, t, u, m}]}
+const RESC = !FORCE && TODAY.slice(8) === "01" && HOUR >= (push.resHour ?? 19) && push.lastRes !== TODAY;
+const RS = RESC ? (await list("sync")).find(d => d.id === "res") : null;
 console.log(`Local ${TODAY} ${HOUR}:00 (${tz}); evening hour ${WANT} (last ${push.lastSent || "never"}); events hour ${EVH} (last ${push.lastEv || "never"})`);
-if (!EVE && !MORN && !NOON && !REV && !RDY) { console.log("Nothing due this hour."); process.exit(0); }
-const marks = FORCE ? {} : { ...(EVE ? { lastSent: TODAY } : {}), ...(MORN ? { lastEv: TODAY } : {}), ...(NOON ? { lastNudge: TODAY } : {}), ...(REV ? { lastRev: TODAY } : {}), ...(RDY ? { lastRdy: TODAY } : {}) };
+if (!EVE && !MORN && !NOON && !REV && !RDY && !RESC) { console.log("Nothing due this hour."); process.exit(0); }
+const marks = FORCE ? {} : { ...(EVE ? { lastSent: TODAY } : {}), ...(MORN ? { lastEv: TODAY } : {}), ...(NOON ? { lastNudge: TODAY } : {}), ...(REV ? { lastRev: TODAY } : {}), ...(RDY ? { lastRdy: TODAY } : {}), ...(RESC ? { lastRes: TODAY } : {}) };
 
 // ---- Streaks (same rules as the app) ----
 const addD = (s, n) => { const d = new Date(s + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -131,6 +134,18 @@ if (MORN) {
   else if (today.length) msgs.push({ title: `📅 ${today.length} events today`, body: two(today.map(lab)) + ".", url: SITE, tag: "events" });
 }
 if (NOON && !logs.some(l => l.date === TODAY)) msgs.push({ title: "🐷 Nothing logged yet today", body: "Tap to check off your first task.", url: SITE, tag: "nudge" });
+// resolutions: progress as of yesterday (so Jan 1 gives last year's final score), pace = straight line from the start value to the target over the year
+if (RS && Array.isArray(RS.g) && RS.g.length) {
+  const yd = addD(TODAY, -1), Y = +yd.slice(0, 4);
+  if (+RS.y === Y) {
+    const st = `${Y}-01-01`, nd = diff(`${Y}-12-31`, st) + 1, el = diff(yd, st) + 1, f = el / nd, monthsLeft = 12 - +yd.slice(5, 7);
+    const fmtV = (u, v) => u === "$" ? usd(v) : (Math.round(v * 10) / 10).toLocaleString("en-US") + (u ? " " + u : "");
+    const rows = RS.g.map(g => { const span = g.t - g.s0, dir = span >= 0 ? 1 : -1, hit = (g.cur - g.t) * dir >= 0, exp = g.s0 + span * f, behind = !hit && (exp - g.cur) * dir > Math.max(Math.abs(span) * .02, /^(\$|hrs|mi|lbs)$/.test(g.u) ? 0 : .999); return { ...g, hit, behind, need: Math.max(0, (g.t - g.cur) * dir) }; });
+    const nh = rows.filter(r => r.hit).length, nb = rows.filter(r => r.behind);
+    if (monthsLeft === 0) msgs.push({ title: `🏁 ${Y} final: ${nh} of ${rows.length} resolutions hit`, body: rows.map(r => (r.hit ? "✅ " : "⬜ ") + r.n).slice(0, 4).join(" · "), url: SITE, tag: "res" });
+    else msgs.push({ title: `🏁 ${Y} check-in: ${rows.length - nb.length} on pace, ${nb.length} behind`, body: nb.length ? two(nb.map(r => `${r.n}${r.m === "sum" ? ` needs ${fmtV(r.u, r.need / monthsLeft)}/mo` : ` (${fmtV(r.u, r.cur)} of ${fmtV(r.u, r.t)})`}`)) : `All on pace 🔥 ${nh ? nh + " already done." : "Keep it going."}`, url: SITE, tag: "res" });
+  }
+}
 if (REV) { const mon = addD(TODAY, -6), revs = await list("review"); if (!revs.some(r => r.id === mon)) msgs.push({ title: "📝 Your weekly review is ready", body: "2 minutes: see your week and pick next week's focus.", url: SITE, tag: "review" }); }
 const names = risk.map(x => x.a.name);
 if (!EVE) risk.length = 0, due.length = 0;
