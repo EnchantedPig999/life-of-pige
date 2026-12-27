@@ -455,6 +455,11 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div id="msheet" hidden><button class="msb" data-mclose="1" aria-label="Close"></button><div class="mss" id="mlist"></div></div>
 <div id="toast"></div>
 <script>
+// App version: bump on every change. On open / return to the app, fetch the page fresh (cache:"reload" also refreshes the browser's saved copy) and reload once if it's newer
+const APPV="2026-12-27b",UPDH=!!location.hash;
+async function updChk(){if(UPDH&&performance.now()<60000)return;try{const r=await fetch(location.pathname,{cache:"reload"}),t=await r.text(),m=t.match(/const APPV="([^"]+)"/);if(!m||m[1]===APPV)return;let k=null;try{k=sessionStorage.getItem("pige_upd")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("pige_upd",m[1])}catch(e){}
+const go=()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){setTimeout(go,5000);return}location.reload()};go()}catch(e){}}
+setTimeout(updChk,1500);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")updChk()});
 const GOAL=8;
 const DEF=[["Fitness",["Run","Lift"]],["Practice",["Drums","Songwriting","Intentional Game"]],["Learning",["Reading"]],["Vitality",["Creatine","Water goal","Hit sleep goal"]],["Work",[]]];
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));

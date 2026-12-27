@@ -178,6 +178,7 @@ XP, levels, skills, quick-log chips and duration scaling, PR progress graphs (ex
 - The GitHub repo is public (needed for free GitHub Pages), so the code and this file are visible to anyone. Data is private behind sign-in and the Firestore rules
 
 ## Implementation notes
+- **Auto-update:** `APPV` (top of the main script) must be bumped on every change. `updChk` (1.5 s after load and whenever the app comes back to the front) fetches the page with `cache:"reload"` and reloads once (sessionStorage `pige_upd`) when the live `APPV` differs, waiting while you type; skipped for the first minute when the page was opened with a hash (Apple Health sync link, YNAB sign-in)
 - Re-rendering on snapshots would wipe typed input, so the Finance checkpoint skips re-render while one of its inputs is focused. Generally: snapshot renders set `SNAP`, and `guard(el)` skips re-rendering a section the user is typing in (Books, Drums, review)
 - Tab/filter buttons use class `.tb`; the Week/Month toggle on Trends uses `.dp`. Don't mix them. Segmented switches are `.seg` wrappers around those buttons
 - Elements with a CSS `display` rule need an explicit `[hidden]{display:none}` (see `#bnav`) and `.cols[hidden]`)
