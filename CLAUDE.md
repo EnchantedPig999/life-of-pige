@@ -70,7 +70,7 @@ The old `events` collection from the XP version is deleted once on load (flag `c
 - Manual test: Actions → Streak reminders → Run workflow (force = sends a test notification even if nothing is at risk)
 - A keep-alive step re-enables the workflow each run so GitHub doesn't pause it after 60 days
 
-## Views (`#bnav`: Today, Health, 🏃 Running (`run`), 🏁 <year> (`res`), Calendar, Books, Ratings, Drums, Trends, Bills, Networth; `VIEW` holds the current one)
+## Views (`#bnav`: Today, Health, 🏃 Running (`run`), 🏁 <year> (`res`), Calendar, Books, Ratings, Drums, Trends, Bills, Networth, ⚙️ Settings (`set`); `VIEW` holds the current one)
 Phone tab bar = 4 pinned tabs (`cfg/prefs.pin`, default `PIN0` Today/Calendar/Bills/Books) + "••• More" (`#bmore`) opening a sheet (`#msheet`) with the rest; "Edit" in the sheet picks pins (max 4). Unpinned buttons get `.unp` (hidden on phones). Desktop sidebar shows all tabs.
 The "LIFE OF PIGE" header shows only on Today; other tabs have a page title (`.pg`). Footer (signed in as, Back up, Restore, Sign out) sits under every tab.
 
@@ -155,6 +155,9 @@ The "LIFE OF PIGE" header shows only on Today; other tabs have a page title (`.p
 - Tiles (`#ttiles`, 5 across on desktop), each with ▲▼ vs last period: days active, check-offs, time logged, PRs hit, plus avg sleep, avg mood, weight change, best day, pages read, books finished when data exists
 - Left column: "Per activity" ▲▼ (tasks without time get a days-only row), "Streaks & consistency" table (current, best ever, last 30 days; not period-based). Right column: 🏆 PRs hit in the period (`#rprs`), weight line graph (whole history), 📝 Weekly reviews (`#revh`)
 
+**⚙️ Settings** (view id `set`, last tab; more settings to come)
+- 🎨 Theme (`#sth`, `setTab`): 8 themes as preview buttons (`data-thm`): Pige Classic (default), Night City (cyberpunk), Neon Beach (synthwave), Northern Tomes (Elder Scrolls vibe), Elven Realm (LOTR vibe), Aurora, Terminal, Ember. Picked from 10 drafts; Paper, Mono and Matcha (the light/minimal ones) were left out by the user. Saved **per device** only (localStorage `pige_th`, user's choice; not synced, not backed up)
+
 **Bills** (own tab, not locked)
 - Tiles: next up, due in 7 days (unpaid, not autopay), per month (average), per year
 - "Upcoming" list grouped by category (`bgroup`; header `.bch` = large category name in its category color with a colored bar, plus bill count and $/mo; same header style in Yearly cost; groups ordered by their soonest due bill, rows by next due date). Each bill (`.bi`): name with the due label right under it (red overdue, orange within 3 days), amount (+ extra) and Paid button on the right (no button for autopay), then readable pill tags (`btags`: "📅 Monthly · 26th" / "1st & 15th · $2,000/mo" / "Every 3 mo · Jan/Apr/Jul/Oct · 15th" / "Yearly · Dec 5", "🔁 Autopay", "🏦 $X left"). "Edit bills" (`BE`) turns rows into inputs (name, amount, monthly/yearly, month, day, category, autopay) and ✕ (two taps)
@@ -197,6 +200,7 @@ XP, levels, skills, quick-log chips and duration scaling, PR progress graphs (ex
 - The GitHub repo is public (needed for free GitHub Pages), so the code and this file are visible to anyone. Data is private behind sign-in and the Firestore rules
 
 ## Implementation notes
+- **Themes:** every theme color/font/shape is a CSS variable on `:root` (`--bg --card --cardg --cardb --tx --mut --line --ac --ac2 --acg` (accent gradient: buttons, on-toggles, checkboxes) `--acs` (accent shadow) `--ttl` (title gradient) `--barg` (bars) `--navg --sideg --navon --pgb` (page glow) `--fn` (numbers font) `--fh` (heading font: .title, h3, .pg) `--fb` (body) `--rc` (card radius) `--rt` (tile radius) `--ttx` (tile text) `--sheen` (tile gloss)). Each theme is an `html[data-th="<key>"]{…}` block (plus a few per-theme rules) in the "Themes" CSS block after the polish block; Pige Classic = `:root`. A tiny script in `<head>` sets `data-th`, the theme's Google Font and `theme-color` before paint. JS: `THEMES` (name, desc, pal, font, preview colors), `TH` = current theme, `PAL` is replaced in place with the theme's 6 tile colors, chart/gauge accents use `TH.ac` / `TH.ac2`; `setTheme(k)` saves, swaps, loads the font and re-renders. New CSS must use the variables (not `#ff6f9f` etc.) so it follows the theme. Wrapped slides, lift-calendar split colors (`SPC`) and the body-map heat scale keep fixed colors on purpose
 - **Auto-update:** `APPV` (top of the main script) must be bumped on every change. `updChk` (1.5 s after load and whenever the app comes back to the front) fetches the page with `cache:"reload"` and reloads once (sessionStorage `pige_upd`) when the live `APPV` differs, waiting while you type; skipped for the first minute when the page was opened with a hash (Apple Health sync link, YNAB sign-in)
 - Re-rendering on snapshots would wipe typed input, so the Finance checkpoint skips re-render while one of its inputs is focused. Generally: snapshot renders set `SNAP`, and `guard(el)` skips re-rendering a section the user is typing in (Books, Drums, review)
 - Tab/filter buttons use class `.tb`; the Week/Month toggle on Trends uses `.dp`. Don't mix them. Segmented switches are `.seg` wrappers around those buttons
