@@ -456,7 +456,7 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div id="toast"></div>
 <script>
 // App version: bump on every change. On open / return to the app, fetch the page fresh (cache:"reload" also refreshes the browser's saved copy) and reload once if it's newer
-const APPV="2026-12-27b",UPDH=!!location.hash;
+const APPV="2026-12-28a",UPDH=!!location.hash;
 async function updChk(){if(UPDH&&performance.now()<60000)return;try{const r=await fetch(location.pathname,{cache:"reload"}),t=await r.text(),m=t.match(/const APPV="([^"]+)"/);if(!m||m[1]===APPV)return;let k=null;try{k=sessionStorage.getItem("pige_upd")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("pige_upd",m[1])}catch(e){}
 const go=()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){setTimeout(go,5000);return}location.reload()};go()}catch(e){}}
 setTimeout(updChk,1500);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")updChk()});
@@ -601,6 +601,10 @@ const liftName=(k,fb)=>{const m=LIFTK.find(x=>x[0]===k);return m?m[1]:fb};
 const prKeep=()=>{const P=prefs(),p=P.prk;if(Array.isArray(p)&&!P.prk2){const n=new Set(p.filter(k=>k!=="ohp"));["sdbsp","incdb","sdbcurl"].forEach(k=>n.add(k));return n}return new Set(Array.isArray(p)?p:PRK0)};
 const prMig=()=>{const P=prefs();if(Array.isArray(P.prk)&&!P.prk2&&seen.cfg)setPref({prk:[...prKeep()],prk2:1})};
 let PREDIT=false;
+// Liftoff runs (cardio "Running"/"Jog"/"Treadmill", not sprints, with distance + time) become run entries in the PR log: pr/plr<date>_<slug>, src:"liftoff"; kept in step with the wo docs
+let RPST=0;function runPrSync(){clearTimeout(RPST);RPST=setTimeout(()=>{if(!seen.wo||!seen.pr)return;const have=new Map(PR.map(p=>[p.id,p]));
+WO.forEach(w=>{if(w.act!=="cardio"||!/\b(run|running|jog|jogging|treadmill)\b/i.test(w.ex||"")||/sprint/i.test(w.ex||"")||!(+w.dist>0)||!(+w.secs>0))return;const id="plr"+w.id.slice(1),o=have.get(id),dist=Math.round(+w.dist*100)/100,secs=Math.round(+w.secs);
+if(!o||o.dist!==dist||o.secs!==secs||o.date!==w.date)C.pr.doc(id).set({type:"run",date:w.date,dist,secs,ts:Date.parse(w.date+"T12:00:00"),src:"liftoff",ex:w.ex}).catch(()=>{})})},800)}
 function prCalc(){
 const KEEP=prKeep(),asc=[...PR].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts),br={},bl={},fl={};
 asc.forEach(x=>{const f=[];
@@ -1695,7 +1699,7 @@ $("msg").hidden=true;$("auth").hidden=true;$("app").hidden=false;$("bnav").hidde
 sub("grp",x=>G=x.sort(by));sub("act",x=>A=x.sort(by));sub("cfg",x=>CF=x);
 sub("log",x=>L=new Map(x.map(y=>[y.id,y])));
 sub("sl",x=>{SL={};x.forEach(y=>SL[y.id]=y.hours)});
-sub("wt",x=>WT=x.sort((a,b)=>a.id<b.id?-1:1));sub("pr",x=>PR=x);sub("acct",x=>AC=x.sort(by));sub("bal",x=>BAL=x);sub("goal",x=>GL=x.sort(by));sub("mood",x=>{MD={};x.forEach(y=>MD[y.id]=y)});sub("bill",x=>BL=x.sort(by));sub("film",x=>FLM=x);sub("wo",x=>WO=x.map(w=>w.act||!actOf(w.ex)?w:{...w,act:actOf(w.ex)}).filter(w=>w.act!=="skip"));sub("diet",x=>{DIET={};x.forEach(y=>{DIET[y.id]=y;const u={};if(y.pro>600)u.pro=null;if(y.cal>15000)u.cal=null;if(y.water>400)u.water=null;if(Object.keys(u).length){Object.keys(u).forEach(k=>delete y[k]);const{id,...rest}=y;C.diet.doc(id).set(rest).catch(()=>{})}})});sub("book",x=>{BK=x.sort(by);setTimeout(coverFix,1500)});sub("rlog",x=>RLG=x);sub("res",x=>RES=x.map(r=>({...r,y:+r.y})));sub("rent",x=>RENT=x);sub("quote",x=>QT=x.sort(by));sub("review",x=>REVS=x);sub("focus",x=>FO=x);sub("rudl",x=>RUD=x);sub("song",x=>SONGS=x.sort(by));sub("sess",x=>SESSL=x);
+sub("wt",x=>WT=x.sort((a,b)=>a.id<b.id?-1:1));sub("pr",x=>{PR=x;runPrSync()});sub("acct",x=>AC=x.sort(by));sub("bal",x=>BAL=x);sub("goal",x=>GL=x.sort(by));sub("mood",x=>{MD={};x.forEach(y=>MD[y.id]=y)});sub("bill",x=>BL=x.sort(by));sub("film",x=>FLM=x);sub("wo",x=>{WO=x.map(w=>w.act||!actOf(w.ex)?w:{...w,act:actOf(w.ex)}).filter(w=>w.act!=="skip");runPrSync()});sub("diet",x=>{DIET={};x.forEach(y=>{DIET[y.id]=y;const u={};if(y.pro>600)u.pro=null;if(y.cal>15000)u.cal=null;if(y.water>400)u.water=null;if(Object.keys(u).length){Object.keys(u).forEach(k=>delete y[k]);const{id,...rest}=y;C.diet.doc(id).set(rest).catch(()=>{})}})});sub("book",x=>{BK=x.sort(by);setTimeout(coverFix,1500)});sub("rlog",x=>RLG=x);sub("res",x=>RES=x.map(r=>({...r,y:+r.y})));sub("rent",x=>RENT=x);sub("quote",x=>QT=x.sort(by));sub("review",x=>REVS=x);sub("focus",x=>FO=x);sub("rudl",x=>RUD=x);sub("song",x=>SONGS=x.sort(by));sub("sess",x=>SESSL=x);
 sub("ev",x=>{EV=x.sort(by);if(!EVFIX){EVFIX=1;const Y=today().slice(0,4);EV.filter(e=>e.src==="import"&&e.rep==="yearly"&&/birthday/i.test(e.title)&&e.date.slice(0,4)<Y&&!(/-02-29$/.test(e.date)&&e.date.slice(0,4)>="2024")).forEach(e=>C.ev.doc(e.id).update({date:/-02-29$/.test(e.date)?"2024-02-29":Y+e.date.slice(4)}))}});sub("paid",x=>{PAIDL=x;PAIDS=new Set(x.map(y=>y.id))});
 C.sync=col("sync");C.sync.onSnapshot(s=>{const d=s.docs.find(y=>y.id==="ynab");YSYNC=d?d.data():null;const h=s.docs.find(y=>y.id==="health");HSYNC=h?h.data():null;renderY();if(VIEW==="health")render();hkQueue(s.docs)});if(HKQ)setTimeout(hkApply,300);
 if(YTOK){VIEW="fin";FH=false;let tries=0;const go=()=>{if(seen.acct&&seen.bal)ysync();else if(++tries<40)setTimeout(go,250)};go()}
