@@ -497,7 +497,7 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div id="toast"></div>
 <script>
 // App version: bump on every change. On open / return to the app, fetch the page fresh (cache:"reload" also refreshes the browser's saved copy) and reload once if it's newer
-const APPV="2026-12-28g",UPDH=!!location.hash||/[?&]code=/.test(location.search);
+const APPV="2026-12-28h",UPDH=!!location.hash||/[?&]code=/.test(location.search);
 async function updChk(){if(UPDH&&performance.now()<60000)return;try{const r=await fetch(location.pathname,{cache:"reload"}),t=await r.text(),m=t.match(/const APPV="([^"]+)"/);if(!m||m[1]===APPV)return;let k=null;try{k=sessionStorage.getItem("pige_upd")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("pige_upd",m[1])}catch(e){}
 const go=()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){setTimeout(go,5000);return}location.reload()};go()}catch(e){}}
 setTimeout(updChk,1500);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")updChk()});
@@ -1549,8 +1549,9 @@ const a=A.find(x=>/^run(ning)?$/i.test((x.name||"").trim()));if(a){const k=date+
 $("xrdist").value=$("xrm").value=$("xrs").value="";toast(a?"🏃 Run saved · Run checked off":"🏃 Run saved")})}
 // ---- 🗓️ Half marathon plan: 14 weeks ending on race day; Mon easy, Wed speed, Sat long (user's lift days: Mon Tue Thu Fri) ----
 // k: easy / strides / tempo (x = tempo miles) / fart (x = reps of 1 min) / int (x = reps, m = meters) / rp (x = race-pace miles) / long / race
-const PLAN=[[2,{d:2.5,k:"strides"},4],[2.5,{d:3,k:"strides"},4.5],[3,{d:3,k:"tempo",x:1},5],[2.5,{d:3,k:"fart",x:6},4,"Easier week"],[3,{d:3.5,k:"tempo",x:1.5},6],[3,{d:4,k:"int",x:6,m:400},7],[3.5,{d:4,k:"tempo",x:2},8],[3,{d:3.5,k:"strides"},6,"Easier week"],
-[3.5,{d:4.5,k:"int",x:5,m:800},9],[4,{d:5,k:"tempo",x:2.5},10],[4,{d:5,k:"int",x:4,m:1609},11],[4,{d:5,k:"rp",x:3},12,"Peak week"],[3,{d:4,k:"rp",x:2},8,"Taper"],[3,{d:2.5,k:"strides"},0,"Race week"]];
+// The user's Strava plan (read from its Plan overview chart, 185 mi / 40 runs). Row = [Mon, Wed, Sat, tag]; a number = easy (Mon) / long (Sat) miles, an object = {d, k, x, m}, null = no run
+const PLAN=[[3,null,{d:4,k:"easy"}],[2.5,{d:2,k:"int",x:4,m:400},{d:4.5,k:"easy"}],[3,{d:3,k:"tempo",x:1},{d:5,k:"easy"}],[2.5,{d:2,k:"tempo",x:.5},3,"Easier week"],[3.5,{d:3,k:"int",x:5,m:400},6],[3.5,{d:3,k:"tempo",x:1.5},6.5],[4,{d:3.5,k:"tempo",x:2},7.5],
+[3.5,{d:4,k:"int",x:5,m:800},9],[3.5,{d:3.5,k:"tempo",x:1.5},5,"Easier week"],[4.5,{d:3.5,k:"tempo",x:2},10],[4,{d:4,k:"int",x:3,m:1609},12,"Peak week"],[3.5,{d:3.5,k:"tempo",x:2},9],[3.5,{d:3.5,k:"tempo",x:2},6.5,"Taper"],[null,{d:3.5,k:"int",x:4,m:400},0,"Race week"]];
 let XPSEL=null,XPALL=false;
 const wkName=w=>w.k==="easy"?"Easy run":w.k==="long"?"Long run":w.k==="race"?"🏁 Race day":w.k==="strides"?"Easy + strides":w.k==="tempo"?`Tempo · ${w.x} mi`:w.k==="fart"?`Speed play · ${w.x}×1 min`:w.k==="int"?`Intervals · ${w.x}×${w.m===1609?"1 mi":w.m+" m"}`:`Race pace · ${w.x} mi`;
 // target paces from the race predictor (sec/mi); null = describe effort instead
@@ -1571,7 +1572,8 @@ function planBuild(){const rc=race();if(!rc.date)return null;const R=runsAll(),P
 const take=(w,m0)=>{let b=null;R.forEach(r=>{if(used.has(r.id)||r.date<m0||r.date>addD(m0,6))return;const dd=Math.abs((pd(r.date)-pd(w.date))/864e5);if(dd<=1&&(!b||dd<b.dd||(dd===b.dd&&r.dist>b.r.dist)))b={r,dd}});if(b){used.add(b.r.id);w.run=b.r}};
 let prev=null;PLAN.forEach((pw,i)=>{const m0=addD(st,7*i);let src=pw,held=false;
 if(prev&&i<12&&addD(prev.m0,6)<T&&prev.plan>0&&prev.done<prev.plan*.5){src=prev.src;held=true}
-const wo=[{date:m0,k:"easy",d:src[0]},{date:addD(m0,2),...src[1]},i===13?{date:rc.date,k:"race",d:HALF}:{date:addD(m0,5),k:"long",d:src[2]}];
+const sl=(v,k)=>!v?null:typeof v==="number"?{k,d:v}:v;
+const wo=[[m0,sl(src[0],"easy")],[addD(m0,2),sl(src[1],"easy")],i===13?[rc.date,{k:"race",d:HALF}]:[addD(m0,5),sl(src[2],"long")]].filter(x=>x[1]).map(([date,o])=>({date,...o}));
 wo.forEach(w=>{w.id=w.date;w.name=wkName(w);w.pace=wkPace(w.k,P);take(w,m0);w.st=w.run?(w.run.dist>=w.d*.8?"done":"part"):w.date<T?"miss":w.date===T?"today":"up"});
 const plan=wo.reduce((a,w)=>a+w.d,0),done=R.filter(r=>r.date>=m0&&r.date<=addD(m0,6)).reduce((a,r)=>a+r.dist,0);
 prev={i,m0,src,plan,done,wo,held,tag:held?"Holding last week's distances":pw[3]||""};W.push(prev)});
