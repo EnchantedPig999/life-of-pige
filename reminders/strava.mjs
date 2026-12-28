@@ -59,6 +59,9 @@ let acts = [], page = 1, rated = false;
 try { for (;;) { const a = await sget(`/athlete/activities?per_page=100&page=${page}${after ? "&after=" + Math.floor(after) : ""}`); acts.push(...a); if (a.length < 100 || page++ >= 30) break; } }
 catch (e) { if (e.rate) rated = true; else await fail("Reading Strava activities failed: " + e.message); }
 const runs = acts.filter(a => RUN.test(a.sport_type || a.type));
+// counts only (the repo is public, so logs never show names or routes)
+const types = {}; acts.forEach(a => { const t = a.sport_type || a.type; types[t] = types[t] || { n: 0, last: "" }; types[t].n++; const d = (a.start_date_local || "").slice(0, 10); if (d > types[t].last) types[t].last = d; });
+console.log("Activity types from Strava:", Object.entries(types).map(([t, v]) => `${t} ×${v.n} (newest ${v.last})`).join(", ") || "none");
 // what's already saved: list everything on a big import, else read just these runs (keeps Firestore reads low)
 const have = new Map();
 if (runs.length > 40) (await list("strun")).forEach(d => have.set(d.id, d));
