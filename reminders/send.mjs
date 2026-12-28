@@ -10,7 +10,7 @@ const SA = JSON.parse(process.env.FIREBASE_SA || "{}");
 const UID = process.env.OWNER_UID;
 const PROJECT = SA.project_id;
 const FORCE = process.env.FORCE === "true";
-const GAP = 3, GOAL = 8;
+let GAP = 3, GOAL = 8; // overwritten from cfg/prefs (gap, sgoal: Settings → Your rules)
 const BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/users/${UID}`;
 const SITE = "https://enchantedpig999.github.io/life-of-pige/";
 
@@ -61,16 +61,18 @@ const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz
 const TODAY = `${parts.year}-${parts.month}-${parts.day}`, HOUR = Number(parts.hour), WANT = push.hour ?? 19;
 // Two daily checks: morning events summary (EVH, default 7 AM) and the evening streak/bill check (WANT)
 const EVH = push.evHour ?? 7;
-const EVE = FORCE || (HOUR >= WANT && push.lastSent !== TODAY), MORN = FORCE || (HOUR >= EVH && push.lastEv !== TODAY);
+// Settings → Notifications can switch single reminders off: push.off = {eve, ev, noon, rdy, rev, res}
+const OFF = push.off || {};
+const EVE = FORCE || (!OFF.eve && HOUR >= WANT && push.lastSent !== TODAY), MORN = FORCE || (!OFF.ev && HOUR >= EVH && push.lastEv !== TODAY);
 // Midday nudge (12 PM, only if nothing is logged yet today) and Sunday weekly review (7 PM Sundays)
 const WD = new Date(TODAY + "T12:00:00Z").getUTCDay();
-const NOON = !FORCE && HOUR >= (push.nudgeHour ?? 12) && HOUR < 18 && push.lastNudge !== TODAY;
-const REV = !FORCE && WD === 0 && HOUR >= (push.revHour ?? 19) && push.lastRev !== TODAY;
+const NOON = !FORCE && !OFF.noon && HOUR >= (push.nudgeHour ?? 12) && HOUR < 18 && push.lastNudge !== TODAY;
+const REV = !FORCE && !OFF.rev && WD === 0 && HOUR >= (push.revHour ?? 19) && push.lastRev !== TODAY;
 // Morning readiness ping: the app stores today's score in sync/health (rdyDate, rdySc, rdyLab, rdyWhy) once the sleep sync lands
-const HS = push.lastRdy !== TODAY && !FORCE ? (await list("sync")).find(d => d.id === "health") : null;
+const HS = push.lastRdy !== TODAY && !FORCE && !OFF.rdy ? (await list("sync")).find(d => d.id === "health") : null;
 const RDY = !!(HS && HS.rdyDate === TODAY && HS.rdySc != null);
 // Monthly resolutions check-in (1st of the month, resHour default 19): the app keeps a summary in sync/res = {y, g:[{n, em, cur, s0, t, u, m}]}
-const RESC = !FORCE && TODAY.slice(8) === "01" && HOUR >= (push.resHour ?? 19) && push.lastRes !== TODAY;
+const RESC = !FORCE && !OFF.res && TODAY.slice(8) === "01" && HOUR >= (push.resHour ?? 19) && push.lastRes !== TODAY;
 const RS = RESC ? (await list("sync")).find(d => d.id === "res") : null;
 console.log(`Local ${TODAY} ${HOUR}:00 (${tz}); evening hour ${WANT} (last ${push.lastSent || "never"}); events hour ${EVH} (last ${push.lastEv || "never"})`);
 if (!EVE && !MORN && !NOON && !REV && !RDY && !RESC) { console.log("Nothing due this hour."); process.exit(0); }
@@ -79,7 +81,10 @@ const marks = FORCE ? {} : { ...(EVE ? { lastSent: TODAY } : {}), ...(MORN ? { l
 // ---- Streaks (same rules as the app) ----
 const addD = (s, n) => { const d = new Date(s + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const diff = (a, b) => Math.round((new Date(a + "T12:00:00Z") - new Date(b + "T12:00:00Z")) / 864e5);
-const [acts, logs, sleep] = await Promise.all([list("act"), list("log"), list("sleep")]);
+const [acts, logs, sleep, cfgs] = await Promise.all([list("act"), list("log"), list("sleep"), list("cfg")]);
+const PREFS = cfgs.find(x => x.id === "prefs") || {};
+if (+PREFS.gap > 0) GAP = +PREFS.gap;
+if (+PREFS.sgoal > 0) GOAL = +PREFS.sgoal;
 const L = new Set(logs.map(l => l.id)), SL = Object.fromEntries(sleep.map(s => [s.id, s.hours]));
 const done = (a, d) => a.auto === "sleep" ? (SL[d] != null && SL[d] >= GOAL) : L.has(d + "_" + a.id);
 const streak = a => { let d = TODAY, g = 0, f = null; if (!done(a, d)) d = addD(d, -1); for (let i = 0; i < 3650; i++) { if (done(a, d)) { f = d; g = 0 } else if (++g >= GAP) break; d = addD(d, -1) } return f ? diff(TODAY, f) + 1 : 0; };
@@ -123,7 +128,7 @@ if (MORN) {
     return e.rep === "weekly" ? n % 7 === 0 : e.rep === "biweekly" ? n % 14 === 0 : e.rep === "monthly" ? dd === Math.min(ed, dim(yy, mm)) : e.rep === "yearly" ? mm === em && dd === Math.min(ed, dim(yy, mm)) : n === 0; };
   const t12 = t => { const [h, m] = t.split(":").map(Number); return (h % 12 || 12) + ":" + String(m).padStart(2, "0") + (h < 12 ? " AM" : " PM") };
   // US federal holidays (same list as the app; hidden if cfg/prefs.hol === false)
-  const prefs = (await list("cfg")).find(x => x.id === "prefs") || {};
+  const prefs = PREFS;
   const dow = (m, d) => new Date(Date.UTC(yy, m - 1, d)).getUTCDay(), md = (m, d) => `${yy}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
   const nth = (m, w, n) => md(m, 1 + ((w - dow(m, 1) + 7) % 7) + 7 * (n - 1)), last = (m, w) => { const L = dim(yy, m); return md(m, L - ((dow(m, L) - w + 7) % 7)) };
   const HOL = [[md(1, 1), "New Year's Day"], [nth(1, 1, 3), "Martin Luther King Jr. Day"], [nth(2, 1, 3), "Presidents' Day"], [last(5, 1), "Memorial Day"], [md(6, 19), "Juneteenth"], [md(7, 4), "Independence Day"], [nth(9, 1, 1), "Labor Day"], [nth(10, 1, 2), "Columbus Day"], [md(11, 11), "Veterans Day"], [nth(11, 4, 4), "Thanksgiving"], [md(12, 25), "Christmas Day"]];
