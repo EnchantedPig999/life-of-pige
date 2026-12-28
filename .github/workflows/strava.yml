@@ -1,0 +1,38 @@
+name: Strava sync
+
+on:
+  schedule:
+    - cron: "37 * * * *"   # hourly; saves new Strava runs into the app
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Re-read every run from the start"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: write   # lets the keep-alive step re-enable this workflow
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node strava.mjs
+        working-directory: reminders
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
+          OWNER_UID: RWBGSrZC5jVHXASmoC0L3MxrUIb2
+          FULL: ${{ github.event_name == 'workflow_dispatch' && inputs.full }}
+      # GitHub pauses scheduled workflows after 60 days without repo activity; re-enabling keeps it running.
+      - name: Keep alive
+        if: always()
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/strava.yml/enable" || true
+        env:
+          GH_TOKEN: ${{ github.token }}

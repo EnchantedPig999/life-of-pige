@@ -404,6 +404,7 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div class="tg" id="hsw"></div>
 <div class="hd"><h3>📈 Strength progress</h3><select id="hpsel" style="max-width:220px"></select></div><div class="card" id="hprog"></div>
 <div class="hd"><h3>⚖️ Muscle balance</h3><span class="sm mut">last 30 days</span></div><div class="card" id="hbal"></div>
+<div class="hd"><h3>🟠 Strava</h3><span class="sm mut">runs sync every hour</span></div><div class="card" id="hstv"></div>
 <div class="hd"><h3>💤 Neglected lifts</h3><span class="sm mut">not done in 30+ days</span></div><div class="card" id="hneg"></div>
 
 </div></div>
@@ -456,7 +457,7 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div id="toast"></div>
 <script>
 // App version: bump on every change. On open / return to the app, fetch the page fresh (cache:"reload" also refreshes the browser's saved copy) and reload once if it's newer
-const APPV="2026-12-28a",UPDH=!!location.hash;
+const APPV="2026-12-28b",UPDH=!!location.hash||/[?&]code=/.test(location.search);
 async function updChk(){if(UPDH&&performance.now()<60000)return;try{const r=await fetch(location.pathname,{cache:"reload"}),t=await r.text(),m=t.match(/const APPV="([^"]+)"/);if(!m||m[1]===APPV)return;let k=null;try{k=sessionStorage.getItem("pige_upd")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("pige_upd",m[1])}catch(e){}
 const go=()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){setTimeout(go,5000);return}location.reload()};go()}catch(e){}}
 setTimeout(updChk,1500);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")updChk()});
@@ -473,7 +474,7 @@ const fmt=m=>m>=60?Math.floor(m/60)+"h"+(m%60?" "+m%60+"m":""):m+"m";
 let VIEW="today",PR=[],PF="all",RO=0,AC=[],BAL=[],GL=[],FE=false,FH=true,FM=today().slice(0,7);
 let G=[],A=[],L=new Map(),SL={},WT=[],CF=[],D=today(),EDIT=false,OPEN=null,ARM=null,PER="week",seen={},seeded=false,C={},tt;
 // Storage collection names (internal key -> stored name). Used for backup/restore.
-const PATH={grp:"grp",act:"act",log:"log",cfg:"cfg",sl:"sleep",wt:"weight",pr:"pr",acct:"acct",bal:"bal",goal:"goal",mood:"mood",bill:"bill",paid:"paid",ev:"ev",book:"book",rlog:"rlog",quote:"quote",review:"review",focus:"focus",rudl:"rudl",song:"song",sess:"sess",film:"film",wo:"wo",diet:"diet",res:"res",rent:"rent"},RAW={};
+const PATH={grp:"grp",act:"act",log:"log",cfg:"cfg",sl:"sleep",wt:"weight",pr:"pr",acct:"acct",bal:"bal",goal:"goal",mood:"mood",bill:"bill",paid:"paid",ev:"ev",book:"book",rlog:"rlog",quote:"quote",review:"review",focus:"focus",rudl:"rudl",song:"song",sess:"sess",film:"film",wo:"wo",diet:"diet",res:"res",rent:"rent",strun:"strun"},RAW={};
 let BK=[],RLG=[],QT=[],REVS=[],FO=[],RUD=[],SONGS=[],SESSL=[],MORE=false,MEDIT=false;
 let EV=[],EM=null,ESEL=null,EFORM=null,EVFIX=0;const ECATS=["Personal", "Work", "Social", "Health", "Family", "Other"];
 let BL=[],PAIDL=[],PAIDS=new Set(),BE=false,PAYX=null;
@@ -602,8 +603,13 @@ const prKeep=()=>{const P=prefs(),p=P.prk;if(Array.isArray(p)&&!P.prk2){const n=
 const prMig=()=>{const P=prefs();if(Array.isArray(P.prk)&&!P.prk2&&seen.cfg)setPref({prk:[...prKeep()],prk2:1})};
 let PREDIT=false;
 // Liftoff runs (cardio "Running"/"Jog"/"Treadmill", not sprints, with distance + time) become run entries in the PR log: pr/plr<date>_<slug>, src:"liftoff"; kept in step with the wo docs
-let RPST=0;function runPrSync(){clearTimeout(RPST);RPST=setTimeout(()=>{if(!seen.wo||!seen.pr)return;const have=new Map(PR.map(p=>[p.id,p]));
-WO.forEach(w=>{if(w.act!=="cardio"||!/\b(run|running|jog|jogging|treadmill)\b/i.test(w.ex||"")||/sprint/i.test(w.ex||"")||!(+w.dist>0)||!(+w.secs>0))return;const id="plr"+w.id.slice(1),o=have.get(id),dist=Math.round(+w.dist*100)/100,secs=Math.round(+w.secs);
+// ---- Strava runs (collection strun, filled by reminders/strava.mjs) ----
+let SR=[],STS=null,STQ=null;
+const stDup=(date,dist)=>SR.some(r=>r.date===date&&Math.abs((+r.dist||0)-dist)<=Math.max(.3,(+r.dist||0)*.15));   // same run already came from Strava
+let RPST=0;function runPrSync(){clearTimeout(RPST);RPST=setTimeout(()=>{if(!seen.wo||!seen.pr||!seen.strun)return;const have=new Map(PR.map(p=>[p.id,p]));
+SR.forEach(r=>{if(!(+r.dist>0)||!(+r.secs>0))return;const id="pls"+r.id.slice(1),o=have.get(id);if(!o||o.dist!==r.dist||o.secs!==r.secs||o.date!==r.date)C.pr.doc(id).set({type:"run",date:r.date,dist:r.dist,secs:r.secs,ts:Date.parse(r.date+"T"+(r.time||"12:00")+":00"),src:"strava",ex:r.name||"Run"}).catch(()=>{})});
+PR.forEach(p=>{if(p.src==="strava"&&!SR.some(r=>"pls"+r.id.slice(1)===p.id))C.pr.doc(p.id).delete().catch(()=>{});if(p.src==="liftoff"&&p.type==="run"&&stDup(p.date,+p.dist||0))C.pr.doc(p.id).delete().catch(()=>{})});
+WO.forEach(w=>{if(w.act!=="cardio"||!/\b(run|running|jog|jogging|treadmill)\b/i.test(w.ex||"")||/sprint/i.test(w.ex||"")||!(+w.dist>0)||!(+w.secs>0))return;const id="plr"+w.id.slice(1),o=have.get(id),dist=Math.round(+w.dist*100)/100,secs=Math.round(+w.secs);if(stDup(w.date,dist))return;
 if(!o||o.dist!==dist||o.secs!==secs||o.date!==w.date)C.pr.doc(id).set({type:"run",date:w.date,dist,secs,ts:Date.parse(w.date+"T12:00:00"),src:"liftoff",ex:w.ex}).catch(()=>{})})},800)}
 function prCalc(){
 const KEEP=prKeep(),asc=[...PR].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts),br={},bl={},fl={};
@@ -792,7 +798,7 @@ case "books":BK.forEach(b=>{if(b.status==="read"&&inY(b.dateRead))ev.push([b.dat
 case "pages":RLG.forEach(r=>{if(inY(r.date)&&+r.pages>0)ev.push([r.date,+r.pages])});break;
 case "gym":[...new Set(WO.filter(w=>!w.act&&inY(w.date)).map(w=>w.date))].forEach(d=>ev.push([d,1]));break;
 case "bjj":WO.forEach(w=>{if(w.act==="bjj"&&inY(w.date))ev.push([w.date,(+w.secs||0)/3600])});break;
-case "miles":WO.forEach(w=>{if(w.act==="cardio"&&/run|sprint|jog/i.test(w.ex||"")&&inY(w.date))ev.push([w.date,+w.dist||0])});PR.forEach(p=>{if(p.type==="run"&&p.src!=="liftoff"&&inY(p.date))ev.push([p.date,+p.dist||0])});break;
+case "miles":SR.forEach(r=>{if(inY(r.date))ev.push([r.date,+r.dist||0])});WO.forEach(w=>{if(w.act==="cardio"&&/run|sprint|jog/i.test(w.ex||"")&&inY(w.date)&&!stDup(w.date,+w.dist||0))ev.push([w.date,+w.dist||0])});PR.forEach(p=>{if(p.type==="run"&&p.src!=="liftoff"&&p.src!=="strava"&&inY(p.date))ev.push([p.date,+p.dist||0])});break;
 case "habit":case "habith":{const a=A.find(x=>x.id===g.ref);if(!a)break;if(a.auto==="sleep")Object.keys(SL).forEach(d=>{if(inY(d)&&SL[d]>=GOAL)ev.push([d,g.k==="habit"?1:0])});else L.forEach(l=>{if(l.act===a.id&&inY(l.date))ev.push([l.date,g.k==="habit"?1:(+l.mins||0)/60])});break}
 case "lift":{mode="max";s0=null;const add=(d,w)=>{if(!(w>0))return;if(d<st)s0=Math.max(s0||0,w);else if(inY(d))ev.push([d,w])};WO.forEach(w=>{if(!w.act&&liftKey(w.ex)===g.ref)add(w.date,+w.w)});PR.forEach(p=>{if(p.type==="lift"&&p.src!=="liftoff"&&liftKey(p.name)===g.ref)add(p.date,+p.w)});break}
 case "weight":{mode="last";s0=null;WT.forEach(w=>{if(w.id<st)s0=w.lbs;else if(inY(w.id))ev.push([w.id,w.lbs])});break}
@@ -1213,7 +1219,7 @@ $("hbal").innerHTML=["Push","Pull","Legs","Core"].map(k=>`<div class="row" style
 function hNeg(){const T=today(),cut=addD(T,-30),by={};WO.forEach(w=>{if(w.act)return;const k=w.ex.trim().toLowerCase(),x=by[k]||(by[k]={n:w.ex.trim(),d:new Set(),last:""});x.d.add(w.date);if(w.date>x.last)x.last=w.date});
 const L=Object.values(by).filter(x=>x.last<cut&&x.d.size>=5).sort((a,b)=>b.d.size-a.d.size).slice(0,8);
 $("hneg").innerHTML=L.length?L.map(x=>{const ago=Math.round((pd(T)-pd(x.last))/864e5);return`<div class="row" style="justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)"><span>${esc(x.n)}<span class="sm mut"> · ${x.d.size} times</span></span><span class="sm mut">${ago>365?Math.floor(ago/365)+"y+":ago>60?Math.round(ago/30)+" mo":ago+" days"} ago</span></div>`}).join(""):`<div class="sm mut">${WO.length?"Nothing you used to do often has gone untouched for 30+ days. 👌":"Import your Liftoff workouts to see this."}</div>`}
-function health(){const L=hLoad(),R=hReady(L),T=today();prMig();liftCal();hProg();hBal();hNeg();
+function health(){const L=hLoad(),R=hReady(L),T=today();prMig();stUI();liftCal();hProg();hBal();hNeg();
 $("hready").innerHTML=`<div class="rdy"><div class="rsc" style="--p:${R.sc};--c:${R.col}">${R.sc}</div><div><div class="lab" style="margin:0">Readiness today</div><b style="font-size:18px">${R.lab}</b></div></div><ul class="why">${R.why.map(([i,t])=>`<li><span>${i}</span><span>${esc(t)}</span></li>`).join("")}</ul>`;
 document.querySelectorAll("[data-hmode]").forEach(b=>b.classList.toggle("on",b.dataset.hmode===HMODE));
 const unk=[...new Set(WO.filter(w=>!w.act&&!musOf(w.ex)).map(w=>w.ex.trim()))],mm=prefs().mmap||{};
@@ -1410,6 +1416,27 @@ $("rsb").textContent=ARM==="restore"?"Tap again: replaces ALL data":"Restore";ba
 async function seed(){await wr(async()=>{let o=0;for(let gi=0;gi<DEF.length;gi++){await C.grp.doc("g"+gi).set({name:DEF[gi][0],o:++o});for(let ai=0;ai<DEF[gi][1].length;ai++){const nm=DEF[gi][1][ai],x={name:nm,g:"g"+gi,o:++o};if(nm==="Hit sleep goal")x.auto="sleep";if(nm==="Creatine"||nm==="Water goal")x.nt=true;await C.act.doc("a"+gi+"_"+ai).set(x)}}await C.cfg.doc("seeded").set({v:1})})}
 const uid=()=>Date.now()+""+Math.floor(Math.random()*1000);
 // ---- YNAB sync (read-only, browser only). OAuth implicit grant: the 2-hour token lives only in memory and is never saved ----
+// ---- 🟠 Strava connect: the app only gets a one-time code; the GitHub job (reminders/strava.mjs) swaps it using the secret ----
+const STREDIR=location.origin+location.pathname;
+(()=>{const q=new URLSearchParams(location.search);if(!q.get("state")||!(q.get("code")||q.get("error")))return;let st=null,cid=null;try{st=sessionStorage.getItem("ststate");cid=sessionStorage.getItem("stcid");sessionStorage.removeItem("ststate")}catch(e){}
+history.replaceState(null,"",location.pathname+location.hash);if(!st||q.get("state")!==st)return;
+STQ=q.get("error")?{err:1}:{code:q.get("code"),scope:q.get("scope")||"",cid};VIEW="health"})();
+function stConnect(){const cid=(($("stcid")||{}).value||prefs().stcid||"").trim();if(!/^\d+$/.test(cid))return toast("Paste your Strava Client ID first (a number)");
+if(cid!==prefs().stcid)setPref({stcid:cid});const st="st"+uid()+Math.random().toString(36).slice(2);try{sessionStorage.setItem("ststate",st);sessionStorage.setItem("stcid",cid)}catch(e){}
+location.href="https://www.strava.com/oauth/authorize?"+new URLSearchParams({client_id:cid,redirect_uri:STREDIR,response_type:"code",approval_prompt:"auto",scope:"read,activity:read_all",state:st})}
+function stSave(){const q=STQ;STQ=null;if(!q)return;if(q.err)return toast("Strava sign-in was cancelled");
+if(!/activity:read/.test(q.scope))return toast("Strava didn't share your activities. Tap Connect again and leave 'View data about your activities' ticked.");
+const cid=q.cid||prefs().stcid;if(!cid)return toast("Strava Client ID missing. Paste it and connect again.");
+wr(C.sync.doc("strava").set({code:q.code,cid,st:"pending",msg:"",at:Date.now()}));toast("✅ Strava connected! Your runs come in at the next hourly sync.")}
+function stUI(){const c=$("hstv");if(!c||typing(c))return;const s=STS,cid=prefs().stcid||"",when=t=>new Date(t).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+const steps=`<ol class="sm" style="margin:0 0 10px 18px;padding:0;line-height:1.6"><li>On strava.com go to Settings → <b>My API Application</b> and create an app. Website: <b>${esc(location.origin)}</b>, Authorization Callback Domain: <b>${esc(location.hostname)}</b></li><li>Copy its <b>Client Secret</b> into GitHub → Settings → Secrets → Actions as <b>STRAVA_CLIENT_SECRET</b></li><li>Paste the <b>Client ID</b> here and tap Connect</li></ol>
+<div class="row"><input id="stcid" inputmode="numeric" placeholder="Client ID" value="${esc(cid)}" style="flex:1"><button class="pri" data-stc="1">Connect Strava</button></div>`;
+if(!s){c.innerHTML=steps;return}
+const last=SR[0],n=SR.length,mi=SR.reduce((a,r)=>a+(+r.dist||0),0);
+c.innerHTML=(s.st==="error"?`<div class="sm" style="color:#ff8a8a;margin-bottom:8px">⚠️ ${esc(s.msg||"Sync failed")}</div>`:s.st==="pending"?`<div class="sm" style="margin-bottom:8px">⏳ Connected. Waiting for the first sync (runs every hour at :37). Can't wait? GitHub → Actions → Strava sync → Run workflow.</div>`
+:`<div class="sm" style="margin-bottom:8px">✅ ${s.ath?esc(s.ath)+" · ":""}synced ${s.at?when(s.at):""} · ${n} run${n===1?"":"s"}, ${Math.round(mi)} mi${s.msg?`<br><span class="mut">${esc(s.msg)}</span>`:""}</div>`)
++(last?`<div class="sm mut">Latest: ${esc(last.name||"Run")} · ${fd(last.date)} · ${(+last.dist).toFixed(2)} mi · ${Math.floor(last.secs/60)}:${z(last.secs%60)}${last.hr?` · ❤️ ${last.hr}`:""}</div>`:"")
++(s.st==="error"?`<div style="margin-top:10px">${steps}</div>`:`<button class="ghost" data-stc="1" style="margin-top:8px">Reconnect</button>`)}
 const YNAB_CLIENT_ID="4aPE9C78cKR14wPghTFgUPAPN5lVWfDbCm2xs2gsSHM";   // public OAuth app id from app.ynab.com/settings/developer (not a secret)
 const YAPI="https://api.ynab.com/v1",YREDIR=location.origin+location.pathname,YASSET=["checking","savings","cash","otherAsset"];
 let YTOK=null,YSYNC=null,YBUSY=false;
@@ -1479,6 +1506,7 @@ else if(d.wrap){wrapOpen(+d.wrap)}
 else if(t.id==="wopen"){wrapOpen(+$("wyr").value)}
 else if(d.lday){LDAY=LDAY===d.lday?null:d.lday;render()}
 else if(d.lyr){LY=Math.min(0,LY+ +d.lyr);LDAY=null;render()}
+else if(d.stc)stConnect();
 else if(d.mus){HMUS=HMUS===d.mus?null:d.mus;render()}
 else if(d.hmode){HMODE=d.hmode;render()}
 else if(t.id==="loimp")$("lof").click()
@@ -1699,9 +1727,9 @@ $("msg").hidden=true;$("auth").hidden=true;$("app").hidden=false;$("bnav").hidde
 sub("grp",x=>G=x.sort(by));sub("act",x=>A=x.sort(by));sub("cfg",x=>CF=x);
 sub("log",x=>L=new Map(x.map(y=>[y.id,y])));
 sub("sl",x=>{SL={};x.forEach(y=>SL[y.id]=y.hours)});
-sub("wt",x=>WT=x.sort((a,b)=>a.id<b.id?-1:1));sub("pr",x=>{PR=x;runPrSync()});sub("acct",x=>AC=x.sort(by));sub("bal",x=>BAL=x);sub("goal",x=>GL=x.sort(by));sub("mood",x=>{MD={};x.forEach(y=>MD[y.id]=y)});sub("bill",x=>BL=x.sort(by));sub("film",x=>FLM=x);sub("wo",x=>{WO=x.map(w=>w.act||!actOf(w.ex)?w:{...w,act:actOf(w.ex)}).filter(w=>w.act!=="skip");runPrSync()});sub("diet",x=>{DIET={};x.forEach(y=>{DIET[y.id]=y;const u={};if(y.pro>600)u.pro=null;if(y.cal>15000)u.cal=null;if(y.water>400)u.water=null;if(Object.keys(u).length){Object.keys(u).forEach(k=>delete y[k]);const{id,...rest}=y;C.diet.doc(id).set(rest).catch(()=>{})}})});sub("book",x=>{BK=x.sort(by);setTimeout(coverFix,1500)});sub("rlog",x=>RLG=x);sub("res",x=>RES=x.map(r=>({...r,y:+r.y})));sub("rent",x=>RENT=x);sub("quote",x=>QT=x.sort(by));sub("review",x=>REVS=x);sub("focus",x=>FO=x);sub("rudl",x=>RUD=x);sub("song",x=>SONGS=x.sort(by));sub("sess",x=>SESSL=x);
+sub("wt",x=>WT=x.sort((a,b)=>a.id<b.id?-1:1));sub("pr",x=>{PR=x;runPrSync()});sub("strun",x=>{SR=x.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);runPrSync()});sub("acct",x=>AC=x.sort(by));sub("bal",x=>BAL=x);sub("goal",x=>GL=x.sort(by));sub("mood",x=>{MD={};x.forEach(y=>MD[y.id]=y)});sub("bill",x=>BL=x.sort(by));sub("film",x=>FLM=x);sub("wo",x=>{WO=x.map(w=>w.act||!actOf(w.ex)?w:{...w,act:actOf(w.ex)}).filter(w=>w.act!=="skip");runPrSync()});sub("diet",x=>{DIET={};x.forEach(y=>{DIET[y.id]=y;const u={};if(y.pro>600)u.pro=null;if(y.cal>15000)u.cal=null;if(y.water>400)u.water=null;if(Object.keys(u).length){Object.keys(u).forEach(k=>delete y[k]);const{id,...rest}=y;C.diet.doc(id).set(rest).catch(()=>{})}})});sub("book",x=>{BK=x.sort(by);setTimeout(coverFix,1500)});sub("rlog",x=>RLG=x);sub("res",x=>RES=x.map(r=>({...r,y:+r.y})));sub("rent",x=>RENT=x);sub("quote",x=>QT=x.sort(by));sub("review",x=>REVS=x);sub("focus",x=>FO=x);sub("rudl",x=>RUD=x);sub("song",x=>SONGS=x.sort(by));sub("sess",x=>SESSL=x);
 sub("ev",x=>{EV=x.sort(by);if(!EVFIX){EVFIX=1;const Y=today().slice(0,4);EV.filter(e=>e.src==="import"&&e.rep==="yearly"&&/birthday/i.test(e.title)&&e.date.slice(0,4)<Y&&!(/-02-29$/.test(e.date)&&e.date.slice(0,4)>="2024")).forEach(e=>C.ev.doc(e.id).update({date:/-02-29$/.test(e.date)?"2024-02-29":Y+e.date.slice(4)}))}});sub("paid",x=>{PAIDL=x;PAIDS=new Set(x.map(y=>y.id))});
-C.sync=col("sync");C.sync.onSnapshot(s=>{const d=s.docs.find(y=>y.id==="ynab");YSYNC=d?d.data():null;const h=s.docs.find(y=>y.id==="health");HSYNC=h?h.data():null;renderY();if(VIEW==="health")render();hkQueue(s.docs)});if(HKQ)setTimeout(hkApply,300);
+C.sync=col("sync");C.sync.onSnapshot(s=>{const d=s.docs.find(y=>y.id==="ynab");YSYNC=d?d.data():null;const h=s.docs.find(y=>y.id==="health");HSYNC=h?h.data():null;const sv=s.docs.find(y=>y.id==="strava");STS=sv?sv.data():null;stUI();renderY();if(VIEW==="health")render();hkQueue(s.docs)});if(HKQ)setTimeout(hkApply,300);if(STQ)setTimeout(stSave,300);
 if(YTOK){VIEW="fin";FH=false;let tries=0;const go=()=>{if(seen.acct&&seen.bal)ysync();else if(++tries<40)setTimeout(go,250)};go()}
 // one-time clean-up: the old XP version's "events" collection is never read; delete it once (flag cfg/prefs.evclean)
 setTimeout(()=>{if(prefs().evclean||!seen.cfg)return;const ev=col("events");let done0=false;const un=ev.onSnapshot(sn=>{if(done0||!sn.fresh)return;done0=true;try{un&&un()}catch(e){}Promise.all(sn.docs.map(d=>ev.doc(d.id).delete())).then(()=>setPref({evclean:1})).catch(()=>{})})},6000);
