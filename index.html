@@ -147,7 +147,7 @@ textarea{width:100%;margin-top:10px;font-family:inherit;font-weight:600;font-siz
 .mrow{margin:10px 0;padding-top:10px;border-top:1px solid var(--line)}.mchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.rc{display:block;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;border:1px solid transparent}.rc.on{border-color:var(--ac)}
 .rgb{position:relative;overflow:visible}.rgb.big{height:16px}.rpm{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;background:#fff;border-radius:2px;box-shadow:0 0 6px rgba(255,255,255,.7)}
 .rok{color:#7be0b5}.rbad{color:#ffb454}.rwhy{font-style:italic;opacity:.75;font-size:13px;margin-top:6px}.rbig{font:600 30px Sora,sans-serif;margin-top:8px}.rbig small{font-size:15px;opacity:.6}
-.rv{font-family:Sora,sans-serif;white-space:nowrap;margin-left:8px}.rv small{opacity:.6}.rnm{overflow:hidden;text-overflow:ellipsis}.rch{width:100%;height:auto;display:block}.rents{max-height:240px;overflow:auto;margin-top:8px}
+.rv{font-family:Sora,sans-serif;white-space:nowrap;margin-left:8px}.rv small{opacity:.6}.rnm{overflow:hidden;text-overflow:ellipsis}.rch{width:100%;height:auto;display:block}.xrl{max-height:460px;overflow:auto;margin:-4px -6px;padding:0 6px}.xrr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 2px;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:inherit;margin:0}.xrr .xd{width:50px;white-space:nowrap;font-size:11px;opacity:.65;line-height:1.2;flex:none}.xrr .xn{flex:1;min-width:0}.xrr .xn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.xrr .xv{text-align:right;font-family:Sora,sans-serif;font-size:13px;white-space:nowrap}.xrr .xv small{display:block;opacity:.6;font-size:11px}.xty{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 8px;border-radius:99px;color:#1a1020;margin-top:2px}.xdet{padding:10px 2px 12px;border-bottom:1px solid var(--line)}.xsp{width:100%;table-layout:fixed;border-collapse:collapse;font-size:12.5px;margin-top:8px}.xsp td{padding:4px 2px;border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;min-width:0;width:auto;background:none}.xsp td:last-child{text-align:right}.xbar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:6px 0 4px}.xbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff6f9f,#b98cff)}.xbig{font-family:Sora,sans-serif;font-size:34px;font-weight:700;line-height:1.1}.rents{max-height:240px;overflow:auto;margin-top:8px}
 .rtd{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:8px 0 4px;cursor:pointer;border-top:1px solid var(--line)}.rtd:first-of-type{border-top:0}
 .hkl{display:block;margin-top:4px;font-size:10.5px;opacity:.7;line-height:1.3}
 .hkk{display:block;margin-top:4px;font-size:11px;opacity:.6;text-decoration:underline;cursor:pointer;color:inherit}
@@ -224,7 +224,7 @@ body:has(#bnav:not([hidden])) #brand{display:none}
 #today>.col:last-child{position:fixed;top:0;right:0;bottom:0;width:400px;overflow-y:auto;background:linear-gradient(180deg,#1c0e19,#120a11);border-left:1px solid var(--line);padding:32px 28px}
 /* Other tabs */
 .pg{margin-top:0}#trends>.seg{max-width:420px}
-#ttiles,#btiles{grid-template-columns:repeat(5,minmax(0,1fr))}#rtiles{grid-template-columns:repeat(4,minmax(0,1fr))}#btiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+#ttiles,#btiles{grid-template-columns:repeat(5,minmax(0,1fr))}#rtiles,#xrtiles{grid-template-columns:repeat(4,minmax(0,1fr))}#xrwk svg,#xrpace svg{max-height:240px}#btiles{grid-template-columns:repeat(4,minmax(0,1fr))}
 .t[data-gsel]:hover{filter:brightness(1.05)}#cal .d:not(.fut):hover{outline:1px solid var(--ac)}
 #toast{bottom:64px}
 /* Footer pinned to the bottom middle of the main area on every tab */
@@ -404,7 +404,6 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div class="tg" id="hsw"></div>
 <div class="hd"><h3>📈 Strength progress</h3><select id="hpsel" style="max-width:220px"></select></div><div class="card" id="hprog"></div>
 <div class="hd"><h3>⚖️ Muscle balance</h3><span class="sm mut">last 30 days</span></div><div class="card" id="hbal"></div>
-<div class="hd"><h3>🟠 Strava</h3><span class="sm mut">runs sync every hour</span></div><div class="card" id="hstv"></div>
 <div class="hd"><h3>💤 Neglected lifts</h3><span class="sm mut">not done in 30+ days</span></div><div class="card" id="hneg"></div>
 
 </div></div>
@@ -444,6 +443,20 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div class="hd"><h3>📅 Monthly checkpoint</h3><button class="ghost" id="fedit">Edit accounts &amp; goals</button></div>
 <div class="card" id="fchk"></div>
 <div class="hd"><h3>🎯 Savings goals</h3></div><div id="fgoals"></div></div></div></div></div>
+<div id="run" hidden>
+<div class="pg">🏃 Running</div>
+<div class="card" id="xrace"></div>
+<div class="tg" id="xrtiles"></div>
+<div class="cols"><div class="col">
+<div class="hd"><h3>📊 Weekly miles</h3><span class="sm mut">last 12 weeks</span></div><div class="card" id="xrwk"></div>
+<div class="hd"><h3>🔮 Race predictor</h3></div><div class="card" id="xrpred"></div>
+<div class="hd"><h3>➕ Log a run</h3></div><div class="card" id="xrform"><div class="row"><input id="xrdist" type="number" step="0.01" min="0" placeholder="Miles" style="flex:1"><input id="xrm" type="number" min="0" placeholder="Min" style="width:70px"><input id="xrs" type="number" min="0" max="59" placeholder="Sec" style="width:70px"></div><div class="row" style="margin-top:8px"><input id="xrd" type="date" style="flex:1"><select id="xrt" style="flex:1"></select><button class="go" id="xrsave">Save</button></div><div class="sm mut" style="margin-top:6px">Also checks off Run for that day.</div></div>
+</div><div class="col">
+<div class="hd"><h3>📝 Runs</h3><span class="sm mut" id="xrcnt"></span></div><div class="card" id="xrlog"></div>
+<div class="hd"><h3>⏱️ Pace trend</h3><span class="sm mut">runs of 1+ mi</span></div><div class="card" id="xrpace"></div>
+<div class="hd"><h3>🟠 Strava</h3><span class="sm mut">runs sync every hour</span></div><div class="card" id="hstv"></div>
+</div></div>
+</div>
 <div id="res" hidden>
 <div class="row" style="justify-content:space-between"><div class="pg" id="rpg">🏁</div><select id="ryr" aria-label="Year"></select></div>
 <div class="tg" id="rtiles"></div>
@@ -452,12 +465,12 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div id="wrap" hidden></div>
 <div class="foot sm mut"><span id="who"></span><br><button class="x" id="bk">Back up</button> · <button class="x" id="rsb">Restore</button> · <button class="x" id="so">Sign out</button><input type="file" id="rsf" accept="application/json,.json" hidden></div>
 </div></div>
-<nav id="bnav" hidden><button data-view="today"><i>🏠</i>Today</button><button data-view="health"><i>💪</i>Health</button><button data-view="res"><i>🏁</i><span id="rnl">2027</span></button><button data-view="calv"><i>📅</i>Calendar</button><button data-view="books"><i>📚</i>Books</button><button data-view="film"><i>⭐</i>Ratings</button><button data-view="drums"><i>🥁</i>Drums</button><button data-view="trends"><i>📈</i>Trends</button><button data-view="bills"><i>💵</i>Bills</button><button data-view="fin"><i id="fico">🔒</i>Networth</button><button id="bmore"><i>•••</i>More</button></nav>
+<nav id="bnav" hidden><button data-view="today"><i>🏠</i>Today</button><button data-view="health"><i>💪</i>Health</button><button data-view="run"><i>🏃</i>Running</button><button data-view="res"><i>🏁</i><span id="rnl">2027</span></button><button data-view="calv"><i>📅</i>Calendar</button><button data-view="books"><i>📚</i>Books</button><button data-view="film"><i>⭐</i>Ratings</button><button data-view="drums"><i>🥁</i>Drums</button><button data-view="trends"><i>📈</i>Trends</button><button data-view="bills"><i>💵</i>Bills</button><button data-view="fin"><i id="fico">🔒</i>Networth</button><button id="bmore"><i>•••</i>More</button></nav>
 <div id="msheet" hidden><button class="msb" data-mclose="1" aria-label="Close"></button><div class="mss" id="mlist"></div></div>
 <div id="toast"></div>
 <script>
 // App version: bump on every change. On open / return to the app, fetch the page fresh (cache:"reload" also refreshes the browser's saved copy) and reload once if it's newer
-const APPV="2026-12-28b",UPDH=!!location.hash||/[?&]code=/.test(location.search);
+const APPV="2026-12-28c",UPDH=!!location.hash||/[?&]code=/.test(location.search);
 async function updChk(){if(UPDH&&performance.now()<60000)return;try{const r=await fetch(location.pathname,{cache:"reload"}),t=await r.text(),m=t.match(/const APPV="([^"]+)"/);if(!m||m[1]===APPV)return;let k=null;try{k=sessionStorage.getItem("pige_upd")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("pige_upd",m[1])}catch(e){}
 const go=()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){setTimeout(go,5000);return}location.reload()};go()}catch(e){}}
 setTimeout(updChk,1500);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")updChk()});
@@ -871,7 +884,7 @@ let SNAP0R=0;
 // ---- Settings (cfg/prefs): pinned phone tabs, holiday toggle, drum session blocks ----
 const prefs=()=>CF.find(x=>x.id==="prefs")||{};
 const setPref=o=>{const{id,...p}=prefs();return wr(()=>C.cfg.doc("prefs").set({...p,...o}))};
-const VIEWS=[["today","🏠","Today"],["health","💪","Health"],["res","🏁","2027"],["calv","📅","Calendar"],["books","📚","Books"],["film","⭐","Ratings"],["drums","🥁","Drums"],["trends","📈","Trends"],["bills","💵","Bills"],["fin","🔒","Networth"]],PIN0=["today","calv","bills","books"];
+const VIEWS=[["today","🏠","Today"],["health","💪","Health"],["run","🏃","Running"],["res","🏁","2027"],["calv","📅","Calendar"],["books","📚","Books"],["film","⭐","Ratings"],["drums","🥁","Drums"],["trends","📈","Trends"],["bills","💵","Bills"],["fin","🔒","Networth"]],PIN0=["today","calv","bills","books"];
 const pins=()=>{const p=prefs().pin;return Array.isArray(p)&&p.length?[...new Set(p.map(v=>v==="recap"?"trends":v==="prs"?"health":v))]:PIN0};
 // Phone tab bar: only pinned tabs show; the rest live in the ••• More sheet (desktop sidebar shows all)
 function navUI(){const P=pins();document.querySelectorAll("#bnav [data-view]").forEach(b=>b.classList.toggle("unp",!P.includes(b.dataset.view)));$("bmore").classList.toggle("on",!P.includes(VIEW));
@@ -1323,7 +1336,7 @@ $("mood").innerHTML=`<div class="lab">How's today?</div><div class="row" style="
 const saveMood=(m,note)=>{const o={};if(m)o.m=m;if(note)o.note=note;wr(()=>Object.keys(o).length?C.mood.doc(D).set(o):(MD[D]?C.mood.doc(D).delete():null))};
 // Desktop only: re-flow each tab's cards (a header + its cards = one block) across the two columns so neither column runs far longer
 // than the other. Blocks keep their reading order (first column top to bottom, then the second). Phones keep the original layout.
-const BALV=["calv","books","film","health","trends","bills","fin"],BALO={},BMQ=matchMedia("(min-width:1000px)");let BALT=0,BALK=null,BALU=0;
+const BALV=["calv","books","film","health","trends","bills","fin","run"],BALO={},BMQ=matchMedia("(min-width:1000px)");let BALT=0,BALK=null,BALU=0;
 function balInit(v){if(BALO[v])return BALO[v];const V=$(v),cs=[...V.querySelectorAll(":scope>.cols")];if(!cs.length)return null;
 const o={top:[...V.children],cols:cs.map(c=>[...c.querySelectorAll(":scope>.col")].map(col=>[...col.children])),blocks:[]};let lead=[];
 [...V.children].forEach(ch=>{if(cs.includes(ch)){[...ch.querySelectorAll(":scope>.col")].forEach(col=>{let cur=null;[...col.children].forEach(el=>{if(el.classList.contains("hd")||!cur){cur=[...lead,el];lead=[];o.blocks.push(cur)}else cur.push(el)})})}else if(cs.indexOf(ch)<0&&cs.some(c=>c.compareDocumentPosition(ch)&Node.DOCUMENT_POSITION_FOLLOWING)&&cs.some(c=>c.compareDocumentPosition(ch)&Node.DOCUMENT_POSITION_PRECEDING))lead.push(ch)});
@@ -1406,9 +1419,9 @@ const el=w.querySelector(".wn");if(el){const to=+el.dataset.to,dec=el.dataset.de
 function wrapNav(d){if(!WR)return;const n=WR.i+d;if(n<0)return;if(n>=WR.S.length)return wrapClose();WR.i=n;wrapShow()}
 
 function render(){if(!seen.ready)return;$("dt").value=D;
-["today","health","calv","books","film","drums","trends","bills","fin","res"].forEach(v=>$(v).hidden=VIEW!==v);{const ry=String(resY());$("rnl").textContent=ry;VIEWS.find(v=>v[0]==="res")[2]=ry};$("brand").hidden=VIEW!=="today";
+["today","health","calv","books","film","drums","trends","bills","fin","res","run"].forEach(v=>$(v).hidden=VIEW!==v);{const ry=String(resY());$("rnl").textContent=ry;VIEWS.find(v=>v[0]==="res")[2]=ry};$("brand").hidden=VIEW!=="today";
 document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===VIEW));$("fico").textContent=FH?"🔒":"🔓";
-tiles();ring();moodCard();cal();tbrief();tev();trev();tfocus();tres();tread();tquote();navUI();if(VIEW==="calv")calTab();if(VIEW==="books"&&!guard($("books")))books();if(VIEW==="drums"&&!guard($("drums")))drums();if(VIEW==="film"&&!guard($("film")))film();if(VIEW==="health"&&!guard($("health")))health();if(VIEW==="trends")revHist();if(VIEW==="res"&&!guard($("res")))resTab();
+tiles();ring();moodCard();cal();tbrief();tev();trev();tfocus();tres();tread();tquote();navUI();if(VIEW==="calv")calTab();if(VIEW==="books"&&!guard($("books")))books();if(VIEW==="drums"&&!guard($("drums")))drums();if(VIEW==="film"&&!guard($("film")))film();if(VIEW==="health"&&!guard($("health")))health();if(VIEW==="trends")revHist();if(VIEW==="res"&&!guard($("res")))resTab();if(VIEW==="run")runTab();
 $("edit").textContent=EDIT?"Done":"Edit lists";list();sw();trends();prs();
 
 if(VIEW==="bills")bills();$("flock").hidden=!FH;$("fbody").hidden=FH;$("fhide").hidden=FH;if(VIEW==="fin"&&!FH){fin();renderY()}
@@ -1416,6 +1429,69 @@ $("rsb").textContent=ARM==="restore"?"Tap again: replaces ALL data":"Restore";ba
 async function seed(){await wr(async()=>{let o=0;for(let gi=0;gi<DEF.length;gi++){await C.grp.doc("g"+gi).set({name:DEF[gi][0],o:++o});for(let ai=0;ai<DEF[gi][1].length;ai++){const nm=DEF[gi][1][ai],x={name:nm,g:"g"+gi,o:++o};if(nm==="Hit sleep goal")x.auto="sleep";if(nm==="Creatine"||nm==="Water goal")x.nt=true;await C.act.doc("a"+gi+"_"+ai).set(x)}}await C.cfg.doc("seeded").set({v:1})})}
 const uid=()=>Date.now()+""+Math.floor(Math.random()*1000);
 // ---- YNAB sync (read-only, browser only). OAuth implicit grant: the 2-hour token lives only in memory and is never saved ----
+// ---- 🏃 Running tab: Strava runs + Liftoff runs (not already in Strava) + runs logged by hand (pr docs) ----
+const RTY=["Easy","Long","Tempo","Intervals","Race"],RTC={Easy:PAL[0],Long:PAL[5],Tempo:PAL[4],Intervals:PAL[3],Race:"#ffd45e"},HALF=13.1;
+let XRSEL=null,XRED=false;
+const race=()=>({name:"Half marathon",date:"2027-04-03",...(prefs().race||{})});
+const hms=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${z(m)}:${z(x)}`:`${m}:${z(x)}`},pace=(secs,d)=>d>0?hms(secs/d)+" /mi":"–";
+const isRunEx=w=>w.act==="cardio"&&/\b(run|running|jog|jogging|treadmill)\b/i.test(w.ex||"")&&!/sprint/i.test(w.ex||"")&&+w.dist>0&&+w.secs>0;
+function runsAll(){const ty=prefs().rtyp||{},o=[];
+SR.forEach(r=>{if(+r.dist>0&&+r.secs>0)o.push({id:r.id,src:"strava",date:r.date,time:r.time||"",name:r.name||"Run",dist:+r.dist,secs:+r.secs,hr:r.hr,mhr:r.mhr,elev:r.elev,cad:r.cad,sp:r.sp,def:{1:"Race",2:"Long",3:"Tempo"}[r.wt]})});
+WO.forEach(w=>{if(!isRunEx(w))return;const dist=Math.round(+w.dist*100)/100;if(!stDup(w.date,dist))o.push({id:w.id,src:"liftoff",date:w.date,time:"",name:w.ex,dist,secs:Math.round(+w.secs)})});
+PR.forEach(p=>{if(p.type==="run"&&p.src!=="liftoff"&&p.src!=="strava"&&+p.dist>0&&+p.secs>0&&!stDup(p.date,+p.dist))o.push({id:p.id,src:"manual",date:p.date,time:"",name:"Run",dist:+p.dist,secs:+p.secs,def:p.rt})});
+o.forEach(r=>r.rt=RTY.includes(ty[r.id])?ty[r.id]:r.def||"Easy");return o.sort((a,b)=>a.date!==b.date?(a.date<b.date?1:-1):(a.time<b.time?1:-1))}
+// Riegel: T2 = T1 × (13.1 / D1)^1.06, from the run of 3+ mi in the last 6 weeks that predicts fastest
+function racePred(R){const from=addD(today(),-42);let b=null;R.forEach(r=>{if(r.dist>=3&&r.date>=from){const t=r.secs*Math.pow(HALF/r.dist,1.06);if(!b||t<b.t)b={t,r}}});return b}
+function runTab(){const R=runsAll(),T=today(),rc=race(),W0=mon(T),sumW=w=>R.filter(r=>mon(r.date)===w).reduce((a,r)=>a+r.dist,0),f1=x=>(Math.round(x*10)/10).toString();
+const lr=R.reduce((b,r)=>!b||r.dist>b.dist?r:b,null);
+// race card
+const c=$("xrace");if(!typing(c)){if(XRED)c.innerHTML=`<div class="hd" style="margin:0 0 8px"><h3>🏁 Race</h3></div><div class="row"><input id="xrcn" placeholder="Race name" value="${esc(rc.name)}" style="flex:2"><input id="xrcd" type="date" value="${esc(rc.date||"")}" style="flex:1"></div><div class="row" style="margin-top:8px"><button class="go" data-xrcs="1">Save</button><button class="ghost" data-xrce="0">Cancel</button></div>`;
+else{const dl=rc.date?Math.round((pd(rc.date)-pd(T))/864e5):null,pct=lr?Math.min(100,lr.dist/HALF*100):0;
+c.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="sm mut">🏁 ${esc(rc.name)} · 13.1 mi</div>${rc.date?`<div class="xbig">${dl>0?dl+" days":dl===0?"Race day! 🎉":"Done 🎉"}</div><div class="sm mut">${dl>0?`${Math.floor(dl/7)} weeks ${dl%7} days · `:""}${pd(rc.date).toLocaleDateString("en-US",{weekday:"short",month:"long",day:"numeric",year:"numeric"})}</div>`:`<div class="xbig" style="font-size:22px">Set your race date</div>`}</div><button class="ghost sm" data-xrce="1">${rc.date?"Edit":"Set date"}</button></div>
+<div class="sm" style="margin-top:12px">Longest run <b>${lr?lr.dist.toFixed(2):0} mi</b> of 13.1</div><div class="xbar"><i style="width:${pct.toFixed(1)}%"></i></div><div class="sm mut">${lr?(lr.dist>=HALF?"You've gone the distance 💪":`${(HALF-lr.dist).toFixed(1)} mi to go to race distance`):"Log or sync a run to start"}</div>`}}
+// tiles
+const tw=sumW(W0),lw=sumW(addD(W0,-7)),M=T.slice(0,7),mr=R.filter(r=>r.date.startsWith(M)),r30=R.filter(r=>r.date>=addD(T,-29)),d30=r30.reduce((a,r)=>a+r.dist,0),s30=r30.reduce((a,r)=>a+r.secs,0),dd=tw-lw;
+$("xrtiles").innerHTML=`<div class="t" style="background:${PAL[1]}"><span class="tl2">This week</span><b>${f1(tw)} mi</b><small>${dd?(dd>0?"▲ ":"▼ ")+f1(Math.abs(dd))+" vs last week":"same as last week"}</small></div>
+<div class="t" style="background:${PAL[5]}"><span class="tl2">Longest run</span><b>${lr?lr.dist.toFixed(1)+" mi":"–"}</b><small>${lr?fd(lr.date):"no runs yet"}</small></div>
+<div class="t" style="background:${PAL[0]}"><span class="tl2">This month</span><b>${mr.length} run${mr.length===1?"":"s"}</b><small>${f1(mr.reduce((a,r)=>a+r.dist,0))} mi</small></div>
+<div class="t" style="background:${PAL[2]}"><span class="tl2">Avg pace</span><b>${d30?hms(s30/d30):"–"}</b><small>${d30?"per mile · last 30 days":"no runs in 30 days"}</small></div>`;
+// weekly miles: bar = week total, darker inner bar = that week's longest run
+{const wks=[];for(let i=11;i>=0;i--){const w=addD(W0,-7*i),rs=R.filter(r=>mon(r.date)===w);wks.push({w,t:rs.reduce((a,r)=>a+r.dist,0),l:rs.reduce((a,r)=>Math.max(a,r.dist),0)})}
+const W=420,H=200,pl=4,pr=4,pt=22,pb=26,mx=Math.max(4,...wks.map(k=>k.t)),bw=(W-pl-pr)/12,Y=v=>pt+(1-v/mx)*(H-pt-pb);
+let s=`<svg viewBox="0 0 ${W} ${H}" class="rch"><defs><linearGradient id="xrg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6f9f"/><stop offset="1" stop-color="#b98cff"/></linearGradient></defs>`;
+wks.forEach((k,i)=>{const x=pl+i*bw+bw*.18,w=bw*.64,cur=k.w===W0;s+=`<rect x="${x.toFixed(1)}" y="${Y(k.t).toFixed(1)}" width="${w.toFixed(1)}" height="${(H-pb-Y(k.t)).toFixed(1)}" rx="5" fill="url(#xrg)" opacity="${cur?1:.75}"/>`;
+if(k.l)s+=`<rect x="${(x+w*.25).toFixed(1)}" y="${Y(k.l).toFixed(1)}" width="${(w*.5).toFixed(1)}" height="${(H-pb-Y(k.l)).toFixed(1)}" rx="3" fill="#1a1020" opacity=".35"/>`;
+if(k.t)s+=`<text x="${(x+w/2).toFixed(1)}" y="${(Y(k.t)-6).toFixed(1)}" text-anchor="middle" font-size="12" fill="#fff" font-weight="600">${f1(k.t)}</text>`;
+if(cur||i%2===1)s+=`<text x="${(x+w/2).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="11" fill="${cur?"#ff6f9f":"var(--mut)"}">${cur?"Now":(+k.w.slice(5,7))+"/"+(+k.w.slice(8))}</text>`});
+$("xrwk").innerHTML=s+`</svg><div class="sm mut" style="margin-top:4px">Bar = miles that week (Mon–Sun) · darker inside = longest run</div>`}
+// predictor
+{const P=racePred(R);$("xrpred").innerHTML=P?`<div class="xbig">${hms(P.t)}</div><div class="sm">≈ ${pace(P.t,HALF)} for 13.1 mi</div><div class="sm mut" style="margin-top:6px">Estimate from your ${P.r.dist.toFixed(2)} mi in ${hms(P.r.secs)} on ${fd(P.r.date)}. It firms up as your long runs get longer.</div>`
+:`<div class="sm">Needs a run of 3+ miles in the last 6 weeks.</div><div class="sm mut" style="margin-top:4px">Then you'll see an estimated half marathon finish time.</div>`}
+// form defaults
+if(!$("xrt").options.length)$("xrt").innerHTML=RTY.map(t=>`<option>${t}</option>`).join("");if(!$("xrd").value)$("xrd").value=T;
+// run log
+$("xrcnt").textContent=R.length?R.length+" run"+(R.length===1?"":"s")+" · "+Math.round(R.reduce((a,r)=>a+r.dist,0))+" mi":"";
+const lg=$("xrlog");if(!typing(lg)){const top=(lg.querySelector(".xrl")||{}).scrollTop||0;
+lg.innerHTML=R.length?`<div class="xrl">${R.map(r=>{const d=pd(r.date),op=XRSEL===r.id;return `<button class="xrr" data-xrsel="${esc(r.id)}"><span class="xd">${d.toLocaleDateString("en-US",{weekday:"short"})}<br><b style="font-size:13px;opacity:1">${fd(r.date)}</b></span><span class="xn"><b>${esc(r.name)}</b><span class="xty" style="background:${RTC[r.rt]}">${r.rt}</span>${r.src==="strava"?' <span class="sm mut">🟠</span>':""}</span><span class="xv">${r.dist.toFixed(2)} mi<small>${hms(r.secs)} · ${hms(r.secs/r.dist)}/mi</small></span></button>`
++(op?`<div class="xdet"><div class="row" style="gap:6px;flex-wrap:wrap">${RTY.map(t=>`<button class="tb${t===r.rt?" on":""}" data-xrty="${t}" data-xrid="${esc(r.id)}">${t}</button>`).join("")}</div>
+<div class="sm mut" style="margin-top:8px">${[r.time?"🕖 "+r.time:"",r.hr?"❤️ avg "+r.hr+(r.mhr?" · max "+r.mhr:""):"",r.elev!=null&&r.src==="strava"?"⛰️ "+r.elev+" ft":"",r.cad?"👟 "+r.cad+" spm":"",{strava:"From Strava",liftoff:"From Liftoff",manual:"Logged here"}[r.src]].filter(Boolean).join(" · ")}</div>
+${r.sp&&r.sp.length?`<table class="xsp">${r.sp.map((p,i)=>`<tr><td>Mile ${i+1}${p.d<.95?` <span class="mut">(${p.d.toFixed(2)})</span>`:""}</td><td>${p.d>0?hms(p.s/p.d):"–"} /mi</td><td class="mut">${p.hr?"❤️ "+p.hr:""}</td><td class="mut">${p.e?(p.e>0?"+":"")+p.e+" ft":""}</td></tr>`).join("")}</table>`:""}
+${r.src==="manual"?`<button class="x sm" data-xrdel="${esc(r.id)}" style="margin-top:8px">${ARM==="xr"+r.id?"Tap again to delete":"Delete run"}</button>`:""}</div>`:"")}).join("")}</div>`
+:`<div class="sm mut">No runs yet. Connect Strava below, import Liftoff on Health, or log one.</div>`;const l2=lg.querySelector(".xrl");if(l2)l2.scrollTop=top}
+// pace trend: runs of 1+ mi from the last 120 days, faster = higher
+{const P=R.filter(r=>r.dist>=1&&r.date>=addD(T,-119)).reverse(),el=$("xrpace");if(P.length<2){el.innerHTML=`<div class="sm mut">Shows up after 2 runs of 1+ mile.</div>`}else{
+const W=420,H=180,pl=40,pr=8,pt=12,pb=22,ps=P.map(r=>r.secs/r.dist),lo=Math.min(...ps)-10,hi=Math.max(...ps)+10,t0=pd(P[0].date),tn=Math.max(1,(pd(P[P.length-1].date)-t0)/864e5),X=d=>pl+(pd(d)-t0)/864e5/tn*(W-pl-pr),Yp=v=>pt+(v-lo)/(hi-lo)*(H-pt-pb);
+let s=`<svg viewBox="0 0 ${W} ${H}" class="rch">`;for(let k=0;k<3;k++){const v=lo+(hi-lo)*k/2;s+=`<line x1="${pl}" x2="${W-pr}" y1="${Yp(v).toFixed(1)}" y2="${Yp(v).toFixed(1)}" stroke="var(--line)"/><text x="${pl-6}" y="${(Yp(v)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--mut)">${hms(v)}</text>`}
+s+=`<polyline points="${P.map((r,i)=>X(r.date).toFixed(1)+","+Yp(ps[i]).toFixed(1)).join(" ")}" fill="none" stroke="#ff6f9f" stroke-width="2.5" stroke-linejoin="round"/>`+P.map((r,i)=>`<circle cx="${X(r.date).toFixed(1)}" cy="${Yp(ps[i]).toFixed(1)}" r="4" fill="${RTC[r.rt]}"/>`).join("");
+s+=`<text x="${pl}" y="${H-6}" font-size="10" fill="var(--mut)">${fd(P[0].date)}</text><text x="${W-pr}" y="${H-6}" text-anchor="end" font-size="10" fill="var(--mut)">${fd(P[P.length-1].date)}</text>`;
+const a=ps.slice(0,Math.ceil(ps.length/2)),b=ps.slice(Math.floor(ps.length/2)),av=x=>x.reduce((p,q)=>p+q,0)/x.length,ch=av(b)-av(a);
+el.innerHTML=s+`</svg><div class="sm mut" style="margin-top:4px">Pace per mile · dots colored by run type · ${Math.abs(ch)<3?"holding steady":ch<0?`▲ ${hms(-ch)}/mi faster lately`:`▼ ${hms(ch)}/mi slower lately`}</div>`}}
+stUI()}
+async function runSave(){const dist=parseFloat($("xrdist").value),secs=(+$("xrm").value||0)*60+(+$("xrs").value||0),date=$("xrd").value||today(),rt=$("xrt").value||"Easy";
+if(!(dist>0&&secs>0))return toast("Enter miles and time");if(date>today())return toast("That date is in the future");
+await wr(async()=>{await C.pr.doc("p"+uid()).set({type:"run",date,dist,secs,ts:Date.now(),rt});
+const a=A.find(x=>/^run(ning)?$/i.test((x.name||"").trim()));if(a){const k=date+"_"+a.id,ex=L.get(k),m=Math.max(ex&&+ex.mins||0,Math.round(secs/60));await C.log.doc(k).set({date,act:a.id,mins:m})}
+$("xrdist").value=$("xrm").value=$("xrs").value="";toast(a?"🏃 Run saved · Run checked off":"🏃 Run saved")})}
 // ---- 🟠 Strava connect: the app only gets a one-time code; the GitHub job (reminders/strava.mjs) swaps it using the secret ----
 const STREDIR=location.origin+location.pathname;
 (()=>{const q=new URLSearchParams(location.search);if(!q.get("state")||!(q.get("code")||q.get("error")))return;let st=null,cid=null;try{st=sessionStorage.getItem("ststate");cid=sessionStorage.getItem("stcid");sessionStorage.removeItem("ststate")}catch(e){}
@@ -1430,7 +1506,7 @@ const cid=q.cid||prefs().stcid;if(!cid)return toast("Strava Client ID missing. P
 wr(C.sync.doc("strava").set({code:q.code,cid,st:"pending",msg:"",at:Date.now()}));toast("✅ Strava connected! Your runs come in at the next hourly sync.")}
 function stUI(){const c=$("hstv");if(!c||typing(c))return;const s=STS,cid=prefs().stcid||"",when=t=>new Date(t).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
 const steps=`<ol class="sm" style="margin:0 0 10px 18px;padding:0;line-height:1.6"><li>On strava.com go to Settings → <b>My API Application</b> and create an app. Website: <b>${esc(location.origin)}</b>, Authorization Callback Domain: <b>${esc(location.hostname)}</b></li><li>Copy its <b>Client Secret</b> into GitHub → Settings → Secrets → Actions as <b>STRAVA_CLIENT_SECRET</b></li><li>Paste the <b>Client ID</b> here and tap Connect</li></ol>
-<div class="row"><input id="stcid" inputmode="numeric" placeholder="Client ID" value="${esc(cid)}" style="flex:1"><button class="pri" data-stc="1">Connect Strava</button></div>`;
+<div class="row"><input id="stcid" inputmode="numeric" placeholder="Client ID" value="${esc(cid)}" style="flex:1"><button class="go" data-stc="1">Connect Strava</button></div>`;
 if(!s){c.innerHTML=steps;return}
 const last=SR[0],n=SR.length,mi=SR.reduce((a,r)=>a+(+r.dist||0),0);
 c.innerHTML=(s.st==="error"?`<div class="sm" style="color:#ff8a8a;margin-bottom:8px">⚠️ ${esc(s.msg||"Sync failed")}</div>`:s.st==="pending"?`<div class="sm" style="margin-bottom:8px">⏳ Connected. Waiting for the first sync (runs every hour at :37). Can't wait? GitHub → Actions → Strava sync → Run workflow.</div>`
@@ -1507,6 +1583,12 @@ else if(t.id==="wopen"){wrapOpen(+$("wyr").value)}
 else if(d.lday){LDAY=LDAY===d.lday?null:d.lday;render()}
 else if(d.lyr){LY=Math.min(0,LY+ +d.lyr);LDAY=null;render()}
 else if(d.stc)stConnect();
+else if(d.xrsel){XRSEL=XRSEL===d.xrsel?null:d.xrsel;runTab()}
+else if(d.xrty){setPref({rtyp:{...(prefs().rtyp||{}),[d.xrid]:d.xrty}})}
+else if(d.xrdel){if(ARM!=="xr"+d.xrdel){ARM="xr"+d.xrdel;runTab();return}ARM=null;XRSEL=null;wr(()=>C.pr.doc(d.xrdel).delete());toast("Run deleted")}
+else if(d.xrce){XRED=d.xrce==="1";runTab()}
+else if(d.xrcs){const n=$("xrcn").value.trim()||"Half marathon",dt=$("xrcd").value;XRED=false;setPref({race:{name:n,date:dt}});runTab()}
+else if(t.id==="xrsave")runSave();
 else if(d.mus){HMUS=HMUS===d.mus?null:d.mus;render()}
 else if(d.hmode){HMODE=d.hmode;render()}
 else if(t.id==="loimp")$("lof").click()
