@@ -224,7 +224,7 @@ body:has(#bnav:not([hidden])) #brand{display:none}
 #today>.col:last-child{position:fixed;top:0;right:0;bottom:0;width:400px;overflow-y:auto;background:linear-gradient(180deg,#1c0e19,#120a11);border-left:1px solid var(--line);padding:32px 28px}
 /* Other tabs */
 .pg{margin-top:0}#trends>.seg{max-width:420px}
-#ttiles,#btiles{grid-template-columns:repeat(5,minmax(0,1fr))}#rtiles,#xrtiles{grid-template-columns:repeat(4,minmax(0,1fr))}#xrwk svg,#xrpace svg{max-height:240px}#btiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+#ttiles,#btiles{grid-template-columns:repeat(5,minmax(0,1fr))}#rtiles,#xrtiles{grid-template-columns:repeat(4,minmax(0,1fr))}#xrwk svg{max-height:240px}#btiles{grid-template-columns:repeat(4,minmax(0,1fr))}
 .t[data-gsel]:hover{filter:brightness(1.05)}#cal .d:not(.fut):hover{outline:1px solid var(--ac)}
 #toast{bottom:64px}
 /* Footer pinned to the bottom middle of the main area on every tab */
@@ -453,7 +453,6 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div class="hd"><h3>➕ Log a run</h3></div><div class="card" id="xrform"><div class="row"><input id="xrdist" type="number" step="0.01" min="0" placeholder="Miles" style="flex:1"><input id="xrm" type="number" min="0" placeholder="Min" style="width:70px"><input id="xrs" type="number" min="0" max="59" placeholder="Sec" style="width:70px"></div><div class="row" style="margin-top:8px"><input id="xrd" type="date" style="flex:1"><select id="xrt" style="flex:1"></select><button class="go" id="xrsave">Save</button></div><div class="sm mut" style="margin-top:6px">Also checks off Run for that day.</div></div>
 </div><div class="col">
 <div class="hd"><h3>📝 Runs</h3><span class="sm mut" id="xrcnt"></span></div><div class="card" id="xrlog"></div>
-<div class="hd"><h3>⏱️ Pace trend</h3><span class="sm mut">runs of 1+ mi</span></div><div class="card" id="xrpace"></div>
 <div class="hd"><h3>🟠 Strava</h3><span class="sm mut">runs sync every hour</span></div><div class="card" id="hstv"></div>
 </div></div>
 </div>
@@ -470,7 +469,7 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div id="toast"></div>
 <script>
 // App version: bump on every change. On open / return to the app, fetch the page fresh (cache:"reload" also refreshes the browser's saved copy) and reload once if it's newer
-const APPV="2026-12-28c",UPDH=!!location.hash||/[?&]code=/.test(location.search);
+const APPV="2026-12-28d",UPDH=!!location.hash||/[?&]code=/.test(location.search);
 async function updChk(){if(UPDH&&performance.now()<60000)return;try{const r=await fetch(location.pathname,{cache:"reload"}),t=await r.text(),m=t.match(/const APPV="([^"]+)"/);if(!m||m[1]===APPV)return;let k=null;try{k=sessionStorage.getItem("pige_upd")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("pige_upd",m[1])}catch(e){}
 const go=()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){setTimeout(go,5000);return}location.reload()};go()}catch(e){}}
 setTimeout(updChk,1500);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")updChk()});
@@ -1431,7 +1430,7 @@ const uid=()=>Date.now()+""+Math.floor(Math.random()*1000);
 // ---- YNAB sync (read-only, browser only). OAuth implicit grant: the 2-hour token lives only in memory and is never saved ----
 // ---- 🏃 Running tab: Strava runs + Liftoff runs (not already in Strava) + runs logged by hand (pr docs) ----
 const RTY=["Easy","Long","Tempo","Intervals","Race"],RTC={Easy:PAL[0],Long:PAL[5],Tempo:PAL[4],Intervals:PAL[3],Race:"#ffd45e"},HALF=13.1;
-let XRSEL=null,XRED=false;
+let XRSEL=null,XRED=false,XRALL=false;
 const race=()=>({name:"Half marathon",date:"2027-04-03",...(prefs().race||{})});
 const hms=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${z(m)}:${z(x)}`:`${m}:${z(x)}`},pace=(secs,d)=>d>0?hms(secs/d)+" /mi":"–";
 const isRunEx=w=>w.act==="cardio"&&/\b(run|running|jog|jogging|treadmill)\b/i.test(w.ex||"")&&!/sprint/i.test(w.ex||"")&&+w.dist>0&&+w.secs>0;
@@ -1472,20 +1471,12 @@ if(!$("xrt").options.length)$("xrt").innerHTML=RTY.map(t=>`<option>${t}</option>
 // run log
 $("xrcnt").textContent=R.length?R.length+" run"+(R.length===1?"":"s")+" · "+Math.round(R.reduce((a,r)=>a+r.dist,0))+" mi":"";
 const lg=$("xrlog");if(!typing(lg)){const top=(lg.querySelector(".xrl")||{}).scrollTop||0;
-lg.innerHTML=R.length?`<div class="xrl">${R.map(r=>{const d=pd(r.date),op=XRSEL===r.id;return `<button class="xrr" data-xrsel="${esc(r.id)}"><span class="xd">${d.toLocaleDateString("en-US",{weekday:"short"})}<br><b style="font-size:13px;opacity:1">${fd(r.date)}</b></span><span class="xn"><b>${esc(r.name)}</b><span class="xty" style="background:${RTC[r.rt]}">${r.rt}</span>${r.src==="strava"?' <span class="sm mut">🟠</span>':""}</span><span class="xv">${r.dist.toFixed(2)} mi<small>${hms(r.secs)} · ${hms(r.secs/r.dist)}/mi</small></span></button>`
+const RS=XRALL?R:R.slice(0,3);lg.innerHTML=R.length?`<div class="xrl">${RS.map(r=>{const d=pd(r.date),op=XRSEL===r.id;return `<button class="xrr" data-xrsel="${esc(r.id)}"><span class="xd">${d.toLocaleDateString("en-US",{weekday:"short"})}<br><b style="font-size:13px;opacity:1">${fd(r.date)}</b></span><span class="xn"><b>${esc(r.name)}</b><span class="xty" style="background:${RTC[r.rt]}">${r.rt}</span>${r.src==="strava"?' <span class="sm mut">🟠</span>':""}</span><span class="xv">${r.dist.toFixed(2)} mi<small>${hms(r.secs)} · ${hms(r.secs/r.dist)}/mi</small></span></button>`
 +(op?`<div class="xdet"><div class="row" style="gap:6px;flex-wrap:wrap">${RTY.map(t=>`<button class="tb${t===r.rt?" on":""}" data-xrty="${t}" data-xrid="${esc(r.id)}">${t}</button>`).join("")}</div>
 <div class="sm mut" style="margin-top:8px">${[r.time?"🕖 "+r.time:"",r.hr?"❤️ avg "+r.hr+(r.mhr?" · max "+r.mhr:""):"",r.elev!=null&&r.src==="strava"?"⛰️ "+r.elev+" ft":"",r.cad?"👟 "+r.cad+" spm":"",{strava:"From Strava",liftoff:"From Liftoff",manual:"Logged here"}[r.src]].filter(Boolean).join(" · ")}</div>
 ${r.sp&&r.sp.length?`<table class="xsp">${r.sp.map((p,i)=>`<tr><td>Mile ${i+1}${p.d<.95?` <span class="mut">(${p.d.toFixed(2)})</span>`:""}</td><td>${p.d>0?hms(p.s/p.d):"–"} /mi</td><td class="mut">${p.hr?"❤️ "+p.hr:""}</td><td class="mut">${p.e?(p.e>0?"+":"")+p.e+" ft":""}</td></tr>`).join("")}</table>`:""}
-${r.src==="manual"?`<button class="x sm" data-xrdel="${esc(r.id)}" style="margin-top:8px">${ARM==="xr"+r.id?"Tap again to delete":"Delete run"}</button>`:""}</div>`:"")}).join("")}</div>`
+${r.src==="manual"?`<button class="x sm" data-xrdel="${esc(r.id)}" style="margin-top:8px">${ARM==="xr"+r.id?"Tap again to delete":"Delete run"}</button>`:""}</div>`:"")}).join("")}</div>${R.length>3?`<button class="x sm" data-xrall="1" style="margin-top:8px">${XRALL?"Show less":"Show all "+R.length+" runs"}</button>`:""}`
 :`<div class="sm mut">No runs yet. Connect Strava below, import Liftoff on Health, or log one.</div>`;const l2=lg.querySelector(".xrl");if(l2)l2.scrollTop=top}
-// pace trend: runs of 1+ mi from the last 120 days, faster = higher
-{const P=R.filter(r=>r.dist>=1&&r.date>=addD(T,-119)).reverse(),el=$("xrpace");if(P.length<2){el.innerHTML=`<div class="sm mut">Shows up after 2 runs of 1+ mile.</div>`}else{
-const W=420,H=180,pl=40,pr=8,pt=12,pb=22,ps=P.map(r=>r.secs/r.dist),lo=Math.min(...ps)-10,hi=Math.max(...ps)+10,t0=pd(P[0].date),tn=Math.max(1,(pd(P[P.length-1].date)-t0)/864e5),X=d=>pl+(pd(d)-t0)/864e5/tn*(W-pl-pr),Yp=v=>pt+(v-lo)/(hi-lo)*(H-pt-pb);
-let s=`<svg viewBox="0 0 ${W} ${H}" class="rch">`;for(let k=0;k<3;k++){const v=lo+(hi-lo)*k/2;s+=`<line x1="${pl}" x2="${W-pr}" y1="${Yp(v).toFixed(1)}" y2="${Yp(v).toFixed(1)}" stroke="var(--line)"/><text x="${pl-6}" y="${(Yp(v)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--mut)">${hms(v)}</text>`}
-s+=`<polyline points="${P.map((r,i)=>X(r.date).toFixed(1)+","+Yp(ps[i]).toFixed(1)).join(" ")}" fill="none" stroke="#ff6f9f" stroke-width="2.5" stroke-linejoin="round"/>`+P.map((r,i)=>`<circle cx="${X(r.date).toFixed(1)}" cy="${Yp(ps[i]).toFixed(1)}" r="4" fill="${RTC[r.rt]}"/>`).join("");
-s+=`<text x="${pl}" y="${H-6}" font-size="10" fill="var(--mut)">${fd(P[0].date)}</text><text x="${W-pr}" y="${H-6}" text-anchor="end" font-size="10" fill="var(--mut)">${fd(P[P.length-1].date)}</text>`;
-const a=ps.slice(0,Math.ceil(ps.length/2)),b=ps.slice(Math.floor(ps.length/2)),av=x=>x.reduce((p,q)=>p+q,0)/x.length,ch=av(b)-av(a);
-el.innerHTML=s+`</svg><div class="sm mut" style="margin-top:4px">Pace per mile · dots colored by run type · ${Math.abs(ch)<3?"holding steady":ch<0?`▲ ${hms(-ch)}/mi faster lately`:`▼ ${hms(ch)}/mi slower lately`}</div>`}}
 stUI()}
 async function runSave(){const dist=parseFloat($("xrdist").value),secs=(+$("xrm").value||0)*60+(+$("xrs").value||0),date=$("xrd").value||today(),rt=$("xrt").value||"Easy";
 if(!(dist>0&&secs>0))return toast("Enter miles and time");if(date>today())return toast("That date is in the future");
@@ -1586,6 +1577,7 @@ else if(d.stc)stConnect();
 else if(d.xrsel){XRSEL=XRSEL===d.xrsel?null:d.xrsel;runTab()}
 else if(d.xrty){setPref({rtyp:{...(prefs().rtyp||{}),[d.xrid]:d.xrty}})}
 else if(d.xrdel){if(ARM!=="xr"+d.xrdel){ARM="xr"+d.xrdel;runTab();return}ARM=null;XRSEL=null;wr(()=>C.pr.doc(d.xrdel).delete());toast("Run deleted")}
+else if(d.xrall){XRALL=!XRALL;runTab()}
 else if(d.xrce){XRED=d.xrce==="1";runTab()}
 else if(d.xrcs){const n=$("xrcn").value.trim()||"Half marathon",dt=$("xrcd").value;XRED=false;setPref({race:{name:n,date:dt}});runTab()}
 else if(t.id==="xrsave")runSave();
