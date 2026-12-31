@@ -497,7 +497,7 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div id="toast"></div>
 <script>
 // App version: bump on every change. On open / return to the app, fetch the page fresh (cache:"reload" also refreshes the browser's saved copy) and reload once if it's newer
-const APPV="2026-12-28h",UPDH=!!location.hash||/[?&]code=/.test(location.search);
+const APPV="2026-12-31a",UPDH=!!location.hash||/[?&]code=/.test(location.search);
 async function updChk(){if(UPDH&&performance.now()<60000)return;try{const r=await fetch(location.pathname,{cache:"reload"}),t=await r.text(),m=t.match(/const APPV="([^"]+)"/);if(!m||m[1]===APPV)return;let k=null;try{k=sessionStorage.getItem("pige_upd")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("pige_upd",m[1])}catch(e){}
 const go=()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){setTimeout(go,5000);return}location.reload()};go()}catch(e){}}
 setTimeout(updChk,1500);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")updChk()});
@@ -521,7 +521,8 @@ let BL=[],PAIDL=[],PAIDS=new Set(),BE=false,PAYX=null;
 let MD={},GSEL=null,CM=null,CD=null;const PAL=["#a9d6c9","#ffb3cc","#f6dc8d","#cdbdf0","#ffc9a8","#a8d4f0"];
 let BKR=null,BKF=0;
 function setRules(){const c=$("srule");if(!c||typing(c))return;const P=prefs(),tg=htgt();
-c.innerHTML=`<div class="srw"><span style="flex:1"><b>😴 Sleep goal</b><small>"Hit sleep goal" checks itself at this many hours</small></span><input id="ssg" type="number" step="0.5" min="4" max="12" value="${GOAL}" style="width:74px"> h</div>
+c.innerHTML=`<div class="srw"><span style="flex:1"><b>👤 Your name</b><small>Used in the greeting</small></span><input id="snm" type="text" maxlength="30" value="${esc(myName())}" placeholder="Name" style="width:130px"></div>
+<div class="srw"><span style="flex:1"><b>😴 Sleep goal</b><small>"Hit sleep goal" checks itself at this many hours</small></span><input id="ssg" type="number" step="0.5" min="4" max="12" value="${GOAL}" style="width:74px"> h</div>
 <div class="srw"><span style="flex:1"><b>🔥 Streak grace</b><small>A streak ends after this many days in a row without it (warning a day before)</small></span><input id="sgp" type="number" step="1" min="1" max="7" value="${GAP}" style="width:74px"> d</div>
 <div class="srw" style="flex-wrap:wrap"><span style="flex:1 1 100%"><b>🍽️ Daily nutrition targets</b><small>Used by Health's nutrition card and readiness score</small></span>
 <label class="sm mut" style="flex:1">Calories<input id="stc" type="number" min="0" value="${tg.cal||""}" placeholder="kcal"></label><label class="sm mut" style="flex:1">Protein<input id="stp" type="number" min="0" value="${tg.pro||""}" placeholder="g"></label><label class="sm mut" style="flex:1">Water<input id="stw" type="number" min="0" value="${tg.water||""}" placeholder="oz"></label></div>
@@ -1374,7 +1375,7 @@ const hs=[...SESSL].sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,10);$("dhist").inne
 
 // Desktop-only greeting header (hidden on phones)
 function dhead(){const h=new Date().getHours(),n=A.filter(a=>done(a,D)).length,best=Math.max(0,...A.map(streak)),rk=A.filter(risk).length;
-$("dhi").textContent=(h<12?"Good morning":h<17?"Good afternoon":"Good evening")+", Cameron 👋";
+$("dhi").textContent=(h<12?"Good morning":h<17?"Good afternoon":"Good evening")+(myName()?", "+myName():"")+" 👋";
 $("dsub").textContent=pd(D).toLocaleString("en-US",{weekday:"long",month:"long",day:"numeric"})+(D===today()?"":" (not today)");
 $("dchip").innerHTML=`<span>✅ ${n} / ${A.length} done</span><span style="color:#ffb454">🔥 ${best} best streak</span>${rk?`<span style="color:#ff9aa8">⚠️ ${rk} at risk</span>`:""}`}
 function ring(){dhead();const n=A.filter(a=>done(a,D)).length,t=A.length,m=A.reduce((s,a)=>s+mins(a,D),0),p=t?n/t:0,L=345.6,full=t>0&&n===t,col=full?"#ffd45e":TH.ac,mf=MD[D]&&MD[D].m?FACES[MD[D].m-1]:"";
@@ -1696,7 +1697,7 @@ else if(d.thid){const h=hidT();setPref({hid:h.includes(d.thid)?h.filter(v=>v!==d
 else if(d.tch){const h=prefs().tch||[];setPref({tch:h.includes(d.tch)?h.filter(v=>v!==d.tch):[...h,d.tch]})}
 else if(d.tord){const o=VIEWS.map(v=>v[0]),i=o.indexOf(d.tord),j=i+(+d.dir);if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];setPref({ord:o})}
 else if(d.tpin){const P=pins();if(P.includes(d.tpin)){if(P.length===1)return toast("Keep at least 1 pinned tab");setPref({pin:P.filter(v=>v!==d.tpin)})}else{if(P.length>=4)return toast("Pin up to 4 tabs, unpin one first");setPref({pin:[...P,d.tpin]})}}
-else if(t.id==="srsave"){const sg=+$("ssg").value,gp=Math.round(+$("sgp").value);if(!(sg>=4&&sg<=12))return toast("Sleep goal: 4 to 12 hours");if(!(gp>=1&&gp<=7))return toast("Streak grace: 1 to 7 days");setPref({sgoal:sg,gap:gp,htgt:{cal:+$("stc").value||0,pro:+$("stp").value||0,water:+$("stw").value||0}});toast("Rules saved")}
+else if(t.id==="srsave"){const sg=+$("ssg").value,gp=Math.round(+$("sgp").value);if(!(sg>=4&&sg<=12))return toast("Sleep goal: 4 to 12 hours");if(!(gp>=1&&gp<=7))return toast("Streak grace: 1 to 7 days");setPref({name:$("snm").value.trim(),sgoal:sg,gap:gp,htgt:{cal:+$("stc").value||0,pro:+$("stp").value||0,water:+$("stw").value||0}});toast("Rules saved")}
 else if(t.id==="skey")hkKey();
 else if(t.id==="sbk")backup();
 else if(t.id==="srs"){if(ARM!=="restore"){ARM="restore";render();return}ARM=null;render();$("rsf").click()}
@@ -1916,7 +1917,8 @@ else if(d.mgoal)wr(()=>C.goal.doc(d.mgoal).update({manual:parseFloat(t.value)||0
 // .doc(id).set/update/delete and .onSnapshot(cb); cb gets {docs:[{id,data()}], fresh}.
 // `fresh` is false while showing cached data that hasn't been confirmed by the server yet.
 document.addEventListener("keydown",e=>{if(WR){if(e.key==="Escape")wrapClose();else if(e.key==="ArrowRight"||e.key===" ")wrapNav(1);else if(e.key==="ArrowLeft")wrapNav(-1);return}if(e.key==="Enter"&&e.target.id==="bks"){e.preventDefault();bkSearch()}if(e.key==="Enter"&&e.target.id==="fms"){e.preventDefault();fmSearch()}});
-function startApp(col,email){
+let UID="";const OWNER="RWBGSrZC5jVHXASmoC0L3MxrUIb2",myName=()=>{const n=prefs().name;return n!=null?n:UID===OWNER?"Cameron":""};
+function startApp(col,email,uid){UID=uid||"";
 $("who").textContent=email?"Signed in as "+email:"";
 Object.keys(PATH).forEach(k=>C[k]=col(PATH[k]));
 const by=(a,b)=>(a.o||0)-(b.o||0),docs=s=>s.docs.map(d=>({id:d.id,...d.data()}));
@@ -1980,6 +1982,6 @@ $("asin").onclick=()=>{const[e,p]=creds();$("aerr").textContent="Signing in…";
 $("arst").onclick=()=>{const[e]=creds();if(!e)return $("aerr").textContent="Enter your email first.";au.sendPasswordResetEmail(auth,e).then(()=>$("aerr").textContent="Reset email sent.").catch(err)};
 $("ap").addEventListener("keydown",e=>{if(e.key==="Enter")$("asin").click()});
 au.onAuthStateChanged(auth,u=>{
-  if(u){if(!started){started=true;startApp(col(u.uid),u.email)}}
+  if(u){if(!started){started=true;startApp(col(u.uid),u.email,u.uid)}}
   else{$("msg").hidden=true;$("app").hidden=true;$("auth").hidden=false}});
 </script></body></html>
