@@ -213,5 +213,9 @@ XP, levels, skills, quick-log chips and duration scaling, PR progress graphs (ex
 - **Desktop column balancing** (`balView`, runs after every render via `balSoon`; views in `BALV`: calv, books, film, health, trends, bills, fin): each `.col`'s children are grouped into blocks (a `.hd` plus the cards after it; elements between two `.cols`, like Health's "🏆 PERSONAL RECORDS" title, lead the next block). On desktop all blocks of a tab are re-flowed in reading order into the first `.cols` pair, split where the two columns come out closest in height (other `.cols` wrappers are hidden), so there are no big empty gaps between cards. The split is only recalculated for ~2.5 s after opening a tab (data loading) or after a window resize (`BALK`/`BALU`); after that the layout stays put, so tapping things that grow a card (e.g. a muscle's details) never shuffles cards between columns. Skips while the user is typing; phones (and switching back to phone width) restore the original DOM order (`BALO` snapshot, `balRestore`). Drums is excluded (its desktop layout uses `dhPlace`); its Rudiments card scrolls inside on desktop instead
 - Delete buttons use an `ARM` variable for tap-twice confirmation; ids are prefixed per kind (`a`, `g`, `p`, `c`, `q`)
 
+## Second user (planned: separate accounts + shared household space, "option 3")
+- Each account keeps its own data under `users/<uid>`. Shared tabs (to be decided, e.g. Calendar / Bills / Networth) will live in a separate shared space both can edit
+- **Never shared** (user's rule): Strava (`strun`, `sync/strava`, Strava PRs), Liftoff (`wo`, Liftoff PRs), and the rest of Health / Running stay personal. `strava.mjs` only syncs the owner's account
+
 ## Ideas not built
 Nutrition tracking, a PIN for Finance, logging a run on the PRs page also checking off "Run" on the dashboard.
