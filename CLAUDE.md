@@ -53,13 +53,16 @@ Firebase JS SDK (v10.12.2, loaded from gstatic) in the module script at the bott
 | `rudl` | `d<uid>` | `rud` (index in `RUDS`, PAS 40), `bpm`, `date`, `ts` |
 | `song` | `s<uid>` | `title`, `artist`, `status` (learning/solid/…; `SGNEXT` cycles), `notes`, `o` |
 | `sess` | `x<uid>` | `date`, `mins`, `blocks`, optional `note`, `ts` (drum practice sessions) |
+| `gsk` | `g<uid>` | guitar skill logs: `sk` (skill key), `v` (changes/min or BPM), `date`, `ts` |
+| `gsong` | `s<uid>` | guitar songs: `title`, `artist`, `status`, `tune`, `capo`, `notes`, `o` |
+| `gsess` | `x<uid>` | guitar practice sessions (same fields as `sess`) |
 | `film` | `f<uid>` | `title`, `kind:"movie"|"tv"|"song"|"album"`, music: `artist`, `album` (songs), optional `mb` (MusicBrainz id) / `sp` (Spotify track URI), `year`, `poster` (URL), `genres` (array), `status:"seen"|"want"`, `score` (1–10), `review`, `added`, `seen` (date first scored), `rated` + `rts` (date / ms of the latest scoring; set by every Save and by imports), `src` ("wiki"/"tvmaze"/"mb"/"spotify"/"manual"), optional `wd` (Wikidata id), `o` |
 | `wo` | `w<date>_<exercise-slug>` | Liftoff workouts, one doc per exercise per day: `date`, `ex`, `sets`, `w` (best set lbs), `reps` (of best set), `vol`, `src:"liftoff"` (re-importing overwrites) |
 | `strun` | `s<stravaActivityId>` | Strava runs (Run/TrailRun/VirtualRun), written by `strava.mjs`: `date`, `time` (local HH:MM), `name`, `dist` (mi), `secs` (moving), `el` (elapsed s), `elev` (ft), `sport`, `wt` (Strava workout_type: 0 default, 1 race, 2 long, 3 workout), optional `hr`, `mhr`, `cad`, `sp` (mile splits `[{d mi, s secs, e ft, hr}]`), `src:"strava"` |
 | `diet` | `<date>` | `cal`, `pro` (g), `water` (oz); from Apple Health sync or typed |
 | `res` | `n<uid>` | resolutions: `name`, `em` (emoji), `y` (year), `k` (data link: manual/books/pages/gym/bjj/miles/lift/habit/habith/weight/nw/sgoal/debt), `ref` (lift key / act id / goal id for lift, habit, habith, sgoal), `target`, `unit` (manual only), `why`, `o` |
 | `rent` | `l<uid>` | manual resolution progress: `res`, `date`, `amt`, optional `note`, `ts` |
-| `cfg` | `prefs` | `appn` (app name after "Life of"), `icon` (pig/peanut), `name` (greeting name), `pin` (4 pinned phone tabs), `hid` (hidden tabs), `ord` (tab order), `tch` (hidden Today cards), `sgoal` (sleep goal h), `gap` (streak grace days), `htgt` ({cal, pro, water} daily targets), `prk` (kept PR lift keys), `prk2` (prk migrated), `mmap` ({exercise lowercase: [muscles]} user tags; [] = not a lift), `hol` (show US holidays), `blocks` (drum session blocks), `ffix1` (film repair done), `evclean` (old events collection deleted), `stcid` (Strava Client ID, public), `race` ({name, date} for the Running tab), `rtyp` ({runId: Easy/Long/Tempo/Intervals/Race}) |
+| `cfg` | `prefs` | `appn` (app name after "Life of"), `icon` (pig/peanut), `name` (greeting name), `pin` (4 pinned phone tabs), `hid` (hidden tabs), `ord` (tab order), `tch` (hidden Today cards), `sgoal` (sleep goal h), `gap` (streak grace days), `htgt` ({cal, pro, water} daily targets), `prk` (kept PR lift keys), `prk2` (prk migrated), `mmap` ({exercise lowercase: [muscles]} user tags; [] = not a lift), `hol` (show US holidays), `blocks` (drum session blocks), `gblocks` (guitar session blocks), `gact` (Guitar habit added), `ffix1` (film repair done), `evclean` (old events collection deleted), `stcid` (Strava Client ID, public), `race` ({name, date} for the Running tab), `rtyp` ({runId: Easy/Long/Tempo/Intervals/Race}) |
 
 The old `events` collection from the XP version is deleted once on load (flag `cfg/prefs.evclean`). The app seeds defaults once, when `grp`, `act`, `cfg` are all empty: Fitness (Run, Lift), Practice (Drums, Songwriting, Intentional Game), Learning (Reading), Vitality (Creatine, Water goal, Hit sleep goal), Work (empty). "Hit sleep goal" has `auto:"sleep"`. Creatine and Water goal have `nt:true`.
 
@@ -70,7 +73,7 @@ The old `events` collection from the XP version is deleted once on load (flag `c
 - Manual test: Actions → Streak reminders → Run workflow (force = sends a test notification even if nothing is at risk)
 - A keep-alive step re-enables the workflow each run so GitHub doesn't pause it after 60 days
 
-## Views (`#bnav`: Today, Health, 🏃 Running (`run`), 🏁 <year> (`res`), Calendar, Books, Ratings, Drums, Trends, Bills, Networth, ⚙️ Settings (`set`); `VIEW` holds the current one)
+## Views (`#bnav`: Today, Health, 🏃 Running (`run`), 🏁 <year> (`res`), Calendar, Books, Ratings, Drums, 🎸 Guitar (`guitar`), Trends, Bills, Networth, ⚙️ Settings (`set`); `VIEW` holds the current one)
 Phone tab bar = 4 pinned tabs (`cfg/prefs.pin`, default `PIN0` Today/Calendar/Bills/Books) + "••• More" (`#bmore`) opening a sheet (`#msheet`) with the rest; "Edit" in the sheet picks pins (max 4). Unpinned buttons get `.unp` (hidden on phones). Desktop sidebar shows all tabs.
 The "LIFE OF PIGE" header shows only on Today; other tabs have a page title (`.pg`). Footer (signed in as, Back up, Restore, Sign out) sits under every tab.
 
@@ -141,6 +144,11 @@ The "LIFE OF PIGE" header shows only on Today; other tabs have a page title (`.p
 **Drums** (view id `drums`)
 - Practice session timer with editable blocks (`cfg/prefs.blocks`, default `BLK0`), start/pause/next/end; state kept in localStorage `pige_sess`; saving writes `sess` and adds minutes to the Drums habit
 - Rudiment of the day (`rodIdx`: least-practiced, counting logs before today), log clean BPM; all 40 PAS rudiments in 4 groups with 👑 best BPM and history. Songs grouped by status with notes. Session history (`#dhw`) sits under Songs on desktop and under Rudiments on phones (moved by `dhPlace` with a matchMedia check)
+
+**🎸 Guitar** (view id `guitar`, after Drums; the user is intermediate, plays acoustic + electric)
+- Practice session timer: the same timer as Drums (`sessCard(k)`, k "d"/"g"; `SESS.k`; one session at a time, the other tab shows "A Guitar/Drums session is running · Open ›"; ids `gstime`/`gsnote` on Guitar). Blocks `cfg/prefs.gblocks` (default `GBLK0`: Warm-up 5, Skill of the day 15, Songs 20), edited with "Edit blocks" (`SEDK` = which tab). Saving writes `gsess` and adds the minutes to the "Guitar" habit (`logTime(/guitar/i)`); `gActAdd` creates that habit once under Practice (else the first group) the first time the tab opens (flag `cfg/prefs.gact`)
+- Skills (`GSKS` / `GSKL`, key `c:`/`s:`/`t:` + slug): Chords (`GCH`, 20 intermediate shapes with a fretboard diagram `chordSvg`, frets low E → high e, -1 muted, base fret label when up the neck) logged as clean changes per minute; Scales (`GSC`, pentatonic boxes 1–5, blues, major, modes…) and Techniques (`GTE`, picking, legato, bends, strumming…) logged as clean BPM. Skill of the day (`gsodIdx`, least practiced, picked by date), 👑 best and history per skill (tap a row, `GSO`)
+- Songs: own list `gsong` (status like Drums' `SGST`/`SGNEXT`, plus tuning `tune` and `capo`), form `#gsgform`; delete two taps (ARM `gs<id>`). Session history `#ghist`. Ratings song detail has "🎸 Learn on guitar" (`data-fgtr`) next to "🥁 Learn on drums"
 
 **Calendar** (view id `calv`)
 - Month grid (`#ecg`, `EM` = shown month, `ESEL` = selected day) with up to 3 category-colored dots per day; ‹ Today › navigation; tap a day to list its events below with "+ Add on this day". Right column (desktop) / below (phone): "Upcoming · next 14 days" grouped by day
