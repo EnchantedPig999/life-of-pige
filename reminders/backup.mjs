@@ -31,10 +31,15 @@ const ids = []; let pt = "";
 do { const j = await (await fetch(`${API}${DOC}:listCollectionIds`, { method: "POST", headers: { ...H, "content-type": "application/json" }, body: JSON.stringify({ pageSize: 100, ...(pt ? { pageToken: pt } : {}) }) })).json();
   if (j.error) throw new Error(j.error.message); ids.push(...(j.collectionIds || [])); pt = j.nextPageToken || ""; } while (pt);
 
+// Shared household space (homes/pige): once it's set up, Bills / Networth / shared Calendar are read from there instead of the old personal copies
+const HDOC = DOC.replace(/users\/[^/]+$/, "homes/pige"), SHR = ["bill", "paid", "acct", "bal", "goal", "ev"];
+const HOME = (await fetch(`${API}${HDOC}/cfg/mig`, { headers: H })).ok;
+if (HOME) SHR.forEach(c => { if (!ids.includes(c)) ids.push(c) });
+console.log(HOME ? "Shared household space: on" : "Shared household space: not set up");
 const data = {}; let total = 0;
 for (const col of ids.filter(c => !SKIP.has(c)).sort()) {
-  const out = []; let page = "";
-  do { const j = await (await fetch(`${API}${DOC}/${col}?pageSize=300${page ? "&pageToken=" + page : ""}`, { headers: H })).json();
+  const out = []; let page = "", base = HOME && SHR.includes(col) ? HDOC : DOC;
+  do { const j = await (await fetch(`${API}${base}/${col}?pageSize=300${page ? "&pageToken=" + page : ""}`, { headers: H })).json();
     if (j.error) throw new Error(col + ": " + j.error.message);
     (j.documents || []).forEach(d => out.push({ id: d.name.split("/").pop(), ...Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, val(v)])) })); page = j.nextPageToken || "";
   } while (page);

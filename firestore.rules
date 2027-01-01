@@ -1,11 +1,16 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Only the owner's account can read or write. Everyone else is refused.
+    // Each person's own data: only that person (and only these two accounts)
     match /users/{uid}/{document=**} {
       allow read, write: if request.auth != null
         && request.auth.uid == uid
-        && uid == 'RWBGSrZC5jVHXASmoC0L3MxrUIb2';
+        && uid in ['RWBGSrZC5jVHXASmoC0L3MxrUIb2', 'G2nMmObvemcDgFJrrLJTDtUvxh03'];
+    }
+    // Shared household space (Bills, Networth, shared Calendar): both accounts
+    match /homes/pige/{document=**} {
+      allow read, write: if request.auth != null
+        && request.auth.uid in ['RWBGSrZC5jVHXASmoC0L3MxrUIb2', 'G2nMmObvemcDgFJrrLJTDtUvxh03'];
     }
   }
 }

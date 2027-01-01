@@ -37,10 +37,13 @@ const H = { authorization: "Bearer " + TOKEN };
 // ---- Firestore REST helpers ----
 const val = v => v == null ? null : "stringValue" in v ? v.stringValue : "integerValue" in v ? Number(v.integerValue) : "doubleValue" in v ? v.doubleValue : "booleanValue" in v ? v.booleanValue : null;
 const flat = d => { const o = { id: d.name.split("/").pop() }; for (const [k, v] of Object.entries(d.fields || {})) o[k] = val(v); return o; };
+// Shared household space: once the app has copied the data in (homes/pige/cfg/mig), bills / paid / ev come from there; private events are "evp"
+const HBASE = BASE.replace(/users\/[^/]+$/, "homes/pige"), SHR = new Set(["bill", "paid", "acct", "bal", "goal", "ev"]);
+let HOME = false;
 async function list(col) {
   const out = []; let page = "";
   do {
-    const r = await fetch(`${BASE}/${col}?pageSize=300${page ? "&pageToken=" + page : ""}`, { headers: H });
+    const r = await fetch(`${HOME && SHR.has(col) ? HBASE : BASE}/${col}?pageSize=300${page ? "&pageToken=" + page : ""}`, { headers: H });
     const j = await r.json(); if (j.error) throw new Error(col + ": " + j.error.message);
     (j.documents || []).forEach(d => out.push(flat(d))); page = j.nextPageToken || "";
   } while (page);
@@ -52,6 +55,7 @@ async function patch(col, id, fields) {
   await fetch(`${BASE}/${col}/${id}?${mask}`, { method: "PATCH", headers: { ...H, "content-type": "application/json" }, body: JSON.stringify({ fields: f }) });
 }
 
+HOME = (await fetch(`${HBASE}/cfg/mig`, { headers: H })).ok;
 const push = (await list("push")).find(d => d.id === "main");
 if (!push || !push.on || !push.sub) { console.log("Reminders are off."); process.exit(0); }
 
@@ -123,7 +127,7 @@ const msgs = [];
 if (RDY) msgs.push({ title: `☀️ Readiness ${HS.rdySc} · ${HS.rdyLab}`, body: HS.rdyWhy || "Tap to see your morning briefing.", url: SITE, tag: "ready" });
 // ---- Today's events (same repeat rules as the app's evOn; keep in sync) ----
 if (MORN) {
-  const evs = await list("ev"), dd = TODAY.slice(8) * 1, mm = TODAY.slice(5, 7) * 1, yy = TODAY.slice(0, 4) * 1;
+  const evs = [...await list("ev"), ...(HOME ? await list("evp") : [])], dd = TODAY.slice(8) * 1, mm = TODAY.slice(5, 7) * 1, yy = TODAY.slice(0, 4) * 1;
   const evOn = e => { if (!e.date || TODAY < e.date) return false; const n = diff(TODAY, e.date), ed = e.date.slice(8) * 1, em = e.date.slice(5, 7) * 1;
     return e.rep === "weekly" ? n % 7 === 0 : e.rep === "biweekly" ? n % 14 === 0 : e.rep === "monthly" ? dd === Math.min(ed, dim(yy, mm)) : e.rep === "yearly" ? mm === em && dd === Math.min(ed, dim(yy, mm)) : n === 0; };
   const t12 = t => { const [h, m] = t.split(":").map(Number); return (h % 12 || 12) + ":" + String(m).padStart(2, "0") + (h < 12 ? " AM" : " PM") };
