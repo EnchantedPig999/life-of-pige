@@ -8,9 +8,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Life of Pige">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" href="icon-180.png">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png" id="lati">
+<link rel="icon" type="image/png" href="icon-180.png" id="lfav">
+<link rel="manifest" href="manifest.webmanifest" id="lman">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Outfit:wght@400;500;600;700&display=swap">
 <style>
 :root{--bg:#0d0810;--card:rgba(36,20,32,.72);--tx:#fbeff4;--mut:#b8909f;--line:rgba(255,160,200,.16);--ac:#ff6f9f;--ac2:#c48bff;--cardg:linear-gradient(160deg,rgba(62,30,54,.80),rgba(26,14,26,.80));--cardb:rgba(255,170,210,.14);--acg:linear-gradient(135deg,#ff92b8,#ff6f9f 50%,#e0477e);--acs:rgba(255,111,159,.8);--ttl:linear-gradient(90deg,#ff8ab3,#ffb07c 50%,#c48bff);--barg:linear-gradient(90deg,#ff6f9f,#ff9ab8 60%,#c48bff);--navg:linear-gradient(180deg,rgba(40,20,36,.94),rgba(22,12,20,.94));--sideg:linear-gradient(180deg,#1c0e19,#120a11);--navon:linear-gradient(90deg,rgba(255,111,159,.24),rgba(196,139,255,.10));--pgb:radial-gradient(900px 520px at 8% -12%,rgba(255,111,159,.26) 0%,transparent 62%),radial-gradient(760px 520px at 100% 4%,rgba(150,90,255,.20) 0%,transparent 62%),radial-gradient(900px 640px at 50% 112%,rgba(255,150,90,.12) 0%,transparent 60%);--fn:'Sora';--fh:'Sora';--fb:'Outfit';--rc:12px;--rt:20px;--ttx:#1a0d14;--sheen:linear-gradient(140deg,rgba(255,255,255,.45) 0%,rgba(255,255,255,0) 52%,rgba(70,0,50,.16) 100%);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -210,6 +210,7 @@ html[data-th="term"]{--bg:#030803;--card:rgba(7,18,7,.92);--tx:#b6ffb0;--mut:#4f
 html[data-th="term"] .title{text-shadow:0 0 12px rgba(57,255,20,.6);font-size:30px} html[data-th="term"] h3{font-size:15px;letter-spacing:2px} html[data-th="term"] .pg{font-size:26px} html[data-th="term"] .t b{font-size:30px!important}
 html[data-th="ember"]{--bg:#120c0a;--card:rgba(30,21,18,.8);--tx:#fff1e6;--mut:#c39a85;--line:rgba(255,122,26,.18);--ac:#ff7a1a;--ac2:#e63946;--cardg:linear-gradient(160deg,rgba(46,29,23,.86),rgba(20,13,11,.86));--cardb:rgba(255,122,26,.2);--acg:linear-gradient(135deg,#ffd166,#ff7a1a 50%,#e63946);--acs:rgba(255,122,26,.6);--ttl:linear-gradient(90deg,#e63946,#ff7a1a,#ffd166);--barg:linear-gradient(90deg,#e63946,#ff7a1a,#ffd166);--navg:linear-gradient(180deg,rgba(32,21,17,.95),rgba(18,12,10,.95));--sideg:linear-gradient(180deg,#1e1411,#120c0a);--navon:linear-gradient(90deg,rgba(255,122,26,.24),rgba(230,57,70,.08));--pgb:radial-gradient(800px 460px at 100% -10%,rgba(255,122,26,.26),transparent 62%),radial-gradient(600px 400px at 0% 100%,rgba(230,57,70,.18),transparent 60%);--fn:'Sora';--fh:'Bebas Neue';--fb:'Outfit';--rc:14px;--rt:20px;--ttx:#2a1408;--sheen:linear-gradient(140deg,rgba(255,255,255,.45) 0%,rgba(255,255,255,0) 52%,rgba(70,0,50,.16) 100%)}
 html[data-th="ember"] .title{font-size:32px;letter-spacing:6px;font-weight:400} html[data-th="ember"] h3{font-size:15px;letter-spacing:3px;font-weight:400} html[data-th="ember"] .pg{font-size:28px;letter-spacing:3px}
+.sicb{all:unset;cursor:pointer;border-radius:14px;padding:3px;border:2px solid transparent;line-height:0}.sicb.on{border-color:var(--ac)}.sicb img{width:46px;height:46px;border-radius:11px;display:block}
 .srw{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}.srw:first-child,.lab+.srw{border-top:0}.srw small{display:block;color:var(--mut);font-size:12px;line-height:1.35}.srw input{margin-top:4px}.srw label input{display:block;width:100%;box-sizing:border-box}.tog{all:unset;cursor:pointer;flex:0 0 auto;width:42px;height:24px;border-radius:99px;background:rgba(255,255,255,.14);position:relative;transition:.15s}.tog i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s}.tog.on{background:var(--acg)}.tog.on i{left:21px}.tog.fix{opacity:.4;cursor:default}.tog[disabled]{opacity:.35;cursor:default}.pinon{background:var(--acg)!important;border-color:transparent!important}
 .thg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.thb{all:unset;box-sizing:border-box;cursor:pointer;border-radius:16px;padding:12px;border:2px solid transparent;display:block;min-width:0}.thb.on{border-color:var(--ac)}.thb b{display:block;font-size:17px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.thb small{display:block;font-size:11px;opacity:.7;line-height:1.35;min-height:30px}.thb .tsw{display:flex;gap:4px;margin:8px 0 6px}.thb .tsw i{flex:1;height:22px;border-radius:5px}.thb .tbar{height:6px;border-radius:99px;margin-top:4px}@media (min-width:1000px){.thg{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
 /* ---------- Desktop only (phones never match this) ---------- */
@@ -497,7 +498,7 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div id="toast"></div>
 <script>
 // App version: bump on every change. On open / return to the app, fetch the page fresh (cache:"reload" also refreshes the browser's saved copy) and reload once if it's newer
-const APPV="2026-12-31b",UPDH=!!location.hash||/[?&]code=/.test(location.search);
+const APPV="2027-01-01a",UPDH=!!location.hash||/[?&]code=/.test(location.search);
 async function updChk(){if(UPDH&&performance.now()<60000)return;try{const r=await fetch(location.pathname,{cache:"reload"}),t=await r.text(),m=t.match(/const APPV="([^"]+)"/);if(!m||m[1]===APPV)return;let k=null;try{k=sessionStorage.getItem("pige_upd")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("pige_upd",m[1])}catch(e){}
 const go=()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){setTimeout(go,5000);return}location.reload()};go()}catch(e){}}
 setTimeout(updChk,1500);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")updChk()});
@@ -522,6 +523,7 @@ let MD={},GSEL=null,CM=null,CD=null;const PAL=["#a9d6c9","#ffb3cc","#f6dc8d","#c
 let BKR=null,BKF=0;
 function setRules(){const c=$("srule");if(!c||typing(c))return;const P=prefs(),tg=htgt();
 c.innerHTML=`<div class="srw"><span style="flex:1"><b>🐷 App name</b><small>Shown in the header and browser tab</small></span><span class="sm mut">Life of</span><input id="sapn" type="text" maxlength="16" value="${esc(appN())}" placeholder="Pige" style="width:110px"></div>
+<div class="srw"><span style="flex:1"><b>🖼️ App icon</b><small>Set before "Add to Home Screen"</small></span>${Object.entries(ICONS).map(([k,v])=>`<button class="sicb${icK()===k?" on":""}" data-sic="${k}" title="${v[0]}"><img src="${v[1]}" alt="${v[0]}"></button>`).join("")}</div>
 <div class="srw"><span style="flex:1"><b>👤 Your name</b><small>Used in the greeting</small></span><input id="snm" type="text" maxlength="30" value="${esc(myName())}" placeholder="Name" style="width:130px"></div>
 <div class="srw"><span style="flex:1"><b>😴 Sleep goal</b><small>"Hit sleep goal" checks itself at this many hours</small></span><input id="ssg" type="number" step="0.5" min="4" max="12" value="${GOAL}" style="width:74px"> h</div>
 <div class="srw"><span style="flex:1"><b>🔥 Streak grace</b><small>A streak ends after this many days in a row without it (warning a day before)</small></span><input id="sgp" type="number" step="1" min="1" max="7" value="${GAP}" style="width:74px"> d</div>
@@ -1698,6 +1700,7 @@ else if(d.thid){const h=hidT();setPref({hid:h.includes(d.thid)?h.filter(v=>v!==d
 else if(d.tch){const h=prefs().tch||[];setPref({tch:h.includes(d.tch)?h.filter(v=>v!==d.tch):[...h,d.tch]})}
 else if(d.tord){const o=VIEWS.map(v=>v[0]),i=o.indexOf(d.tord),j=i+(+d.dir);if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];setPref({ord:o})}
 else if(d.tpin){const P=pins();if(P.includes(d.tpin)){if(P.length===1)return toast("Keep at least 1 pinned tab");setPref({pin:P.filter(v=>v!==d.tpin)})}else{if(P.length>=4)return toast("Pin up to 4 tabs, unpin one first");setPref({pin:[...P,d.tpin]})}}
+else if(d.sic){setPref({icon:d.sic});toast("Icon set · now Share → Add to Home Screen")}
 else if(t.id==="srsave"){const sg=+$("ssg").value,gp=Math.round(+$("sgp").value);if(!(sg>=4&&sg<=12))return toast("Sleep goal: 4 to 12 hours");if(!(gp>=1&&gp<=7))return toast("Streak grace: 1 to 7 days");setPref({appn:$("sapn").value.trim(),name:$("snm").value.trim(),sgoal:sg,gap:gp,htgt:{cal:+$("stc").value||0,pro:+$("stp").value||0,water:+$("stw").value||0}});toast("Rules saved")}
 else if(t.id==="skey")hkKey();
 else if(t.id==="sbk")backup();
@@ -1919,7 +1922,11 @@ else if(d.mgoal)wr(()=>C.goal.doc(d.mgoal).update({manual:parseFloat(t.value)||0
 // `fresh` is false while showing cached data that hasn't been confirmed by the server yet.
 document.addEventListener("keydown",e=>{if(WR){if(e.key==="Escape")wrapClose();else if(e.key==="ArrowRight"||e.key===" ")wrapNav(1);else if(e.key==="ArrowLeft")wrapNav(-1);return}if(e.key==="Enter"&&e.target.id==="bks"){e.preventDefault();bkSearch()}if(e.key==="Enter"&&e.target.id==="fms"){e.preventDefault();fmSearch()}});
 let UID="";const OWNER="RWBGSrZC5jVHXASmoC0L3MxrUIb2",appN=()=>(prefs().appn||"").trim()||"Pige",myName=()=>{const n=prefs().name;return n!=null?n:UID===OWNER?"Cameron":""};
-function brandUI(){const n="Life of "+appN(),u=n.toUpperCase();$("brt").textContent=u;$("bnav").dataset.brand=u;document.title=n;const m=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(m)m.content=n}
+// App icon per account (cfg/prefs.icon): the iPhone copies the apple-touch-icon / manifest when "Add to Home Screen" is tapped, so these links follow the signed-in account's pick
+const ICONS={pig:["🐷 Pig","icon-180.png","icon-512.png"],peanut:["🥜 Peanut","icon-peanut-180.png","icon-peanut-512.png"]},icK=()=>ICONS[prefs().icon]?prefs().icon:"pig";let BRK="";
+function brandUI(){const n="Life of "+appN(),u=n.toUpperCase();$("brt").textContent=u;$("bnav").dataset.brand=u;document.title=n;const m=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(m)m.content=n;
+const ic=ICONS[icK()],k=n+"|"+icK();if(k===BRK)return;BRK=k;$("lati").href=ic[1];$("lfav").href=ic[1];
+const abs=f=>new URL(f,location.href).href;$("lman").href="data:application/manifest+json,"+encodeURIComponent(JSON.stringify({name:n,short_name:n,start_url:abs("./"),scope:abs("./"),display:"standalone",background_color:"#0d0810",theme_color:"#0d0810",icons:[{src:abs(ic[1]),sizes:"180x180",type:"image/png"},{src:abs(ic[2]),sizes:"512x512",type:"image/png"}]}))}
 function startApp(col,email,uid){UID=uid||"";
 $("who").textContent=email?"Signed in as "+email:"";
 Object.keys(PATH).forEach(k=>C[k]=col(PATH[k]));
