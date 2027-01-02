@@ -517,7 +517,7 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div id="toast"></div>
 <script>
 // App version: bump on every change. On open / return to the app, fetch the page fresh (cache:"reload" also refreshes the browser's saved copy) and reload once if it's newer
-const APPV="2027-01-02b",UPDH=!!location.hash||/[?&]code=/.test(location.search);
+const APPV="2027-01-02c",UPDH=!!location.hash||/[?&]code=/.test(location.search);
 async function updChk(){if(UPDH&&performance.now()<60000)return;try{const r=await fetch(location.pathname,{cache:"reload"}),t=await r.text(),m=t.match(/const APPV="([^"]+)"/);if(!m||m[1]===APPV)return;let k=null;try{k=sessionStorage.getItem("pige_upd")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("pige_upd",m[1])}catch(e){}
 const go=()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){setTimeout(go,5000);return}location.reload()};go()}catch(e){}}
 setTimeout(updChk,1500);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")updChk()});
@@ -1188,7 +1188,7 @@ const EXM=[[/crunch|sit[- ]?up|leg raise|knee raise|hollow|v[- ]?up|dragon flag|
 [/pull[- ]?up|chin[- ]?up|pull ?down|muscle[- ]?up|\blat\b/,{lats:1,biceps:.5}],[/row/,{lats:1,traps:.5,biceps:.5}],[/curl/,{biceps:1,forearms:.5}],
 [/russian twist|side plank|wood ?chop|oblique/,{obliques:1,abs:.5}],[/crunch|sit[- ]?up|plank|leg raise|knee raise|\babs?\b|hollow|v[- ]?up|dragon flag|l[- ]?sit|toes to bar|rollout|mountain climber/,{abs:1}]];
 // non-lifting activities from Liftoff: shown on the lift calendar, never on the body map. "skip" ones aren't imported
-const ACTK=[["bjj",/jiu ?jitsu|\bbjj\b|grappling|wrestling|judo|muay thai|boxing|kickboxing|\bmma\b/],["cardio",/^(walk(ing)?|run(ning)?|hik(e|ing)|sprints?|jog(ging)?|cycling|biking|bike ride|swim(ming)?|rowing( machine)?|elliptical|stair ?master|treadmill)$/],["sport",/golf|pickleball|football|basketball|tennis|soccer|volleyball|baseball|hockey|softball|racquet|badminton|frisbee|climb/],["skip",/drum|yoga|pose|stretch|meditat|foam roll/]];
+const ACTK=[["bjj",/jiu ?jitsu|\bbjj\b|grappling|wrestling|judo|muay thai|boxing|kickboxing|\bmma\b/],["cardio",/^(walk(ing)?|run(ning)?|hik(e|ing)|sprints?|jog(ging)?|cycling|biking|bike ride|swim(ming)?|rowing( machine)?|elliptical|stair ?master|treadmill)$/],["rugby",/rugby/],["sport",/golf|pickleball|football|basketball|tennis|soccer|volleyball|baseball|hockey|softball|racquet|badminton|frisbee|climb/],["skip",/drum|yoga|pose|stretch|meditat|foam roll/]];
 const actOf=ex=>{const k=(ex||"").toLowerCase();const m=ACTK.find(x=>x[1].test(k));return m?m[0]:null};
 const musOf=ex=>{if(actOf(ex))return null;const k=(ex||"").toLowerCase().trim(),mm=(prefs().mmap||{})[k];if(Array.isArray(mm)){const o={};mm.forEach(m=>o[m]=1);return o}for(const[r,o]of EXM)if(r.test(k))return o;return null};
 const htgt=()=>prefs().htgt||{};
@@ -1282,7 +1282,7 @@ const HKDONE=new Set();function hkQueue(docs){docs.filter(d=>/^hk/.test(d.id)).f
 (async()=>{try{if(o.q)await hkApply(new URLSearchParams(String(o.q).replace(/^[#&?]*(hk&?)?/,"")),T0);await C.sync.doc(d.id).delete()}catch(e){HKDONE.delete(k)}})()})}
 async function hkKey(){const t=FB.key&&FB.key();if(!t){toast("Couldn’t get the sync key");return}try{await navigator.clipboard.writeText(t);toast("🔑 Sync key copied. Paste it into the Shortcut; don't share it.")}catch(e){prompt("Copy your sync key:",t)}}
 // Lift calendar: one square per day; hue = split trained (most sets), brightness = total sets
-const SPC={Push:"#ff6f9f",Pull:"#7fb2ff",Legs:"#7be0b5",Core:"#f6dc8d",Mixed:"#cdbdf0","Jiu Jitsu":"#ffb454",Cardio:"#4fd1c5",Sports:"#8ea3c7"},ACTN={bjj:"Jiu Jitsu",cardio:"Cardio",sport:"Sports"};
+const SPC={Push:"#ff6f9f",Pull:"#7fb2ff",Legs:"#7be0b5",Core:"#f6dc8d",Mixed:"#cdbdf0","Jiu Jitsu":"#ffb454",Cardio:"#4fd1c5",Sports:"#8ea3c7",Rugby:"#c97b4a"},ACTN={bjj:"Jiu Jitsu",cardio:"Cardio",sport:"Sports",rugby:"Rugby"};
 function liftDays(){const D={};WO.forEach(w=>{const d=D[w.date]||(D[w.date]={sets:0,vol:0,g:{},ex:[],acts:[]});if(w.act){d.acts.push(w);return}d.sets+=w.sets||1;d.vol+=w.vol||0;d.ex.push(w);const mm=musOf(w.ex);
 if(mm){const tot=Object.values(mm).reduce((a,b)=>a+b,0);Object.entries(mm).forEach(([m,f])=>{const g=(HGRP.find(x=>x[1].includes(m))||["Mixed"])[0];d.g[g]=(d.g[g]||0)+(w.sets||1)*f/tot})}});
 Object.values(D).forEach(d=>{const e=Object.entries(d.g).sort((a,b)=>b[1]-a[1]),t=e.reduce((a,x)=>a+x[1],0);d.split=d.sets?(e.length&&e[0][1]>=t*.5?e[0][0]:"Mixed"):ACTN[d.acts.sort((a,b)=>b.secs-a.secs)[0].act]});return D}
