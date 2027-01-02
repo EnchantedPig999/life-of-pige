@@ -203,6 +203,7 @@ The "LIFE OF PIGE" header shows only on Today; other tabs have a page title (`.p
 - **Hit sleep goal:** checks itself when logged sleep for that date is 8+ hours (`GOAL=8`), cannot be tapped manually
 - **Calendar colors** by share of all tasks done that day: under 20% faint pink, up to 40% medium pink, up to 60% solid pink `#ff6f9f`, over 60% gold `#ffd45e`. Blank if none. Dashed outline = the open date
 - Creatine and Water goal have no time tracking
+- **Protein habit auto check-off** (`proSync`, top of `render()`): any day in the last 30 whose `diet` protein ≥ the Settings protein target (`htgt.pro`) writes a `log` doc (mins 0) for the habit whose name contains "protein" (not an `auto` one). It only ever checks off (never un-checks) and manual taps still work, so streaks, Trends and reminders all count it. No target set = nothing happens
 
 ## Removed on purpose (do not re-add unless asked)
 XP, levels, skills, quick-log chips and duration scaling, PR progress graphs (except Health's Strength progress card, which the user asked for), Recap tab (merged into Trends), Recap "By activity" card, "time per week" chart and weekly table, a hide/show amounts toggle on Finance.
