@@ -517,7 +517,7 @@ body{--sl:200px}body:has(#today:not([hidden])){--rr:340px}#today.cols{height:cal
 <div id="toast"></div>
 <script>
 // App version: bump on every change. On open / return to the app, fetch the page fresh (cache:"reload" also refreshes the browser's saved copy) and reload once if it's newer
-const APPV="2027-01-02a",UPDH=!!location.hash||/[?&]code=/.test(location.search);
+const APPV="2027-01-02b",UPDH=!!location.hash||/[?&]code=/.test(location.search);
 async function updChk(){if(UPDH&&performance.now()<60000)return;try{const r=await fetch(location.pathname,{cache:"reload"}),t=await r.text(),m=t.match(/const APPV="([^"]+)"/);if(!m||m[1]===APPV)return;let k=null;try{k=sessionStorage.getItem("pige_upd")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("pige_upd",m[1])}catch(e){}
 const go=()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){setTimeout(go,5000);return}location.reload()};go()}catch(e){}}
 setTimeout(updChk,1500);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")updChk()});
@@ -1286,7 +1286,9 @@ const SPC={Push:"#ff6f9f",Pull:"#7fb2ff",Legs:"#7be0b5",Core:"#f6dc8d",Mixed:"#c
 function liftDays(){const D={};WO.forEach(w=>{const d=D[w.date]||(D[w.date]={sets:0,vol:0,g:{},ex:[],acts:[]});if(w.act){d.acts.push(w);return}d.sets+=w.sets||1;d.vol+=w.vol||0;d.ex.push(w);const mm=musOf(w.ex);
 if(mm){const tot=Object.values(mm).reduce((a,b)=>a+b,0);Object.entries(mm).forEach(([m,f])=>{const g=(HGRP.find(x=>x[1].includes(m))||["Mixed"])[0];d.g[g]=(d.g[g]||0)+(w.sets||1)*f/tot})}});
 Object.values(D).forEach(d=>{const e=Object.entries(d.g).sort((a,b)=>b[1]-a[1]),t=e.reduce((a,x)=>a+x[1],0);d.split=d.sets?(e.length&&e[0][1]>=t*.5?e[0][0]:"Mixed"):ACTN[d.acts.sort((a,b)=>b.secs-a.secs)[0].act]});return D}
-function liftCal(){const T=today(),Y=+T.slice(0,4)+LY,D=liftDays(),y0=Y+"-01-01",y1=Y+"-12-31";let st=y0;while(pd(st).getDay()!==1)st=addD(st,-1);
+// Opens on the latest year that has workouts (so early January doesn't show an empty grid); ‹ › still move freely after that
+let LYI=0;function liftCal(){const T=today(),Yn=+T.slice(0,4);if(!LYI&&WO.length){LYI=1;const ys=WO.map(w=>+String(w.date).slice(0,4)).filter(y=>y>2000);if(ys.length&&!ys.includes(Yn)){const m=Math.max(...ys.filter(y=>y<Yn));if(isFinite(m))LY=m-Yn}}
+const Y=Yn+LY,D=liftDays(),y0=Y+"-01-01",y1=Y+"-12-31";let st=y0;while(pd(st).getDay()!==1)st=addD(st,-1);
 const lv=n=>n>=20?1:n>=12?.78:n>=6?.56:.36,cnt=(a,b)=>Object.keys(D).filter(d=>d>=a&&d<=b).length;
 let cells="",mons="",col=0;for(let d=st;d<=y1||pd(d).getDay()!==1;d=addD(d,1)){const wd=(pd(d).getDay()+6)%7;if(wd===0){for(let k=0;k<7;k++){const q=addD(d,k);if(q.slice(8)==="01"&&q.slice(0,4)==Y){mons+=`<span style="grid-column:${col+1}/span 3">${MONS[+q.slice(5,7)-1]}</span>`;break}}col++}
 const x=D[d],out=d<y0||d>y1,fu=d>T;cells+=out||fu?`<i class="fu"${fu&&!out?` style="background:rgba(255,255,255,.03)"`:""}></i>`:`<i data-lday="${d}" class="${d===T?"td":""}${d===LDAY?" sel":""}" style="${x?`background:${SPC[x.split]};opacity:${x.sets?lv(x.sets):.85}`:""}" title="${fd(d)}${x?" · "+x.split+(x.sets?" · "+x.sets+" sets":""):""}"></i>`}
